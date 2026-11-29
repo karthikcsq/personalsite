@@ -68,3 +68,8 @@
 .statusGrid { display: grid; gap: 6px; font-family: var(--st-mono), monospace; font-size: 12px; color: var(--muted); }
 .ok { color: var(--ink); }
 .composer { display: grid; gap: 10px; margin-top: 12px; max-width: 520px; }
+
+/* Fields in a row line up at the top, whatever their hints. */
+.cols > label, .cols > div { align-content: start; }
+.editor > .addBtn, .group > .addBtn { justify-self: start; }
+.select { text-overflow: ellipsis; }

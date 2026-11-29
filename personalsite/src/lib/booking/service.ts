@@ -233,38 +233,75 @@ export function manageUrl(base: string, b: Booking) {
   return `${base}/meet/manage/${b.manageToken}`;
 }
 
-function eventDescription(base: string, b: Booking, et: EventType) {
+function answerLines(b: Booking, et: EventType) {
   const lines: string[] = [];
+  if (b.guests.length) lines.push(`Guests: ${b.guests.join(", ")}`);
   for (const q of et.questions) {
     const a = b.answers[q.id];
     if (a) lines.push(`${q.label}: ${a}`);
   }
   if (b.notes) lines.push(`Notes: ${b.notes}`);
-  lines.push("", `Reschedule or cancel: ${manageUrl(base, b)}`);
-  return lines.join("\n");
+  return lines;
 }
 
+// The Google event does the emailing. What it says depends on the booking:
+// - confirmed: an invite to the attendee and guests, with the manage link.
+// - pending: a hold on Karthik's calendar only (no attendees, so no email),
+//   with a link to approve. Approving adds the attendees, which sends the invite.
+// - reschedule_requested: the same invite, retitled, with Karthik's message and
+//   the link to pick a new time. Google emails it as an update. It's marked
+//   "free" so it no longer blocks that time.
 function calendarInput(base: string, b: Booking, et: EventType, settings: Settings, withMeet: boolean): google.CalendarEventInput {
-  return {
-    summary: `${b.title}: ${b.name} and ${settings.hostName}`,
-    description: eventDescription(base, b, et),
+  const attendees = [{ email: b.email, displayName: b.name }, ...b.guests.map((email) => ({ email }))];
+  const base_ = {
     start: b.start,
     end: b.end,
-    attendees: [{ email: b.email, displayName: b.name }, ...b.guests.map((email) => ({ email }))],
     location: et.location === "meet" ? undefined : locationLabel(et.location, et.locationValue),
-    withMeet,
     requestId: `${b.id}-${Date.now()}`,
+  };
+  if (b.status === "pending") {
+    return {
+      ...base_,
+      summary: `Pending: ${b.title} with ${b.name}`,
+      description: [`${b.name} <${b.email}>`, ...answerLines(b, et), "", `Approve or decline: ${base}/meet/admin`].join("\n"),
+      attendees: [],
+      withMeet: false,
+    };
+  }
+  if (b.status === "reschedule_requested") {
+    return {
+      ...base_,
+      summary: `New time needed: ${b.title} with ${settings.hostName}`,
+      description: [
+        `${settings.hostName} asked to move this.`,
+        ...(b.rescheduleMessage ? ["", b.rescheduleMessage] : []),
+        "",
+        `Pick a new time: ${manageUrl(base, b)}`,
+      ].join("\n"),
+      attendees,
+      withMeet: false,
+      transparent: true,
+    };
+  }
+  return {
+    ...base_,
+    summary: `${b.title}: ${b.name} and ${settings.hostName}`,
+    description: [...answerLines(b, et), ...(answerLines(b, et).length ? [""] : []), `Reschedule or cancel: ${manageUrl(base, b)}`].join("\n"),
+    attendees,
+    withMeet,
   };
 }
 
-/** Puts a confirmed booking on Google Calendar (creating or moving the event). */
+/** Writes the booking's current state to Google Calendar (creating or updating its event). */
 async function syncToCalendar(base: string, b: Booking, et: EventType, settings: Settings) {
+  // Meet links are made once the booking is confirmed (an approved hold gets one then).
+  const wantMeet = et.location === "meet" && b.status === "confirmed" && !b.meetUrl;
   try {
     if (b.googleEventId) {
-      const ev = await google.updateEvent(settings.targetCalendarId, b.googleEventId, calendarInput(base, b, et, settings, false));
+      const ev = await google.updateEvent(settings.targetCalendarId, b.googleEventId, calendarInput(base, b, et, settings, wantMeet));
       if (ev?.meetUrl) b.meetUrl = ev.meetUrl;
     } else {
-      const ev = await google.createEvent(settings.targetCalendarId, calendarInput(base, b, et, settings, et.location === "meet"));
+      const ev = await google.createEvent(settings.targetCalendarId, calendarInput(base, b, et, settings, wantMeet));
       if (ev) {
         b.googleEventId = ev.id;
         b.meetUrl = ev.meetUrl;
@@ -380,7 +417,7 @@ export async function createBooking(input: BookingInput, base: string) {
       createdAt: now,
       updatedAt: now,
     };
-    if (b.status === "confirmed") await syncToCalendar(base, b, et, config.settings);
+    await syncToCalendar(base, b, et, config.settings);
     await store.putBooking(b);
     return b;
   });
@@ -393,7 +430,8 @@ async function notifyBooked(base: string, b: Booking, et: EventType, config: Con
   const settings = config.settings;
   const when = formatWhen(b, b.timeZone);
   const pending = b.status === "pending";
-  await sendMail({
+  // A confirmed booking with a Google event already got Google's invite.
+  if (!b.googleEventId || pending) await sendMail({
     to: b.email,
     replyTo: settings.hostEmail || undefined,
     subject: pending ? `Requested: ${b.title} with ${settings.hostName}` : `Booked: ${b.title} with ${settings.hostName}`,
@@ -411,16 +449,9 @@ async function notifyBooked(base: string, b: Booking, et: EventType, config: Con
       to: settings.hostEmail,
       replyTo: b.email,
       subject: `${pending ? "Needs approval" : "New booking"}: ${b.title} with ${b.name}`,
-      text: [`${b.name} <${b.email}>`, formatWhen(b, scheduleFor(config, et).timeZone), ...summaryLines(b, et), "", `${base}/meet/admin`].join("\n"),
+      text: [`${b.name} <${b.email}>`, formatWhen(b, scheduleFor(config, et).timeZone), ...answerLines(b, et), "", `${base}/meet/admin`].join("\n"),
     });
   }
-}
-
-function summaryLines(b: Booking, et: EventType) {
-  const lines = b.guests.length ? [`Guests: ${b.guests.join(", ")}`] : [];
-  for (const q of et.questions) if (b.answers[q.id]) lines.push(`${q.label}: ${b.answers[q.id]}`);
-  if (b.notes) lines.push(`Notes: ${b.notes}`);
-  return lines;
 }
 
 export async function getBookingForManage(token: string) {
@@ -480,7 +511,7 @@ export async function rescheduleByAttendee(token: string, startIso: string, time
     if (isValidTimeZone(timeZone)) b.timeZone = timeZone;
     b.status = et.requiresConfirmation && !hostAsked && b.status === "pending" ? "pending" : "confirmed";
     b.rescheduleMessage = undefined;
-    if (b.status === "confirmed") await syncToCalendar(base, b, et, config.settings);
+    await syncToCalendar(base, b, et, config.settings);
     b.updatedAt = new Date().toISOString();
     await store.putBooking(b);
     return b;
@@ -497,6 +528,8 @@ export type HostAction = "approve" | "decline" | "cancel" | "request_reschedule"
 export async function hostAction(id: string, action: HostAction, message: string, base: string) {
   const config = await loadConfig();
   const msg = clean(message, 2000);
+  // Whether Google already emailed the attendee about this change.
+  let googleSent = false;
   const b = await getStore().exclusive(async (store) => {
     const b = await store.getBooking(id);
     if (!b) throw new BookingError("Not found", 404);
@@ -506,23 +539,31 @@ export async function hostAction(id: string, action: HostAction, message: string
         if (b.status !== "pending") throw new BookingError("Only pending bookings can be approved.");
         b.status = "confirmed";
         if (et) await syncToCalendar(base, b, et, config.settings);
+        googleSent = Boolean(b.googleEventId);
         break;
       case "decline":
         if (b.status !== "pending") throw new BookingError("Only pending bookings can be declined.");
+        // The hold has no attendees, so removing it emails no one.
+        await removeFromCalendar(b, config.settings);
         b.status = "declined";
         b.cancelReason = msg || undefined;
         break;
       case "cancel":
         if (!OPEN.includes(b.status)) throw new BookingError("This booking is already closed.");
+        googleSent = Boolean(b.googleEventId) && b.status !== "pending";
         await removeFromCalendar(b, config.settings);
         b.status = "cancelled";
         b.cancelReason = msg || undefined;
         break;
       case "request_reschedule":
         if (!OPEN.includes(b.status)) throw new BookingError("This booking is already closed.");
-        await removeFromCalendar(b, config.settings);
+        if (b.status === "pending") await removeFromCalendar(b, config.settings);
         b.status = "reschedule_requested";
         b.rescheduleMessage = msg || undefined;
+        if (b.googleEventId && et) {
+          await syncToCalendar(base, b, et, config.settings);
+          googleSent = true;
+        }
         break;
     }
     b.updatedAt = new Date().toISOString();
@@ -543,7 +584,9 @@ export async function hostAction(id: string, action: HostAction, message: string
       text: [`${host} asked to move this booking.`, "", `Was: ${when}`, msg ? `\n${msg}` : "", "", `Pick a new time: ${link}`],
     },
   }[action];
-  await sendMail({ to: b.email, replyTo: config.settings.hostEmail || undefined, subject: mail.subject, text: mail.text.filter(Boolean).join("\n") });
+  if (!googleSent) {
+    await sendMail({ to: b.email, replyTo: config.settings.hostEmail || undefined, subject: mail.subject, text: mail.text.filter(Boolean).join("\n") });
+  }
   return b;
 }
 

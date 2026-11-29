@@ -152,6 +152,8 @@ export type CalendarEventInput = {
   location?: string;
   withMeet: boolean;
   requestId: string;
+  /** Shows as free, so it doesn't block Karthik's calendar. */
+  transparent?: boolean;
 };
 
 function eventBody(e: CalendarEventInput) {
@@ -163,6 +165,7 @@ function eventBody(e: CalendarEventInput) {
     attendees: e.attendees,
     location: e.location,
     guestsCanModify: false,
+    transparency: e.transparent ? "transparent" : "opaque",
     reminders: { useDefault: true },
     ...(e.withMeet
       ? { conferenceData: { createRequest: { requestId: e.requestId, conferenceSolutionKey: { type: "hangoutsMeet" } } } }

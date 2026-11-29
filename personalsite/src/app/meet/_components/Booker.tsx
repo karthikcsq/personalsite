@@ -498,7 +498,7 @@ function Confirmation({ et, done, tz, hour12, rescheduled }: { et: PublicEventTy
   const pending = done.status === "pending";
   return (
     <div className={styles.section}>
-      <p className={styles.slotsHead}>{pending ? "Requested. You’ll get an email once it’s confirmed." : rescheduled ? "Moved." : "Booked. An invite is on its way."}</p>
+      <p className={styles.slotsHead}>{pending ? "Requested. A calendar invite follows once it’s confirmed." : rescheduled ? "Moved." : "Booked. An invite is on its way."}</p>
       <dl className={styles.summary}>
         <div>
           <dt>When</dt>

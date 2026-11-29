@@ -89,7 +89,11 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
   - `mail.ts`: Gmail SMTP (or any SMTP), else Resend.
 - **UI:** `src/app/meet/`; API under `src/app/api/meet/`.
 - **Configuration lives in the database, not the repo.** Links, working hours, time away and settings are edited in `/meet/admin`. The first run seeds one link (`/meet/30min`) and one schedule.
-- **Google Calendar is the source of busy time.** Confirmed bookings become Google events with the attendee invited, so Google sends the invite and update emails. Changing a booking invalidates the busy cache.
+- **Google Calendar is the source of busy time and sends the emails.** Changing a booking invalidates the busy cache.
+  - A confirmed booking is a Google event with the attendee and guests invited; its description carries the reschedule/cancel link.
+  - A pending booking is a hold on Karthik's calendar with no attendees. Approving it adds them, which sends the invite.
+  - "Ask for a new time" retitles the event, adds his message and the link, and marks it free; Google emails the update.
+  - Site email (`mail.ts`) is optional. It fills gaps: before Google is connected, for pending requests and declines, and for notices to Karthik.
 - **Overlay:** visitors can lay their own Google Calendar over the times. Their browser reads their free/busy directly; nothing reaches the server.
 
 ## Environment
