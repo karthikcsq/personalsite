@@ -31,13 +31,15 @@
     "next": "^16.2.6",
     "openai": "^4.96.0",
     "postcss": "^8.5.10",
+    "postgres": "^4.1.1",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-markdown": "^10.1.0",
     "react-vertical-timeline-component": "^3.5.3",
     "rehype-highlight": "^7.0.2",
     "remark": "^15.0.1",
-    "remark-html": "^16.0.1"
+    "remark-html": "^16.0.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
