@@ -1,6 +1,6 @@
 import { isAdmin } from "@/lib/booking/auth";
 import { disconnectGoogle, googleStatus, listCalendars } from "@/lib/booking/google";
-import { mailConfigured } from "@/lib/booking/mail";
+import { mailProvider } from "@/lib/booking/mail";
 import { getStore } from "@/lib/booking/store";
 import {
   baseUrl, BookingError, hostAction, invalidateBusy, loadConfig,
@@ -21,7 +21,7 @@ export async function GET() {
       {
         ...config,
         bookings,
-        status: { store: store.kind, google, calendars, email: mailConfigured() },
+        status: { store: store.kind, google, calendars, email: mailProvider() },
       },
       { headers: noStore },
     );

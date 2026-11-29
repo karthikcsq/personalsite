@@ -86,7 +86,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
   - `store.ts`: Postgres when `DATABASE_URL` is set; otherwise `personalsite/.data/meet.json`, which works only locally.
   - `google.ts`: Karthik's Google Calendar (busy times, events with Meet links).
   - `cache.ts`: busy-time cache and rate limits (Upstash when configured, else memory).
-  - `mail.ts`: Resend.
+  - `mail.ts`: Gmail SMTP (or any SMTP), else Resend.
 - **UI:** `src/app/meet/`; API under `src/app/api/meet/`.
 - **Configuration lives in the database, not the repo.** Links, working hours, time away and settings are edited in `/meet/admin`. The first run seeds one link (`/meet/30min`) and one schedule.
 - **Google Calendar is the source of busy time.** Confirmed bookings become Google events with the attendee invited, so Google sends the invite and update emails. Changing a booking invalidates the busy cache.
@@ -103,7 +103,10 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
     - Redirect URI: `<site>/api/meet/admin/google/callback`. The site origin must be an authorised JavaScript origin, for the visitor overlay.
     - After setting them, click "Connect Google Calendar" in the dashboard; the refresh token is saved in the database. `GOOGLE_REFRESH_TOKEN` works instead.
   - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: a shared cache and rate limits across serverless instances.
-  - `RESEND_API_KEY`, `MEET_FROM_EMAIL`: send manage links, approval and "new time needed" emails.
+  - Email, for manage links, approvals and "new time needed":
+    - `SMTP_USER`, `SMTP_PASS`: Gmail by default, with a Google app password (needs 2-step verification). `SMTP_HOST` and `SMTP_PORT` point it at another server.
+    - Or `RESEND_API_KEY` with `MEET_FROM_EMAIL`.
+    - `MEET_FROM_EMAIL` sets the sender. With Gmail it must be the account itself or a verified "Send mail as" alias.
   - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`: bot check on the booking form.
   - `MEET_BASE_URL`: the origin used in email links. Defaults to the request's.
 - `python-rag/create-pinecone.py` still uses `PINECONE_API_KEY`, `PINECONE_INDEX_NAME` and `OPENAI_API_KEY` (`uv sync`, then `uv run python create-pinecone.py`; `--reset` wipes the index after a confirmation prompt). The site no longer queries Pinecone.

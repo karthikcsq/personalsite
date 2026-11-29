@@ -17,7 +17,7 @@ type AdminState = {
     store: "postgres" | "file";
     google: { configured: boolean; connected: boolean };
     calendars: { id: string; summary: string; primary?: boolean }[];
-    email: boolean;
+    email: "smtp" | "resend" | null;
   };
 };
 
@@ -980,7 +980,7 @@ function SettingsPanel({ data, post }: { data: AdminState; post: Post }) {
             Storage: {status.store === "postgres" ? "Postgres" : "local file (.data/meet.json). Set DATABASE_URL before deploying."}
           </span>
           <span className={status.email ? styles.ok : undefined}>
-            Email: {status.email ? "Resend" : "off. Google still sends invites; set RESEND_API_KEY and MEET_FROM_EMAIL for manage links and approvals."}
+            Email: {status.email === "smtp" ? "SMTP" : status.email === "resend" ? "Resend" : "off. Google still sends invites; set SMTP_USER and SMTP_PASS (Gmail app password) for manage links and approvals."}
           </span>
         </div>
       </div>
