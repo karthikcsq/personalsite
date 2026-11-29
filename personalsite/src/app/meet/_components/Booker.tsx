@@ -149,11 +149,10 @@ export default function Booker({
             ))}
           </select>
         </label>
-        <span>
+        <span className={styles.segment} role="group" aria-label="Clock">
           <button type="button" className={styles.toggle} aria-pressed={hour12} onClick={() => setHour12(true)}>
             12h
           </button>
-          {" / "}
           <button type="button" className={styles.toggle} aria-pressed={!hour12} onClick={() => setHour12(false)}>
             24h
           </button>

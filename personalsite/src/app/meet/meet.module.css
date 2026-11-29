@@ -2,6 +2,12 @@
    .paper in corpus-article.module.css). Upright only. */
 
 .page {
+  /* Darker greys and outlines than the reading pages: these are controls. */
+  --muted: #5c564a;
+  --faint: #a39b8b;
+  --rule: rgba(28, 26, 22, 0.2);
+  --line: rgba(28, 26, 22, 0.5);
+  --raised: #fbf8f1;
   width: min(100%, 1040px);
   margin: 0 auto;
   padding: 28px 0 120px;
@@ -10,7 +16,7 @@
 }
 .narrow { width: min(100%, 680px); }
 
-.back { color: var(--muted); text-decoration: none; font-size: 16px; transition: color 200ms; }
+.back { color: var(--ink); text-decoration: none; font-size: 16px; transition: color 200ms; }
 .back:hover { color: var(--accent); }
 
 .heading { margin-top: clamp(56px, 11vh, 120px); }
@@ -42,13 +48,16 @@
 }
 .controls label { display: inline-flex; align-items: center; gap: 8px; }
 .select, .controls select {
-  appearance: none; max-width: 240px; padding: 4px 22px 4px 0; border: 0; border-bottom: 1px solid var(--rule);
+  appearance: none; max-width: 240px; padding: 4px 22px 4px 0; border: 0; border-bottom: 1px solid var(--line);
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%237a7366'/%3E%3C/svg%3E") no-repeat right 4px center;
   color: var(--ink); font: inherit; cursor: pointer;
 }
-.toggle { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
-.toggle[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
-.toggle:hover { color: var(--accent); }
+.segment { display: inline-flex; }
+.segment .toggle + .toggle { margin-left: -1px; }
+.toggle { padding: 6px 12px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font: inherit; cursor: pointer; transition: background 160ms, color 160ms, border-color 160ms; }
+.toggle:hover:not(:disabled) { border-color: var(--ink); }
+.toggle[aria-pressed="true"] { position: relative; background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.toggle:disabled { color: var(--muted); cursor: default; }
 .spacer { flex: 1; }
 
 /* ── Picker ────────────────────────────────────────── */
@@ -58,9 +67,9 @@
 .monthHead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
 .monthName { font-size: 26px; font-weight: 380; letter-spacing: -0.02em; }
 .monthNav { display: flex; gap: 6px; }
-.navBtn { width: 36px; height: 36px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; transition: border-color 200ms, color 200ms; }
-.navBtn:hover:not(:disabled) { border-color: var(--ink); }
-.navBtn:disabled { color: var(--faint); cursor: default; }
+.navBtn { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; transition: border-color 200ms, color 200ms; }
+.navBtn:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.navBtn:disabled { border-color: var(--rule); background: transparent; color: var(--faint); cursor: default; }
 
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .dow { padding-bottom: 8px; text-align: center; font-family: var(--st-mono), monospace; font-size: 11px; letter-spacing: 0.04em; color: var(--faint); text-transform: uppercase; }
@@ -69,8 +78,8 @@
   border: 1px solid transparent; background: transparent; color: var(--faint);
   font-family: var(--st-mono), monospace; font-size: 14px; cursor: default;
 }
-.dayOpen { color: var(--ink); border-color: var(--rule); background: #fbf8f1; cursor: pointer; transition: border-color 160ms, background 160ms; }
-.dayOpen:hover { border-color: var(--ink); }
+.dayOpen { color: var(--ink); border-color: var(--line); background: var(--raised); font-weight: 500; cursor: pointer; transition: border-color 160ms, background 160ms; }
+.dayOpen:hover { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .daySelected, .daySelected:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .dayToday::after { content: ""; position: absolute; bottom: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
 .dayBusyForYou { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(28, 26, 22, 0.06) 5px 6px), #fbf8f1; }
@@ -79,10 +88,11 @@
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 460px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
 .slot {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px;
-  border: 1px solid var(--rule); background: transparent; color: var(--ink);
-  font-family: var(--st-mono), monospace; font-size: 14px; cursor: pointer; transition: border-color 160ms, color 160ms;
+  border: 1px solid var(--line); background: var(--raised); color: var(--ink);
+  font-family: var(--st-mono), monospace; font-size: 14px; cursor: pointer; transition: background 160ms, border-color 160ms, color 160ms;
 }
-.slot:hover { border-color: var(--ink); }
+.slot:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.slot:hover .slotTag { color: var(--paper); }
 .slotBusy { color: var(--muted); border-style: dashed; }
 .slotTag { font-size: 10px; letter-spacing: 0.03em; color: var(--accent); }
 .empty { color: var(--muted); font-size: 17px; }
@@ -96,7 +106,7 @@
 .label { font-family: var(--st-mono), monospace; font-size: 12px; letter-spacing: 0.02em; color: var(--muted); }
 .label b { color: var(--accent); font-weight: 400; }
 .input, .textarea {
-  width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
   background: transparent; color: var(--ink); font: inherit; font-size: 19px; outline: none; transition: border-color 200ms;
 }
 .textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
@@ -105,7 +115,7 @@
 .check input { width: 16px; height: 16px; accent-color: var(--ink); }
 .guests { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--rule); font-family: var(--st-mono), monospace; font-size: 12px; }
-.chip button { padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; }
+.chip button { padding: 0 2px; border: 0; background: none; color: var(--ink); font-size: 14px; cursor: pointer; font: inherit; }
 .inline { display: flex; gap: 12px; align-items: end; }
 .inline .input { flex: 1; }
 .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -117,9 +127,9 @@
 }
 .primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
 .primary:disabled { opacity: 0.5; cursor: default; }
-.secondary { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 16px; cursor: pointer; text-decoration: none; transition: color 200ms; }
-.secondary:hover { color: var(--accent); }
-.primary.danger { background: transparent; color: var(--ink); }
+.secondary { display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.2; cursor: pointer; text-decoration: none; transition: background 160ms, color 160ms, border-color 160ms; }
+.secondary:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.primary.danger { background: var(--raised); color: var(--accent); border-color: var(--accent); }
 .primary.danger:hover:not(:disabled) { background: var(--accent); color: var(--paper); }
 .error { margin: 0; color: var(--accent); font-family: var(--st-mono), monospace; font-size: 13px; }
 .note { margin: 0; color: var(--muted); font-family: var(--st-mono), monospace; font-size: 12px; line-height: 1.6; }

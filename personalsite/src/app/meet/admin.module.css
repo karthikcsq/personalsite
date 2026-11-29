@@ -10,8 +10,9 @@
 
 .panel { margin-top: 32px; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 20px; font-family: var(--st-mono), monospace; font-size: 12px; color: var(--muted); }
-.filter { padding: 4px 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
-.filter[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
+.filter { padding: 6px 12px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font: inherit; cursor: pointer; transition: background 160ms, color 160ms, border-color 160ms; }
+.filter:hover { border-color: var(--ink); }
+.filter[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .row { padding: 18px 0; border-bottom: 1px solid var(--rule); }
@@ -27,9 +28,11 @@
 .details dd { display: inline; margin: 0; }
 .details dd::after { content: ""; display: block; }
 .rowActions { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
-.act { padding: 0; border: 0; background: none; color: var(--muted); font-family: var(--st-mono), monospace; font-size: 12px; cursor: pointer; transition: color 200ms; }
-.act:hover { color: var(--accent); }
-.actStrong { color: var(--ink); }
+.act { display: inline-flex; align-items: center; padding: 6px 12px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-family: var(--st-mono), monospace; font-size: 12px; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background 160ms, color 160ms, border-color 160ms; }
+.act:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.act:disabled { border-color: var(--rule); color: var(--faint); cursor: default; }
+.actStrong { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.actStrong:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
 
 /* Editors */
 .split { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); }
@@ -38,19 +41,19 @@
 .side li { border-bottom: 1px solid var(--rule); }
 .sideBtn { display: block; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 17px; text-align: left; cursor: pointer; transition: color 200ms; }
 .sideBtn:hover { color: var(--ink); }
-.sideBtn[aria-current="true"] { color: var(--ink); }
-.sideBtn small { display: block; font-family: var(--st-mono), monospace; font-size: 11px; color: var(--faint); }
-.addBtn { margin-top: 14px; padding: 0; border: 0; background: none; color: var(--ink); font-family: var(--st-mono), monospace; font-size: 12px; cursor: pointer; }
-.addBtn:hover { color: var(--accent); }
+.sideBtn[aria-current="true"] { color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); padding-left: 12px; }
+.sideBtn small { display: block; font-family: var(--st-mono), monospace; font-size: 11px; color: var(--muted); }
+.addBtn { margin-top: 14px; padding: 8px 14px; border: 1px dashed var(--line); background: transparent; color: var(--ink); font-family: var(--st-mono), monospace; font-size: 12px; cursor: pointer; transition: background 160ms, color 160ms; }
+.addBtn:hover { border-style: solid; background: var(--ink); color: var(--paper); }
 
 .editor { display: grid; gap: 28px; }
 .group { display: grid; gap: 18px; padding-top: 22px; border-top: 1px solid var(--rule); }
 .groupTitle { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.015em; }
 .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px 24px; }
-.hint { font-family: var(--st-mono), monospace; font-size: 11px; color: var(--faint); line-height: 1.5; }
+.hint { font-family: var(--st-mono), monospace; font-size: 11px; color: var(--muted); line-height: 1.5; }
 
 .input, .select, .textarea {
-  width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
   background: transparent; color: var(--ink); font: inherit; font-size: 17px; outline: none;
 }
 .input:focus, .select:focus, .textarea:focus { border-color: var(--ink); }
