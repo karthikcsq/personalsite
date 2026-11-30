@@ -1,13 +1,25 @@
 "use client";
 
 // Lets a visitor lay their own Google Calendar over the open times. Their
-// browser asks Google for their busy times directly; nothing is sent to this
-// site's server. Uses Google Identity Services with the read-only free/busy
-// scope.
+// browser reads their events straight from Google (read-only) so the day view
+// can name what they'd be moving; nothing is sent to this site's server.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Interval } from "@/lib/booking/types";
 
-const SCOPE = "https://www.googleapis.com/auth/calendar.freebusy";
+/** One of the visitor's events. `title` is empty for private or untitled ones. */
+export type BusyBlock = Interval & { title: string };
+
+const SCOPE = "https://www.googleapis.com/auth/calendar.events.readonly";
+
+type GEvent = {
+  status?: string;
+  summary?: string;
+  visibility?: string;
+  transparency?: string;
+  start?: { dateTime?: string; date?: string };
+  end?: { dateTime?: string; date?: string };
+  attendees?: { self?: boolean; responseStatus?: string }[];
+};
 const GIS_SRC = "https://accounts.google.com/gsi/client";
 
 type TokenResponse = { access_token?: string; expires_in?: number; error?: string };
@@ -43,22 +55,40 @@ export type OverlayState = "off" | "connecting" | "on" | "error" | "blocked";
 
 export function useGoogleOverlay(clientId: string | undefined, from: number, to: number) {
   const [state, setState] = useState<OverlayState>("off");
-  const [busy, setBusy] = useState<Interval[]>([]);
+  const [busy, setBusy] = useState<BusyBlock[]>([]);
   const token = useRef<{ value: string; expires: number } | null>(null);
 
   const fetchBusy = useCallback(async (f: number, t: number) => {
     const tk = token.current;
     if (!tk || tk.expires < Date.now()) return;
-    const res = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${tk.value}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ timeMin: new Date(f).toISOString(), timeMax: new Date(t).toISOString(), items: [{ id: "primary" }] }),
-    });
-    if (!res.ok) throw new Error(`freeBusy ${res.status}`);
-    const json = (await res.json()) as { calendars?: Record<string, { busy?: { start: string; end: string }[] }> };
-    const out: Interval[] = [];
-    for (const cal of Object.values(json.calendars ?? {})) {
-      for (const b of cal.busy ?? []) out.push({ start: Date.parse(b.start), end: Date.parse(b.end) });
+    const out: BusyBlock[] = [];
+    let pageToken: string | undefined;
+    // A month of events; stop after a few pages so a huge calendar can't stall the page.
+    for (let page = 0; page < 5; page++) {
+      const q = new URLSearchParams({
+        timeMin: new Date(f).toISOString(),
+        timeMax: new Date(t).toISOString(),
+        singleEvents: "true",
+        orderBy: "startTime",
+        maxResults: "250",
+        fields: "nextPageToken,items(status,summary,visibility,transparency,start,end,attendees(self,responseStatus))",
+      });
+      if (pageToken) q.set("pageToken", pageToken);
+      const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${q}`, {
+        headers: { Authorization: `Bearer ${tk.value}` },
+      });
+      if (!res.ok) throw new Error(`events ${res.status}`);
+      const json = (await res.json()) as { items?: GEvent[]; nextPageToken?: string };
+      for (const e of json.items ?? []) {
+        // Same rules as free/busy: skip all-day, "free", cancelled and declined events.
+        if (e.status === "cancelled" || e.transparency === "transparent") continue;
+        if (!e.start?.dateTime || !e.end?.dateTime) continue;
+        if (e.attendees?.some((a) => a.self && a.responseStatus === "declined")) continue;
+        const title = e.visibility === "private" || e.visibility === "confidential" ? "" : (e.summary ?? "").trim();
+        out.push({ start: Date.parse(e.start.dateTime), end: Date.parse(e.end.dateTime), title });
+      }
+      pageToken = json.nextPageToken;
+      if (!pageToken) break;
     }
     setBusy(out);
   }, []);
