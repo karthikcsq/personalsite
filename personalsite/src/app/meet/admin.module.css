@@ -81,3 +81,17 @@
 .field { display: grid; gap: 4px; align-content: start; }
 .label { font-size: 15px; color: #3a352c; }
 .editor label:has(> input[type="checkbox"]) { font-size: 16px; gap: 8px; }
+
+/* One baseline per row: every field in a row is label / box / hint on shared
+   tracks, so boxes line up even when a label wraps or a hint is missing. */
+.cols { grid-auto-rows: auto; }
+.cols > .field { grid-row: span 3; grid-template-rows: subgrid; gap: 0; }
+.cols > .field > .label { align-self: end; padding-bottom: 4px; }
+.cols > .field > .hint { padding-top: 4px; }
+.cols > label:has(> input[type="checkbox"]) { grid-row: span 3; align-self: end; min-height: 38px; }
+.cols:not(:has(> .field)) > label:has(> input[type="checkbox"]) { grid-row: auto; align-self: center; min-height: 0; }
+
+/* Hours: day, ranges and "Add hours" on one line. */
+.weekRow { align-items: center; }
+.ranges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cols > label:has(> input[type="checkbox"]) { white-space: nowrap; }
