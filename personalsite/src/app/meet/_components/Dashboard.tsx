@@ -337,25 +337,123 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
   );
 }
 
-function SaveBar({ onSave, onDelete, deleteLabel = "Delete" }: { onSave: () => Promise<void>; onDelete?: () => Promise<void>; deleteLabel?: string }) {
-  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
+/**
+ * Saves `value` on its own a moment after it stops changing. Saves never
+ * overlap: an edit made mid-save is picked up by one more save right after.
+ * Pending edits are flushed when the editor unmounts (switching tabs or items).
+ */
+type AutosaveRefs = {
+  saved: { current: string };
+  latest: { current: string };
+  save: { current: () => Promise<void> };
+  running: { current: boolean };
+  again: { current: boolean };
+  report: { current: (state: "saving" | "saved" | "error", error?: string) => void };
+};
+
+async function runAutosave(r: AutosaveRefs): Promise<void> {
+  if (r.running.current) {
+    r.again.current = true;
+    return;
+  }
+  r.running.current = true;
+  const snapshot = r.latest.current;
+  r.report.current("saving");
+  try {
+    await r.save.current();
+    r.saved.current = snapshot;
+    r.report.current("saved");
+  } catch (e) {
+    r.report.current("error", (e as Error).message);
+  } finally {
+    r.running.current = false;
+    if (r.again.current) {
+      r.again.current = false;
+      if (r.latest.current !== r.saved.current) void runAutosave(r);
+    }
+  }
+}
+
+function useAutosave(value: unknown, save: () => Promise<void>, enabled: boolean) {
+  const json = JSON.stringify(value);
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const refs = useRef<AutosaveRefs | null>(null);
+  refs.current ??= {
+    saved: { current: json },
+    latest: { current: json },
+    save: { current: save },
+    running: { current: false },
+    again: { current: false },
+    report: { current: () => {} },
+  };
+
+  useEffect(() => {
+    const r = refs.current!;
+    r.save.current = save;
+    r.latest.current = json;
+  });
+
+  useEffect(() => {
+    const r = refs.current!;
+    r.report.current = (st, err) => {
+      setState(st);
+      setError(err ?? null);
+    };
+    return () => {
+      r.report.current = () => {};
+      // Flush edits that hadn't saved yet (switching tabs or items).
+      if (enabled && r.latest.current !== r.saved.current) void r.save.current().catch(() => {});
+    };
+  }, [enabled]);
+
+  useEffect(() => {
+    const r = refs.current!;
+    if (!enabled || json === r.saved.current) return;
+    const t = setTimeout(() => void runAutosave(r), 800);
+    return () => clearTimeout(t);
+  }, [json, enabled]);
+
+  return { state, error };
+}
+
+function SaveBar({
+  value, fresh = false, onSave, onDelete, deleteLabel = "Delete",
+}: {
+  /** What gets saved; a change to it triggers an autosave. */
+  value: unknown;
+  /** Not created yet: show a Create button instead of saving every keystroke. */
+  fresh?: boolean;
+  onSave: () => Promise<void>;
+  onDelete?: () => Promise<void>;
+  deleteLabel?: string;
+}) {
+  const auto = useAutosave(value, onSave, !fresh);
+  const [manual, setManual] = useState<"idle" | "saving">("idle");
   const [error, setError] = useState<string | null>(null);
   async function wrap(fn: () => Promise<void>) {
-    setState("saving");
+    setManual("saving");
     setError(null);
     try {
       await fn();
-      setState("saved");
     } catch (e) {
       setError((e as Error).message);
-      setState("idle");
+    } finally {
+      setManual("idle");
     }
   }
+  const shownError = error ?? (auto.state === "error" ? auto.error : null);
   return (
     <div className={meet.actions}>
-      <button type="button" className={meet.primary} disabled={state === "saving"} onClick={() => wrap(onSave)}>
-        {state === "saving" ? "Saving…" : "Save"}
-      </button>
+      {fresh ? (
+        <button type="button" className={meet.primary} disabled={manual === "saving"} onClick={() => wrap(onSave)}>
+          {manual === "saving" ? "Creating…" : "Create"}
+        </button>
+      ) : (
+        <span className={meet.note} aria-live="polite">
+          {auto.state === "saving" ? "Saving…" : auto.state === "saved" ? "Saved" : auto.state === "error" ? "Not saved" : "Changes save automatically"}
+        </span>
+      )}
       {onDelete ? (
         <button
           type="button"
@@ -367,8 +465,7 @@ function SaveBar({ onSave, onDelete, deleteLabel = "Delete" }: { onSave: () => P
           {deleteLabel}
         </button>
       ) : null}
-      {state === "saved" ? <span className={styles.flash}>Saved.</span> : null}
-      {error ? <p className={meet.error}>{error}</p> : null}
+      {shownError ? <p className={meet.error}>{shownError}</p> : null}
     </div>
   );
 }
@@ -569,6 +666,8 @@ function EventTypeEditor({
       </div>
 
       <SaveBar
+        value={et}
+        fresh={fresh}
         onSave={save}
         onDelete={
           fresh
@@ -970,6 +1069,8 @@ function ScheduleEditor({ initial, post, onSaved, onDeleted }: { initial: Schedu
       </div>
 
       <SaveBar
+        value={s}
+        fresh={fresh}
         onSave={save}
         onDelete={
           fresh
@@ -1155,7 +1256,7 @@ function SettingsPanel({ data, post }: { data: AdminState; post: Post }) {
         </div>
       </div>
 
-      <SaveBar onSave={async () => void (await post("saveSettings", { data: s as unknown as Record<string, unknown> }))} />
+      <SaveBar value={s} onSave={async () => void (await post("saveSettings", { data: s as unknown as Record<string, unknown> }))} />
     </div>
   );
 }
