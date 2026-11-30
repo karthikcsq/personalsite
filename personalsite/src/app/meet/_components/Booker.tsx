@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { addDays, dateInZone, pad, weekdayOf, zonedToUtc } from "@/lib/booking/engine";
 import type { PublicEventType } from "@/lib/booking/service";
+import { QuestionInput } from "./QuestionInput";
 import { useGoogleOverlay } from "./useGoogleOverlay";
 import styles from "../meet.module.css";
 
@@ -401,40 +402,9 @@ function BookingForm({
           <span className={styles.label}>Email <b>*</b></span>
           <input className={styles.input} required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        {et.questions.map((q) => {
-          const label = (
-            <span className={styles.label}>
-              {q.label} {q.required ? <b>*</b> : null}
-            </span>
-          );
-          if (q.type === "checkbox") {
-            return (
-              <label key={q.id} className={styles.check}>
-                <input type="checkbox" required={q.required} checked={answers[q.id] === "yes"} onChange={(e) => set(q.id, e.target.checked ? "yes" : "")} />
-                <span>{q.label}</span>
-              </label>
-            );
-          }
-          return (
-            <label key={q.id} className={styles.field}>
-              {label}
-              {q.type === "textarea" ? (
-                <textarea className={styles.textarea} required={q.required} value={answers[q.id] ?? ""} onChange={(e) => set(q.id, e.target.value)} />
-              ) : q.type === "select" ? (
-                <select className={`${styles.input} ${styles.select}`} style={{ maxWidth: "none" }} required={q.required} value={answers[q.id] ?? ""} onChange={(e) => set(q.id, e.target.value)}>
-                  <option value="">—</option>
-                  {(q.options ?? []).map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input className={styles.input} type={q.type === "phone" ? "tel" : "text"} required={q.required} value={answers[q.id] ?? ""} onChange={(e) => set(q.id, e.target.value)} />
-              )}
-            </label>
-          );
-        })}
+        {et.questions.map((q) => (
+          <QuestionInput key={q.id} q={q} value={answers[q.id] ?? ""} onChange={(v) => set(q.id, v)} />
+        ))}
         {et.allowGuests && et.maxGuests > 0 ? (
           <div className={styles.field}>
             <span className={styles.label}>Guests</span>

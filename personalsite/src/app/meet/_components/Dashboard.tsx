@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Booking, EventType, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday } from "@/lib/booking/types";
 import { formatRange } from "./Booker";
+import { QuestionInput } from "./QuestionInput";
 import styles from "../admin.module.css";
 import meet from "../meet.module.css";
 
@@ -567,21 +568,12 @@ function EventTypeEditor({
           <Check label="Let them add guests" checked={et.allowGuests} onChange={(v) => set("allowGuests", v)} />
           {et.allowGuests ? <Num label="Most guests" value={et.maxGuests} onChange={(n) => set("maxGuests", n ?? 0)} /> : null}
         </div>
-        {et.questions.length ? (
-          <ol className={styles.questions}>
-            {et.questions.map((q, i) => (
-              <QuestionCard
-                key={q.id}
-                q={q}
-                index={i}
-                count={et.questions.length}
-                onChange={(patch) => setQuestion(i, patch)}
-                onMove={(to) => setEt((x) => ({ ...x, questions: move(x.questions, i, to) }))}
-                onRemove={() => setEt((x) => ({ ...x, questions: x.questions.filter((_, j) => j !== i) }))}
-              />
-            ))}
-          </ol>
-        ) : null}
+        <QuestionList
+          questions={et.questions}
+          onChange={(i, patch) => setQuestion(i, patch)}
+          onMove={(from, to) => setEt((x) => ({ ...x, questions: move(x.questions, from, to) }))}
+          onRemove={(i) => setEt((x) => ({ ...x, questions: x.questions.filter((_, j) => j !== i) }))}
+        />
         <button
           type="button"
           className={styles.addBtn}
@@ -654,63 +646,103 @@ function useDragList(onMove: (from: number, to: number) => void) {
   return { drag, handle, target };
 }
 
-function QuestionCard({
-  q,
-  index,
-  count,
+function QuestionList({
+  questions,
   onChange,
   onMove,
   onRemove,
 }: {
-  q: Question;
-  index: number;
-  count: number;
-  onChange: (patch: Partial<Question>) => void;
-  onMove: (to: number) => void;
-  onRemove: () => void;
+  questions: Question[];
+  onChange: (i: number, patch: Partial<Question>) => void;
+  onMove: (from: number, to: number) => void;
+  onRemove: (i: number) => void;
 }) {
+  const { drag, handle, target } = useDragList(onMove);
+  if (!questions.length) return null;
   return (
-    <li className={styles.qCard}>
+    <ol className={styles.questions}>
+      {questions.map((q, i) => (
+        <li
+          key={q.id}
+          className={`${styles.qCard} ${drag?.from === i ? styles.dragging : ""} ${drag && drag.over === i && drag.from !== i ? (drag.from < i ? styles.dropBelow : styles.dropAbove) : ""}`}
+          {...target(i)}
+        >
+          <QuestionCard
+            q={q}
+            grip={<span className={styles.grip} {...handle(i)} title="Drag to reorder" aria-hidden>⠿</span>}
+            onChange={(patch) => onChange(i, patch)}
+            onRemove={() => onRemove(i)}
+            onNudge={(d) => onMove(i, i + d)}
+          />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function QuestionCard({
+  q,
+  grip,
+  onChange,
+  onRemove,
+  onNudge,
+}: {
+  q: Question;
+  grip: React.ReactNode;
+  onChange: (patch: Partial<Question>) => void;
+  onRemove: () => void;
+  onNudge: (d: -1 | 1) => void;
+}) {
+  const [sample, setSample] = useState("");
+  return (
+    <>
       <div className={styles.qHead}>
-        <span className={styles.qNum}>{index + 1}</span>
+        {grip}
         <input
-          className={`${styles.input} ${styles.qLabel}`}
+          className={styles.qLabel}
           value={q.label}
-          placeholder={q.type === "checkbox" ? "Text beside the box" : "The question"}
+          placeholder={q.type === "checkbox" ? "Text beside the box" : "Ask something"}
           aria-label="Question"
           onChange={(e) => onChange({ label: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+              e.preventDefault();
+              onNudge(e.key === "ArrowUp" ? -1 : 1);
+            }
+          }}
         />
-        <span className={styles.qTools}>
-          <button type="button" className={styles.icon} disabled={index === 0} onClick={() => onMove(index - 1)} aria-label="Move question up">↑</button>
-          <button type="button" className={styles.icon} disabled={index === count - 1} onClick={() => onMove(index + 1)} aria-label="Move question down">↓</button>
-          <button type="button" className={styles.icon} onClick={onRemove} aria-label="Remove question">×</button>
-        </span>
+        <button type="button" className={styles.remove} onClick={onRemove} aria-label="Remove question" title="Remove question">
+          ×
+        </button>
       </div>
 
       <div className={styles.qRow}>
-        <span className={styles.segment} role="group" aria-label="Answer type">
+        <span className={styles.types} role="group" aria-label="Answer type">
           {QUESTION_TYPES.map((t) => (
             <button
               key={t.value}
               type="button"
-              className={styles.filter}
+              className={styles.type}
               aria-pressed={q.type === t.value}
-              onClick={() => onChange(t.value === "select" && !(q.options ?? []).some(Boolean) ? { type: t.value, options: ["", ""] } : { type: t.value })}
+              onClick={() => onChange(t.value === "select" && !(q.options ?? []).some(Boolean) ? { type: t.value, options: [""] } : { type: t.value })}
             >
               {t.label}
             </button>
           ))}
         </span>
-        <Check label="Required" checked={q.required} onChange={(v) => onChange({ required: v })} />
+        <label className={styles.req}>
+          <input type="checkbox" checked={q.required} onChange={(e) => onChange({ required: e.target.checked })} />
+          Required
+        </label>
       </div>
 
       {q.type === "select" ? <ChoicesEditor options={q.options ?? []} onChange={(options) => onChange({ options })} /> : null}
 
-      <div className={styles.qPreview} aria-hidden>
-        <span className={styles.qPreviewTag}>{q.type === "select" ? "Visitors see (they pick one from a dropdown)" : "Visitors see"}</span>
-        <QuestionPreview q={q} />
+      <div className={styles.qPreview}>
+        <span className={styles.qPreviewTag}>Preview</span>
+        <QuestionInput q={{ ...q, label: q.label || (q.type === "checkbox" ? "Text beside the box" : "Ask something") }} value={sample} onChange={setSample} />
       </div>
-    </li>
+    </>
   );
 }
 
@@ -731,19 +763,18 @@ function ChoicesEditor({ options, onChange }: { options: string[]; onChange: (o:
 
   return (
     <div className={styles.choices}>
-      <span className={styles.label}>Choices</span>
       <ol ref={box} className={styles.choiceList}>
         {list.map((o, i) => (
           <li
             key={i}
-            className={`${styles.choice} ${drag?.from === i ? styles.dragging : ""} ${drag && drag.over === i && drag.from !== i ? styles.dropHere : ""}`}
+            className={`${styles.choice} ${drag?.from === i ? styles.dragging : ""} ${drag && drag.over === i && drag.from !== i ? (drag.from < i ? styles.dropBelow : styles.dropAbove) : ""}`}
             {...target(i)}
           >
             <span className={styles.grip} {...handle(i)} title="Drag to reorder" aria-hidden>
               ⠿
             </span>
             <input
-              className={styles.input}
+              className={styles.choiceInput}
               value={o}
               placeholder={`Choice ${i + 1}`}
               aria-label={`Choice ${i + 1}`}
@@ -768,62 +799,25 @@ function ChoicesEditor({ options, onChange }: { options: string[]; onChange: (o:
                 }
               }}
             />
-            <button type="button" className={styles.icon} disabled={i === 0} onClick={() => onChange(move(list, i, i - 1))} aria-label={`Move choice ${i + 1} up`}>↑</button>
-            <button type="button" className={styles.icon} disabled={i === list.length - 1} onClick={() => onChange(move(list, i, i + 1))} aria-label={`Move choice ${i + 1} down`}>↓</button>
-            <button type="button" className={styles.icon} disabled={list.length === 1} onClick={() => onChange(list.filter((_, j) => j !== i))} aria-label={`Remove choice ${i + 1}`}>×</button>
+            {list.length > 1 ? (
+              <button type="button" className={styles.remove} onClick={() => onChange(list.filter((_, j) => j !== i))} aria-label={`Remove choice ${i + 1}`} title="Remove">
+                ×
+              </button>
+            ) : null}
           </li>
         ))}
       </ol>
-      <div className={styles.choiceFoot}>
-        <button
-          type="button"
-          className={styles.act}
-          onClick={() => {
-            onChange([...list, ""]);
-            focus(list.length);
-          }}
-        >
-          + Add choice
-        </button>
-        <span className={styles.hint}>Enter adds the next one · drag ⠿ or Alt+↑↓ to reorder</span>
-      </div>
+      <button
+        type="button"
+        className={styles.addChoice}
+        onClick={() => {
+          onChange([...list, ""]);
+          focus(list.length);
+        }}
+      >
+        + Add choice
+      </button>
     </div>
-  );
-}
-
-function QuestionPreview({ q }: { q: Question }) {
-  const label = q.label || (q.type === "checkbox" ? "Text beside the box" : "The question");
-  const mark = q.required ? <b> *</b> : null;
-  if (q.type === "checkbox") {
-    return (
-      <span className={styles.pvCheck}>
-        <span className={styles.pvBox} />
-        {label}
-        {mark}
-      </span>
-    );
-  }
-  const choices = (q.options ?? []).filter(Boolean);
-  return (
-    <span className={styles.pvField}>
-      <span className={styles.pvLabel}>
-        {label}
-        {mark}
-      </span>
-      {q.type === "select" ? (
-        choices.length ? (
-          <span className={styles.pvChoices}>
-            {choices.map((c, i) => (
-              <span key={i} className={styles.pvChoice}>{c}</span>
-            ))}
-          </span>
-        ) : (
-          <span className={styles.pvEmpty}>No choices yet</span>
-        )
-      ) : (
-        <span className={`${styles.pvLine} ${q.type === "textarea" ? styles.pvTall : ""}`}>{q.type === "phone" ? "+1 555 000 0000" : ""}</span>
-      )}
-    </span>
   );
 }
 
