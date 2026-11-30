@@ -95,3 +95,43 @@
 .weekRow { align-items: center; }
 .ranges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .cols > label:has(> input[type="checkbox"]) { white-space: nowrap; }
+
+/* ── Questions ─────────────────────────────────────── */
+.questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.qCard { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); background: var(--raised); }
+.qHead { display: flex; align-items: center; gap: 10px; }
+.qNum { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 14px; }
+.qLabel { flex: 1; font-size: 18px; }
+.qTools, .segment { display: inline-flex; }
+.qTools { gap: 4px; }
+.segment .filter + .filter { margin-left: -1px; }
+.qRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.qRow .filter { font-size: 15px; padding: 5px 11px; }
+.icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); background: #fffdf8; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; transition: background 160ms, color 160ms; }
+.icon:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.icon:disabled { border-color: var(--rule); color: var(--faint); cursor: default; }
+
+.choices { display: grid; gap: 6px; padding-left: 36px; }
+.choiceList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: none; }
+.choice { display: flex; align-items: center; gap: 6px; border-top: 2px solid transparent; }
+.choice .input { flex: 1; padding: 5px 10px; font-size: 16px; }
+.grip { flex: none; width: 22px; text-align: center; color: var(--muted); font-size: 16px; cursor: grab; user-select: none; }
+.grip:active { cursor: grabbing; }
+.dragging { opacity: 0.4; }
+.dropHere { border-top-color: var(--accent); }
+.choiceFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 2px; }
+
+.qPreview { display: grid; gap: 6px; margin-left: 36px; padding: 10px 12px; border: 1px dashed var(--line); background: var(--paper); }
+.qPreviewTag { font-size: 13px; color: var(--muted); }
+.pvField { display: grid; gap: 6px; max-width: 420px; }
+.pvLabel { font-size: 15px; color: var(--muted); }
+.pvLabel b, .pvCheck b { color: var(--accent); font-weight: 400; }
+.pvLine { min-height: 30px; border-bottom: 1px solid var(--line); color: var(--faint); font-size: 16px; }
+.pvTall { min-height: 60px; }
+.pvChoices { display: grid; border: 1px solid var(--line); background: #fffdf8; }
+.pvChoice { padding: 5px 10px; font-size: 16px; }
+.pvChoice + .pvChoice { border-top: 1px solid var(--rule); }
+.pvEmpty { font-size: 15px; color: var(--faint); }
+.pvCheck { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.pvBox { width: 15px; height: 15px; border: 1px solid var(--ink); }
+@media (max-width: 560px) { .choices, .qPreview { padding-left: 0; margin-left: 0; } }

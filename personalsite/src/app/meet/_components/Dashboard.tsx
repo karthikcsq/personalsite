@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Booking, EventType, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday } from "@/lib/booking/types";
 import { formatRange } from "./Booker";
 import styles from "../admin.module.css";
@@ -567,45 +567,21 @@ function EventTypeEditor({
           <Check label="Let them add guests" checked={et.allowGuests} onChange={(v) => set("allowGuests", v)} />
           {et.allowGuests ? <Num label="Most guests" value={et.maxGuests} onChange={(n) => set("maxGuests", n ?? 0)} /> : null}
         </div>
-        {et.questions.map((q, i) => (
-          <div key={q.id} className={styles.question}>
-            <div className={styles.cols}>
-              <Field label="Question">
-                <input className={styles.input} value={q.label} onChange={(e) => setQuestion(i, { label: e.target.value })} />
-              </Field>
-              <Field label="Answer type">
-                <select className={styles.select} value={q.type} onChange={(e) => setQuestion(i, { type: e.target.value as QuestionType })}>
-                  <option value="text">Short text</option>
-                  <option value="textarea">Long text</option>
-                  <option value="select">Choice</option>
-                  <option value="checkbox">Checkbox</option>
-                  <option value="phone">Phone</option>
-                </select>
-              </Field>
-            </div>
-            {q.type === "select" ? (
-              <Field label="Choices" hint="One per line">
-                <textarea
-                  className={styles.textarea}
-                  value={(q.options ?? []).join("\n")}
-                  onChange={(e) => setQuestion(i, { options: e.target.value.split("\n") })}
-                />
-              </Field>
-            ) : null}
-            <div className={styles.rowActions}>
-              <Check label="Required" checked={q.required} onChange={(v) => setQuestion(i, { required: v })} />
-              <button type="button" className={styles.act} disabled={i === 0} onClick={() => setEt((x) => ({ ...x, questions: swap(x.questions, i, i - 1) }))}>
-                ↑
-              </button>
-              <button type="button" className={styles.act} disabled={i === et.questions.length - 1} onClick={() => setEt((x) => ({ ...x, questions: swap(x.questions, i, i + 1) }))}>
-                ↓
-              </button>
-              <button type="button" className={styles.act} onClick={() => setEt((x) => ({ ...x, questions: x.questions.filter((_, j) => j !== i) }))}>
-                Remove
-              </button>
-            </div>
-          </div>
-        ))}
+        {et.questions.length ? (
+          <ol className={styles.questions}>
+            {et.questions.map((q, i) => (
+              <QuestionCard
+                key={q.id}
+                q={q}
+                index={i}
+                count={et.questions.length}
+                onChange={(patch) => setQuestion(i, patch)}
+                onMove={(to) => setEt((x) => ({ ...x, questions: move(x.questions, i, to) }))}
+                onRemove={() => setEt((x) => ({ ...x, questions: x.questions.filter((_, j) => j !== i) }))}
+              />
+            ))}
+          </ol>
+        ) : null}
         <button
           type="button"
           className={styles.addBtn}
@@ -630,10 +606,225 @@ function EventTypeEditor({
   );
 }
 
-function swap<T>(arr: T[], i: number, j: number) {
+function move<T>(arr: T[], from: number, to: number) {
+  if (to < 0 || to >= arr.length || from === to) return arr;
   const out = [...arr];
-  [out[i], out[j]] = [out[j], out[i]];
+  const [item] = out.splice(from, 1);
+  out.splice(to, 0, item);
   return out;
+}
+
+// ── Question editor ───────────────────────────────────────────────────────
+
+const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
+  { value: "text", label: "Short text" },
+  { value: "textarea", label: "Long text" },
+  { value: "select", label: "Choice" },
+  { value: "checkbox", label: "Checkbox" },
+  { value: "phone", label: "Phone" },
+];
+
+/** Drag by the handle; drop on any row. Arrow buttons do the same by keyboard. */
+function useDragList(onMove: (from: number, to: number) => void) {
+  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+  const handle = (i: number) => ({
+    draggable: true,
+    onDragStart: (e: React.DragEvent) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", String(i));
+      setDrag({ from: i, over: i });
+    },
+    onDragEnd: () => setDrag(null),
+  });
+  const target = (i: number) => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (!drag) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (drag.over !== i) setDrag({ ...drag, over: i });
+    },
+    onDrop: (e: React.DragEvent) => {
+      if (!drag) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onMove(drag.from, i);
+      setDrag(null);
+    },
+  });
+  return { drag, handle, target };
+}
+
+function QuestionCard({
+  q,
+  index,
+  count,
+  onChange,
+  onMove,
+  onRemove,
+}: {
+  q: Question;
+  index: number;
+  count: number;
+  onChange: (patch: Partial<Question>) => void;
+  onMove: (to: number) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <li className={styles.qCard}>
+      <div className={styles.qHead}>
+        <span className={styles.qNum}>{index + 1}</span>
+        <input
+          className={`${styles.input} ${styles.qLabel}`}
+          value={q.label}
+          placeholder={q.type === "checkbox" ? "Text beside the box" : "The question"}
+          aria-label="Question"
+          onChange={(e) => onChange({ label: e.target.value })}
+        />
+        <span className={styles.qTools}>
+          <button type="button" className={styles.icon} disabled={index === 0} onClick={() => onMove(index - 1)} aria-label="Move question up">↑</button>
+          <button type="button" className={styles.icon} disabled={index === count - 1} onClick={() => onMove(index + 1)} aria-label="Move question down">↓</button>
+          <button type="button" className={styles.icon} onClick={onRemove} aria-label="Remove question">×</button>
+        </span>
+      </div>
+
+      <div className={styles.qRow}>
+        <span className={styles.segment} role="group" aria-label="Answer type">
+          {QUESTION_TYPES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              className={styles.filter}
+              aria-pressed={q.type === t.value}
+              onClick={() => onChange(t.value === "select" && !(q.options ?? []).some(Boolean) ? { type: t.value, options: ["", ""] } : { type: t.value })}
+            >
+              {t.label}
+            </button>
+          ))}
+        </span>
+        <Check label="Required" checked={q.required} onChange={(v) => onChange({ required: v })} />
+      </div>
+
+      {q.type === "select" ? <ChoicesEditor options={q.options ?? []} onChange={(options) => onChange({ options })} /> : null}
+
+      <div className={styles.qPreview} aria-hidden>
+        <span className={styles.qPreviewTag}>{q.type === "select" ? "Visitors see (they pick one from a dropdown)" : "Visitors see"}</span>
+        <QuestionPreview q={q} />
+      </div>
+    </li>
+  );
+}
+
+function ChoicesEditor({ options, onChange }: { options: string[]; onChange: (o: string[]) => void }) {
+  const list = options.length ? options : [""];
+  const box = useRef<HTMLOListElement>(null);
+  // Focus moves in the same commit as the change, so fast typing lands in the new field.
+  const pendingFocus = useRef<number | null>(null);
+  const focus = (i: number) => {
+    pendingFocus.current = i;
+  };
+  useLayoutEffect(() => {
+    if (pendingFocus.current === null) return;
+    box.current?.querySelectorAll<HTMLInputElement>("input")[pendingFocus.current]?.focus();
+    pendingFocus.current = null;
+  });
+  const { drag, handle, target } = useDragList((from, to) => onChange(move(list, from, to)));
+
+  return (
+    <div className={styles.choices}>
+      <span className={styles.label}>Choices</span>
+      <ol ref={box} className={styles.choiceList}>
+        {list.map((o, i) => (
+          <li
+            key={i}
+            className={`${styles.choice} ${drag?.from === i ? styles.dragging : ""} ${drag && drag.over === i && drag.from !== i ? styles.dropHere : ""}`}
+            {...target(i)}
+          >
+            <span className={styles.grip} {...handle(i)} title="Drag to reorder" aria-hidden>
+              ⠿
+            </span>
+            <input
+              className={styles.input}
+              value={o}
+              placeholder={`Choice ${i + 1}`}
+              aria-label={`Choice ${i + 1}`}
+              onChange={(e) => onChange(list.map((x, j) => (j === i ? e.target.value : x)))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onChange([...list.slice(0, i + 1), "", ...list.slice(i + 1)]);
+                  focus(i + 1);
+                } else if (e.key === "Backspace" && o === "" && list.length > 1) {
+                  e.preventDefault();
+                  onChange(list.filter((_, j) => j !== i));
+                  focus(Math.max(0, i - 1));
+                } else if (e.altKey && e.key === "ArrowUp" && i > 0) {
+                  e.preventDefault();
+                  onChange(move(list, i, i - 1));
+                  focus(i - 1);
+                } else if (e.altKey && e.key === "ArrowDown" && i < list.length - 1) {
+                  e.preventDefault();
+                  onChange(move(list, i, i + 1));
+                  focus(i + 1);
+                }
+              }}
+            />
+            <button type="button" className={styles.icon} disabled={i === 0} onClick={() => onChange(move(list, i, i - 1))} aria-label={`Move choice ${i + 1} up`}>↑</button>
+            <button type="button" className={styles.icon} disabled={i === list.length - 1} onClick={() => onChange(move(list, i, i + 1))} aria-label={`Move choice ${i + 1} down`}>↓</button>
+            <button type="button" className={styles.icon} disabled={list.length === 1} onClick={() => onChange(list.filter((_, j) => j !== i))} aria-label={`Remove choice ${i + 1}`}>×</button>
+          </li>
+        ))}
+      </ol>
+      <div className={styles.choiceFoot}>
+        <button
+          type="button"
+          className={styles.act}
+          onClick={() => {
+            onChange([...list, ""]);
+            focus(list.length);
+          }}
+        >
+          + Add choice
+        </button>
+        <span className={styles.hint}>Enter adds the next one · drag ⠿ or Alt+↑↓ to reorder</span>
+      </div>
+    </div>
+  );
+}
+
+function QuestionPreview({ q }: { q: Question }) {
+  const label = q.label || (q.type === "checkbox" ? "Text beside the box" : "The question");
+  const mark = q.required ? <b> *</b> : null;
+  if (q.type === "checkbox") {
+    return (
+      <span className={styles.pvCheck}>
+        <span className={styles.pvBox} />
+        {label}
+        {mark}
+      </span>
+    );
+  }
+  const choices = (q.options ?? []).filter(Boolean);
+  return (
+    <span className={styles.pvField}>
+      <span className={styles.pvLabel}>
+        {label}
+        {mark}
+      </span>
+      {q.type === "select" ? (
+        choices.length ? (
+          <span className={styles.pvChoices}>
+            {choices.map((c, i) => (
+              <span key={i} className={styles.pvChoice}>{c}</span>
+            ))}
+          </span>
+        ) : (
+          <span className={styles.pvEmpty}>No choices yet</span>
+        )
+      ) : (
+        <span className={`${styles.pvLine} ${q.type === "textarea" ? styles.pvTall : ""}`}>{q.type === "phone" ? "+1 555 000 0000" : ""}</span>
+      )}
+    </span>
+  );
 }
 
 // ── Working hours (schedules) ─────────────────────────────────────────────
