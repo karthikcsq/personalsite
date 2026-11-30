@@ -86,17 +86,40 @@
 .dayBusyForYou { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(28, 26, 22, 0.06) 5px 6px), #fbf8f1; }
 
 .slotsHead { margin: 6px 0 18px; font-size: 22px; font-weight: 380; letter-spacing: -0.015em; }
-.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 460px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
-.slot {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px;
-  border: 1px solid var(--line); background: var(--raised); color: var(--ink);
-  font-size: 17px; cursor: pointer; transition: background 160ms, border-color 160ms, color 160ms;
-}
-.slot:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.slot:hover .slotTag { color: var(--paper); }
-.slotBusy { color: var(--muted); border-style: dashed; }
-.slotTag { font-size: 14px; color: var(--accent); }
 .empty { color: var(--muted); font-size: 17px; }
+
+/* ── Day timeline ─────────────────────────────────── */
+.timeline { display: flex; flex-direction: column; gap: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); }
+.swatchFree { background: var(--raised); }
+.swatchBusy { background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(28, 26, 22, 0.28) 4px 5px), var(--raised); }
+.timelineScroll { max-height: 520px; overflow-y: auto; scrollbar-width: thin; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.timelineGrid { position: relative; margin: 10px 0; }
+.hourLine { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); }
+.hourLabel { position: absolute; left: 0; top: -0.7em; width: 52px; padding-right: 8px; background: var(--paper); font-size: 14px; line-height: 1.4; color: var(--muted); }
+.track { position: absolute; top: 0; bottom: 0; left: 60px; right: 0; }
+.window { position: absolute; left: 0; right: 0; background: rgba(251, 248, 241, 0.9); border-left: 2px solid var(--ink); }
+.theirBusy {
+  /* A slim strip beside the times, not a band across the whole row. */
+  position: absolute; left: calc(min(62%, 230px) + 18px); width: 64px; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(28, 26, 22, 0.12) 6px 7px);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.theirBusy span { position: absolute; left: 6px; top: 2px; font-size: 13px; color: var(--muted); }
+.tlSlot {
+  position: absolute; left: 8px; width: min(62%, 230px); z-index: 2; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  border: 1px solid var(--line); background: var(--raised); color: var(--ink);
+  font: inherit; font-size: 16px; line-height: 1; text-align: left; cursor: pointer;
+  transition: background 160ms, color 160ms, border-color 160ms;
+}
+.tlSlot em { font-style: normal; font-size: 13px; color: var(--accent); }
+.tlSlot:hover, .tlSlot:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--paper); z-index: 3; }
+.tlSlot:hover em, .tlSlot:focus-visible em { color: var(--paper); }
+@media (max-width: 520px) { .tlSlot { width: 72%; } .theirBusy { left: calc(72% + 16px); width: auto; right: 0; } }
+.tlSlotBusy { border-style: dashed; background: rgba(251, 248, 241, 0.75); color: var(--muted); }
 .loading { opacity: 0.45; transition: opacity 200ms; }
 
 /* ── Form ──────────────────────────────────────────── */

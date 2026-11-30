@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { addDays, dateInZone, pad, weekdayOf, zonedToUtc } from "@/lib/booking/engine";
 import type { PublicEventType } from "@/lib/booking/service";
 import { QuestionInput } from "./QuestionInput";
+import DayTimeline from "./DayTimeline";
 import { useGoogleOverlay } from "./useGoogleOverlay";
 import styles from "../meet.module.css";
 
@@ -215,17 +216,16 @@ export default function Booker({
               <>
                 <p className={styles.slotsHead}>{formatDay(Date.parse(`${selectedDate}T12:00:00Z`), "UTC")}</p>
                 {daySlots.length ? (
-                  <div className={styles.slots}>
-                    {daySlots.map((s) => {
-                      const busy = busyForYou(s);
-                      return (
-                        <button key={s} type="button" className={`${styles.slot} ${busy ? styles.slotBusy : ""}`} onClick={() => setSlot(s)}>
-                          {formatTime(s, tz, hour12)}
-                          {busy ? <span className={styles.slotTag}>you’re busy</span> : null}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <DayTimeline
+                    date={selectedDate}
+                    slots={daySlots}
+                    duration={et.duration}
+                    tz={tz}
+                    hour12={hour12}
+                    busy={overlay.busy}
+                    showBusy={overlay.state === "on"}
+                    onPick={setSlot}
+                  />
                 ) : (
                   <p className={styles.empty}>No times.</p>
                 )}
