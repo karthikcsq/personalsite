@@ -15,9 +15,14 @@ export type BusyBlock = Interval & { title: string };
  * Flip this once verification is approved.
  */
 const SHOW_EVENT_NAMES = false;
-const SCOPE = SHOW_EVENT_NAMES
-  ? "https://www.googleapis.com/auth/calendar.events.readonly"
-  : "https://www.googleapis.com/auth/calendar.freebusy";
+const EVENTS_SCOPE = "https://www.googleapis.com/auth/calendar.events.readonly";
+const FREEBUSY_SCOPE = "https://www.googleapis.com/auth/calendar.freebusy";
+
+/** Event names: on for everyone once verified, or via a hidden ?names=1 for Google's review video. */
+function wantsNames() {
+  if (SHOW_EVENT_NAMES) return true;
+  return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("names") === "1";
+}
 
 type GEvent = {
   status?: string;
@@ -70,7 +75,7 @@ export function useGoogleOverlay(clientId: string | undefined, from: number, to:
     const tk = token.current;
     if (!tk || tk.expires < Date.now()) return null;
     const out: BusyBlock[] = [];
-    if (!SHOW_EVENT_NAMES) {
+    if (!wantsNames()) {
       const res = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", {
         method: "POST",
         headers: { Authorization: `Bearer ${tk.value}`, "Content-Type": "application/json" },
@@ -138,7 +143,7 @@ export function useGoogleOverlay(clientId: string | undefined, from: number, to:
       if (!clientId) return null;
       client.current ??= google.accounts.oauth2.initTokenClient({
         client_id: clientId,
-        scope: SCOPE,
+        scope: wantsNames() ? EVENTS_SCOPE : FREEBUSY_SCOPE,
         callback: (r) => {
           if (!r.access_token) {
             setState("off");
