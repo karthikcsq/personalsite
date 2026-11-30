@@ -48,11 +48,12 @@ export default function PrivacyPage() {
         events (with Google Meet links) on it. That access belongs to Karthik&rsquo;s account alone.
       </p>
       <p>
-        If you choose to show your own calendar beside the open times, your browser reads your events for the
-        month you&rsquo;re viewing (their times and titles, read-only, through the{" "}
-        <code>calendar.events.readonly</code> permission) so the page can show what you&rsquo;d be moving. Events
-        marked private show as &ldquo;Busy&rdquo;. That request goes straight from your browser to Google. Your
-        calendar data is never sent to or stored by this site, and the access ends when you close the page.
+        If you choose to show your own calendar beside the open times, your browser asks Google when you&rsquo;re
+        busy that month (the <code>calendar.freebusy</code> permission). Once enabled, it may instead read your
+        events&rsquo; times and titles, read-only (<code>calendar.events.readonly</code>), so the page can show
+        what you&rsquo;d be moving; events marked private show as &ldquo;Busy&rdquo;. Either way the request goes
+        straight from your browser to Google. Your calendar data is never sent to or stored by this site, and the
+        access ends when you close the page.
       </p>
       <p>
         This site&rsquo;s use and transfer of information received from Google APIs adheres to the{" "}

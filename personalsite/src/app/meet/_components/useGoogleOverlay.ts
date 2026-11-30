@@ -1,15 +1,23 @@
 "use client";
 
 // Lets a visitor lay their own Google Calendar over the open times. Their
-// browser reads their events straight from Google (read-only) so the day view
-// can name what they'd be moving; nothing is sent to this site's server.
+// browser asks Google directly; nothing is sent to this site's server.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Interval } from "@/lib/booking/types";
 
 /** One of the visitor's events. `title` is empty for private or untitled ones. */
 export type BusyBlock = Interval & { title: string };
 
-const SCOPE = "https://www.googleapis.com/auth/calendar.events.readonly";
+/**
+ * Event names need calendar.events.readonly, a "sensitive" scope: until Google
+ * verifies the app, visitors get an "unverified app" warning and the app is
+ * capped at 100 users. Until then, read free/busy only (events show as "Busy").
+ * Flip this once verification is approved.
+ */
+const SHOW_EVENT_NAMES = false;
+const SCOPE = SHOW_EVENT_NAMES
+  ? "https://www.googleapis.com/auth/calendar.events.readonly"
+  : "https://www.googleapis.com/auth/calendar.freebusy";
 
 type GEvent = {
   status?: string;
@@ -58,10 +66,23 @@ export function useGoogleOverlay(clientId: string | undefined, from: number, to:
   const [busy, setBusy] = useState<BusyBlock[]>([]);
   const token = useRef<{ value: string; expires: number } | null>(null);
 
-  const fetchBusy = useCallback(async (f: number, t: number) => {
+  const fetchBusy = useCallback(async (f: number, t: number): Promise<BusyBlock[] | null> => {
     const tk = token.current;
-    if (!tk || tk.expires < Date.now()) return;
+    if (!tk || tk.expires < Date.now()) return null;
     const out: BusyBlock[] = [];
+    if (!SHOW_EVENT_NAMES) {
+      const res = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tk.value}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ timeMin: new Date(f).toISOString(), timeMax: new Date(t).toISOString(), items: [{ id: "primary" }] }),
+      });
+      if (!res.ok) throw new Error(`freeBusy ${res.status}`);
+      const json = (await res.json()) as { calendars?: Record<string, { busy?: { start: string; end: string }[] }> };
+      for (const cal of Object.values(json.calendars ?? {})) {
+        for (const b of cal.busy ?? []) out.push({ start: Date.parse(b.start), end: Date.parse(b.end), title: "" });
+      }
+      return out;
+    }
     let pageToken: string | undefined;
     // A month of events; stop after a few pages so a huge calendar can't stall the page.
     for (let page = 0; page < 5; page++) {
@@ -90,13 +111,21 @@ export function useGoogleOverlay(clientId: string | undefined, from: number, to:
       pageToken = json.nextPageToken;
       if (!pageToken) break;
     }
-    setBusy(out);
+    return out;
   }, []);
 
   // Follow the month being viewed.
   useEffect(() => {
     if (state !== "on") return;
-    fetchBusy(from, to).catch(() => setState("error"));
+    let live = true;
+    fetchBusy(from, to)
+      .then((out) => {
+        if (live && out) setBusy(out);
+      })
+      .catch(() => live && setState("error"));
+    return () => {
+      live = false;
+    };
   }, [state, from, to, fetchBusy]);
 
   // Browsers only let a page open a popup during the click itself. Waiting for
