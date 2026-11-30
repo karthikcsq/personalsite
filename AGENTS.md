@@ -27,6 +27,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 - `/blog/[slug]`: essays from `personalsite/blog/posts/`.
 - `/notes/[kind]/[slug]`: one page per corpus file, plus `/raw` for the Markdown. Project notes show the project's video at the top and its links (from `projects.json` / `involvement.yaml`).
 - `/brief`: the founder brief.
+- `/meet`: booking (Karthik's own scheduling, in place of Cal.com). `/meet/<slug>` books a link, `/meet/manage/<token>` lets the attendee reschedule or cancel, `/meet/admin` is the dashboard. These pages are `noindex` and deliberately left out of the sitemap and `llms.txt`.
 - `/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`.
 - Redirects: `/work`, `/projects` and `/involvement` go to `/#work`; `/writing` and `/blog` to `/#writing`; `/notes` to `/#work`; `/gallery` to `/#photographs`; `/about` to `/`. Old `?item=kind:slug` links go to that item's note page. When you remove a route, add a redirect for it.
 - `src/proxy.ts` serves the brief as Markdown to requests that explicitly prefer `text/markdown`.
@@ -77,10 +78,41 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 - Recordings show only the composer and the piece.
 - When offering design options, show at most three and recommend one.
 
+## Booking (`/meet`)
+
+- **Code:** `src/lib/booking/`.
+  - `engine.ts`: the pure logic (time zones, slots, caps, buffers, .ics). Tested in `tests/booking-engine.test.mjs`.
+  - `service.ts`: booking, rescheduling, approval and the dashboard's validation.
+  - `store.ts`: Postgres when `DATABASE_URL` is set; otherwise `personalsite/.data/meet.json`, which works only locally.
+  - `google.ts`: Karthik's Google Calendar (busy times, events with Meet links).
+  - `cache.ts`: busy-time cache and rate limits (Upstash when configured, else memory).
+  - `mail.ts`: Gmail SMTP (or any SMTP), else Resend.
+- **UI:** `src/app/meet/`; API under `src/app/api/meet/`.
+- **Configuration lives in the database, not the repo.** Links, working hours, time away and settings are edited in `/meet/admin`. The first run seeds one link (`/meet/30min`) and one schedule.
+- **Google Calendar is the source of busy time and sends the emails.** Changing a booking invalidates the busy cache.
+  - A confirmed booking is a Google event with the attendee and guests invited; its description carries the reschedule/cancel link.
+  - A pending booking is a hold on Karthik's calendar with no attendees. Approving it adds them, which sends the invite.
+  - "Ask for a new time" retitles the event, adds his message and the link, and marks it free; Google emails the update.
+  - Site email (`mail.ts`) is optional. It fills gaps: before Google is connected, for pending requests and declines, and for notices to Karthik.
+- **Overlay:** visitors can lay their own Google Calendar over the times. Their browser reads their free/busy directly; nothing reaches the server.
+
 ## Environment
 
 - `next.config.ts` loads the repo-root `.env`. Variables set in Vercel take precedence. Never print or commit credentials.
-- The site itself needs no secrets. The optional variables are `NEXT_PUBLIC_RECORDINGS_BASE` and `DEV_ALLOWED_ORIGINS`.
+- The rest of the site needs no secrets. Its optional variables are `NEXT_PUBLIC_RECORDINGS_BASE` and `DEV_ALLOWED_ORIGINS`.
+- Booking (`/meet`) reads these. All are optional locally; set them in Vercel before using it in production.
+  - `MEET_ADMIN_PASSWORD`: unlocks `/meet/admin`. `MEET_SECRET` optionally signs sessions instead.
+  - `DATABASE_URL` (or `POSTGRES_URL`): any Postgres. Tables are created on first use (`SCHEMA_SQL` in `store.ts`).
+  - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: an OAuth web client.
+    - Redirect URI: `<site>/api/meet/admin/google/callback`. The site origin must be an authorised JavaScript origin, for the visitor overlay.
+    - After setting them, click "Connect Google Calendar" in the dashboard; the refresh token is saved in the database. `GOOGLE_REFRESH_TOKEN` works instead.
+  - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: a shared cache and rate limits across serverless instances.
+  - Email, for manage links, approvals and "new time needed":
+    - `SMTP_USER`, `SMTP_PASS`: Gmail by default, with a Google app password (needs 2-step verification). `SMTP_HOST` and `SMTP_PORT` point it at another server.
+    - Or `RESEND_API_KEY` with `MEET_FROM_EMAIL`.
+    - `MEET_FROM_EMAIL` sets the sender. With Gmail it must be the account itself or a verified "Send mail as" alias.
+  - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`: bot check on the booking form.
+  - `MEET_BASE_URL`: the origin used in email links. Defaults to the request's.
 - `python-rag/create-pinecone.py` still uses `PINECONE_API_KEY`, `PINECONE_INDEX_NAME` and `OPENAI_API_KEY` (`uv sync`, then `uv run python create-pinecone.py`; `--reset` wipes the index after a confirmation prompt). The site no longer queries Pinecone.
 
 ## SEO
