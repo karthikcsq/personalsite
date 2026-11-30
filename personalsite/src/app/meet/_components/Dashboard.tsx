@@ -318,8 +318,8 @@ function BookingRow({ b, et, tz, now, post }: { b: Booking; et?: EventType; tz: 
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <label className={meet.field}>
-      <span className={meet.label}>{label}</span>
+    <label className={styles.field}>
+      <span className={styles.label}>{label}</span>
       {children}
       {hint ? <span className={styles.hint}>{hint}</span> : null}
     </label>
