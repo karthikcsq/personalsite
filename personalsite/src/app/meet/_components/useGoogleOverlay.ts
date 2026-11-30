@@ -39,7 +39,7 @@ function loadGis(): Promise<GoogleGlobal> {
   return gisPromise;
 }
 
-export type OverlayState = "off" | "connecting" | "on" | "error";
+export type OverlayState = "off" | "connecting" | "on" | "error" | "blocked";
 
 export function useGoogleOverlay(clientId: string | undefined, from: number, to: number) {
   const [state, setState] = useState<OverlayState>("off");
@@ -69,12 +69,15 @@ export function useGoogleOverlay(clientId: string | undefined, from: number, to:
     fetchBusy(from, to).catch(() => setState("error"));
   }, [state, from, to, fetchBusy]);
 
-  const connect = useCallback(async () => {
-    if (!clientId) return;
-    setState("connecting");
-    try {
-      const google = await loadGis();
-      const client = google.accounts.oauth2.initTokenClient({
+  // Browsers only let a page open a popup during the click itself. Waiting for
+  // Google's script inside the click handler loses that, and Google's popup
+  // gets blocked. So the script loads and the token client is built up front,
+  // and connect() opens the popup without awaiting anything first.
+  const client = useRef<TokenClient | null>(null);
+  const initClient = useCallback(
+    (google: GoogleGlobal) => {
+      if (!clientId) return null;
+      client.current ??= google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: SCOPE,
         callback: (r) => {
@@ -85,13 +88,46 @@ export function useGoogleOverlay(clientId: string | undefined, from: number, to:
           token.current = { value: r.access_token, expires: Date.now() + (r.expires_in ?? 3600) * 1000 };
           setState("on");
         },
-        error_callback: () => setState("off"),
+        error_callback: (e) => {
+          const type = (e as { type?: string } | null)?.type;
+          setState(type === "popup_failed_to_open" ? "blocked" : "off");
+        },
       });
-      client.requestAccessToken();
+      return client.current;
+    },
+    [clientId],
+  );
+
+  useEffect(() => {
+    if (!clientId) return;
+    let live = true;
+    loadGis()
+      .then((google) => {
+        if (live) initClient(google);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [clientId, initClient]);
+
+  const connect = useCallback(async () => {
+    if (!clientId) return;
+    if (client.current) {
+      setState("connecting");
+      client.current.requestAccessToken();
+      return;
+    }
+    // The script hadn't loaded yet (slow network or a blocker). Try now; on
+    // fast connections the browser may still allow the popup.
+    setState("connecting");
+    try {
+      const c = initClient(await loadGis());
+      c?.requestAccessToken();
     } catch {
       setState("error");
     }
-  }, [clientId]);
+  }, [clientId, initClient]);
 
   const disconnect = useCallback(() => {
     const w = window as unknown as { google?: GoogleGlobal };

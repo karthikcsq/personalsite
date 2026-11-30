@@ -165,7 +165,7 @@ export default function Booker({
             </button>
           ) : (
             <button type="button" className={styles.toggle} onClick={overlay.connect} disabled={overlay.state === "connecting"}>
-              {overlay.state === "connecting" ? "Connecting…" : overlay.state === "error" ? "Couldn't read your calendar · retry" : "Overlay my Google Calendar"}
+              {overlay.state === "connecting" ? "Connecting…" : overlay.state === "error" ? "Couldn't read your calendar · retry" : overlay.state === "blocked" ? "Popup blocked · allow popups, then retry" : "Overlay my Google Calendar"}
             </button>
           )
         ) : null}
