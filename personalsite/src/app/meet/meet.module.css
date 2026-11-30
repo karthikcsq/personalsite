@@ -89,37 +89,27 @@
 .empty { color: var(--muted); font-size: 17px; }
 
 /* ── Day timeline ─────────────────────────────────── */
-.timeline { display: flex; flex-direction: column; gap: 12px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 8px; }
-.legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); }
-.swatchFree { background: var(--raised); }
-.swatchBusy { background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(28, 26, 22, 0.28) 4px 5px), var(--raised); }
-.timelineScroll { max-height: 520px; overflow-y: auto; scrollbar-width: thin; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.timelineGrid { position: relative; margin: 10px 0; }
-.hourLine { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--rule); }
-.hourLabel { position: absolute; left: 0; top: -0.7em; width: 52px; padding-right: 8px; background: var(--paper); font-size: 14px; line-height: 1.4; color: var(--muted); }
-.track { position: absolute; top: 0; bottom: 0; left: 60px; right: 0; }
-.window { position: absolute; left: 0; right: 0; background: rgba(251, 248, 241, 0.9); border-left: 2px solid var(--ink); }
-.theirBusy {
-  /* A slim strip beside the times, not a band across the whole row. */
-  position: absolute; left: calc(min(62%, 230px) + 18px); width: 64px; z-index: 1; pointer-events: none;
-  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(28, 26, 22, 0.12) 6px 7px);
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-}
-.theirBusy span { position: absolute; left: 6px; top: 2px; font-size: 13px; color: var(--muted); }
+/* Free stretches stack with a small break between them; no empty hours. */
+.timeline { display: flex; flex-direction: column; gap: 18px; max-height: 560px; overflow-y: auto; scrollbar-width: thin; padding-right: 2px; }
+.tlGroup { position: relative; flex: none; }
 .tlSlot {
-  position: absolute; left: 8px; width: min(62%, 230px); z-index: 2; white-space: nowrap;
-  display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  position: absolute; left: 0; right: 0; z-index: 2; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px; padding: 0 14px;
   border: 1px solid var(--line); background: var(--raised); color: var(--ink);
   font: inherit; font-size: 16px; line-height: 1; text-align: left; cursor: pointer;
   transition: background 160ms, color 160ms, border-color 160ms;
 }
+/* With a calendar shown, leave a slim lane on the right for busy strips. */
+.tlGroupOverlay .tlSlot { right: 44px; }
 .tlSlot em { font-style: normal; font-size: 13px; color: var(--accent); }
 .tlSlot:hover, .tlSlot:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--paper); z-index: 3; }
 .tlSlot:hover em, .tlSlot:focus-visible em { color: var(--paper); }
-@media (max-width: 520px) { .tlSlot { width: 72%; } .theirBusy { left: calc(72% + 16px); width: auto; right: 0; } }
-.tlSlotBusy { border-style: dashed; background: rgba(251, 248, 241, 0.75); color: var(--muted); }
+.tlSlotBusy { border-style: dashed; color: var(--muted); }
+.theirBusy {
+  position: absolute; right: 0; width: 36px; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(28, 26, 22, 0.3) 4px 5px);
+  border: 1px solid var(--line);
+}
 .loading { opacity: 0.45; transition: opacity 200ms; }
 
 /* ── Form ──────────────────────────────────────────── */

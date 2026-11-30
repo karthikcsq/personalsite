@@ -217,7 +217,6 @@ export default function Booker({
                 <p className={styles.slotsHead}>{formatDay(Date.parse(`${selectedDate}T12:00:00Z`), "UTC")}</p>
                 {daySlots.length ? (
                   <DayTimeline
-                    date={selectedDate}
                     slots={daySlots}
                     duration={et.duration}
                     tz={tz}
