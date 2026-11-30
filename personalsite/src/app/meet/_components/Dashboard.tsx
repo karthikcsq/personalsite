@@ -154,8 +154,8 @@ function BookingsPanel({ data, post }: { data: AdminState; post: Post }) {
     return {
       upcoming: data.bookings.filter((b) => open(b) && Date.parse(b.end) >= now).sort(byStart),
       pending: data.bookings.filter((b) => b.status === "pending" && Date.parse(b.end) >= now).sort(byStart),
-      past: data.bookings.filter((b) => open(b) && Date.parse(b.end) < now),
-      closed: data.bookings.filter((b) => !open(b)),
+      past: data.bookings.filter((b) => open(b) && Date.parse(b.end) < now).sort((a, b) => byStart(b, a)),
+      closed: data.bookings.filter((b) => !open(b)).sort(byStart),
     };
   }, [data.bookings, now]);
   const labels: Record<Filter, string> = { upcoming: "Upcoming", pending: "Needs approval", past: "Past", closed: "Cancelled" };
@@ -168,8 +168,6 @@ function BookingsPanel({ data, post }: { data: AdminState; post: Post }) {
             {labels[f]} ({lists[f].length})
           </button>
         ))}
-        <span style={{ flex: 1 }} />
-        <span>Times in {tz.replace(/_/g, " ")}</span>
       </div>
       {list.length ? (
         <ul className={styles.list}>
@@ -220,25 +218,12 @@ function BookingRow({ b, et, tz, now, post }: { b: Booking; et?: EventType; tz: 
   return (
     <li className={styles.row}>
       <div className={styles.rowHead}>
-        <span className={styles.rowTitle}>
-          {b.name} · {b.title}
-        </span>
-        <span className={`${styles.status} ${statusCls}`}>{STATUS_LABEL[b.status]}</span>
+        <span className={styles.rowTitle}>{formatRange(b.start, b.end, tz, true)}</span>
+        {b.status !== "confirmed" ? <span className={`${styles.status} ${statusCls}`}>{STATUS_LABEL[b.status]}</span> : null}
       </div>
       <div className={styles.rowMeta}>
-        {formatRange(b.start, b.end, tz, true)}
-        <br />
-        <a href={`mailto:${b.email}`}>{b.email}</a>
+        {b.name} · <a href={`mailto:${b.email}`}>{b.email}</a>
         {b.guests.length ? ` + ${b.guests.join(", ")}` : ""}
-        {b.meetUrl ? (
-          <>
-            {" · "}
-            <a href={b.meetUrl} target="_blank" rel="noreferrer">
-              Meet
-            </a>
-          </>
-        ) : null}
-        {` · booker's zone ${b.timeZone.replace(/_/g, " ")}`}
       </div>
       {(et?.questions.some((q) => b.answers[q.id]) || b.notes || b.cancelReason || b.rescheduleMessage) && (
         <dl className={styles.details}>
@@ -250,12 +235,7 @@ function BookingRow({ b, et, tz, now, post }: { b: Booking; et?: EventType; tz: 
               </span>
             ) : null,
           )}
-          {b.notes ? (
-            <>
-              <dt>Notes</dt>
-              <dd>{b.notes}</dd>
-            </>
-          ) : null}
+          {b.notes ? <dd>{b.notes}</dd> : null}
           {b.cancelReason ? (
             <>
               <dt>Reason</dt>
@@ -272,6 +252,11 @@ function BookingRow({ b, et, tz, now, post }: { b: Booking; et?: EventType; tz: 
       )}
       {open && future && !composing ? (
         <div className={styles.rowActions}>
+          {b.meetUrl && b.status === "confirmed" ? (
+            <a className={`${styles.act} ${styles.actStrong}`} href={b.meetUrl} target="_blank" rel="noreferrer">
+              Join
+            </a>
+          ) : null}
           {b.status === "pending" ? (
             <>
               <button type="button" className={`${styles.act} ${styles.actStrong}`} disabled={busy} onClick={() => run("approve")}>
@@ -547,7 +532,7 @@ function EventTypeEditor({
         <div className={styles.cols}>
           <Field label="Location">
             <select className={styles.select} value={et.location} onChange={(e) => set("location", e.target.value as EventType["location"])}>
-              <option value="meet">Google Meet</option>
+              <option value="meet">Video call</option>
               <option value="phone">Phone</option>
               <option value="in_person">In person</option>
               <option value="link">Other link</option>

@@ -16,9 +16,6 @@ export default async function ManagePage({ params }: { params: Promise<{ token: 
     <main className={styles.page}>
       <header className={styles.heading}>
         <h1>{b.title}</h1>
-        <p className={styles.meta}>
-          <span>with {found.config.settings.hostName}</span>
-        </p>
       </header>
       <ManageBooking
         eventType={eventType}

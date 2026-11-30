@@ -162,11 +162,11 @@ export default function Booker({
         {overlay.available ? (
           overlay.state === "on" ? (
             <button type="button" className={styles.toggle} aria-pressed onClick={overlay.disconnect}>
-              Showing your calendar · hide
+              Hide my calendar
             </button>
           ) : (
             <button type="button" className={styles.toggle} onClick={overlay.connect} disabled={overlay.state === "connecting"}>
-              {overlay.state === "connecting" ? "Connecting…" : overlay.state === "error" ? "Couldn't read your calendar · retry" : overlay.state === "blocked" ? "Popup blocked · allow popups, then retry" : "Overlay my Google Calendar"}
+              {overlay.state === "connecting" ? "Connecting…" : overlay.state === "error" ? "Retry my calendar" : overlay.state === "blocked" ? "Popup blocked, retry" : "Show my calendar"}
             </button>
           )
         ) : null}
@@ -227,11 +227,11 @@ export default function Booker({
                     })}
                   </div>
                 ) : (
-                  <p className={styles.empty}>No times this day.</p>
+                  <p className={styles.empty}>No times.</p>
                 )}
               </>
             ) : fresh ? (
-              <p className={styles.empty}>No open times in {monthLabel.split(" ")[0]}.{month < lastMonth ? " Try the next month." : ""}</p>
+              <p className={styles.empty}>No times in {monthLabel.split(" ")[0]}.</p>
             ) : null}
           </div>
         </div>
@@ -252,7 +252,7 @@ function Chosen({ et, slot, tz, hour12, onBack }: { et: PublicEventType; slot: n
         {formatDay(slot, tz)}, {formatTime(slot, tz, hour12)} – {formatTime(end, tz, hour12)}
       </span>
       <button type="button" className={styles.secondary} onClick={onBack}>
-        ← Other times
+        ← Back
       </button>
     </div>
   );
@@ -456,7 +456,7 @@ function BookingForm({
           <button type="submit" className={styles.primary} disabled={busy}>
             {busy ? "Booking…" : et.requiresConfirmation ? "Request this time" : "Book"}
           </button>
-          <span className={styles.note}>{et.locationLabel}</span>
+          {et.locationLabel ? <span className={styles.note}>{et.locationLabel}</span> : null}
         </div>
       </form>
     </>
@@ -465,32 +465,27 @@ function BookingForm({
 
 function Confirmation({ et, done, tz, hour12, rescheduled }: { et: PublicEventType; done: Done; tz: string; hour12: boolean; rescheduled: boolean }) {
   const pending = done.status === "pending";
+  // Video links live in the calendar invite; only spell out a phone number or address.
+  const where = done.location && !/^https?:\/\//.test(done.location) && done.location !== "Video call" ? done.location : et.locationLabel;
   return (
     <div className={styles.section}>
-      <p className={styles.slotsHead}>{pending ? "Requested. A calendar invite follows once it’s confirmed." : rescheduled ? "Moved." : "Booked. An invite is on its way."}</p>
-      <dl className={styles.summary}>
-        <div>
-          <dt>When</dt>
-          <dd>{formatRange(done.start, done.end, tz, hour12)}</dd>
-        </div>
-        <div>
-          <dt>Where</dt>
-          <dd>{done.location && /^https?:\/\//.test(done.location) ? <a href={done.location}>{done.location}</a> : done.location || et.locationLabel}</dd>
-        </div>
-        <div>
-          <dt>With</dt>
-          <dd>{et.hostName}</dd>
-        </div>
-      </dl>
+      <p className={styles.slotsHead}>{pending ? "Requested." : rescheduled ? "Moved." : "Booked."}</p>
+      <p className={styles.chosenWhen}>{formatRange(done.start, done.end, tz, hour12)}</p>
+      {where ? <p className={styles.note}>{where}</p> : null}
       {done.manageToken ? (
         <div className={`${styles.actions} ${styles.section}`}>
+          {!pending && done.location && /^https?:\/\//.test(done.location) ? (
+            <a className={styles.primary} href={done.location} target="_blank" rel="noreferrer">
+              Join call
+            </a>
+          ) : null}
           {!pending ? (
             <a className={styles.secondary} href={`/api/meet/ics/${done.manageToken}`}>
-              Add to calendar (.ics)
+              Add to calendar
             </a>
           ) : null}
           <Link className={styles.secondary} href={`/meet/manage/${done.manageToken}`}>
-            Reschedule or cancel
+            Change
           </Link>
         </div>
       ) : null}

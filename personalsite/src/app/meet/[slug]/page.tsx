@@ -25,8 +25,7 @@ export default async function MeetLink({ params }: { params: Promise<{ slug: str
         <h1>{et.title}</h1>
         <p className={styles.meta}>
           <span>{et.duration} min</span>
-          <span>{et.locationLabel}</span>
-          <span>{et.hostName}</span>
+          {et.locationLabel ? <span>{et.locationLabel}</span> : null}
         </p>
         {et.description ? <p className={styles.description}>{et.description}</p> : null}
       </header>

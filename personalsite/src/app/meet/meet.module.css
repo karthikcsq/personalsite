@@ -141,6 +141,7 @@
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
 .primary {
+  display: inline-flex; align-items: center; line-height: 1.2; text-decoration: none;
   padding: 14px 26px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
   font: inherit; font-size: 17px; cursor: pointer; transition: background 200ms, border-color 200ms;
 }

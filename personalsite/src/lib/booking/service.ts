@@ -119,7 +119,8 @@ export type PublicEventType = {
 export function locationLabel(kind: LocationKind, value?: string) {
   switch (kind) {
     case "meet":
-      return "Google Meet";
+      // The default. Not worth a label; the invite carries the link.
+      return "";
     case "phone":
       return value ? `Phone, ${value}` : "Phone";
     case "in_person":
@@ -310,7 +311,7 @@ async function syncToCalendar(base: string, b: Booking, et: EventType, settings:
   } catch (e) {
     console.error("[meet] calendar sync failed", e);
   }
-  b.location = et.location === "meet" ? b.meetUrl ?? "Google Meet" : locationLabel(et.location, et.locationValue);
+  b.location = et.location === "meet" ? b.meetUrl ?? "Video call" : locationLabel(et.location, et.locationValue);
 }
 
 async function removeFromCalendar(b: Booking, settings: Settings) {

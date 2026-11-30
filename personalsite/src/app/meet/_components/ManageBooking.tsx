@@ -62,24 +62,22 @@ export default function ManageBooking({
   return (
     <>
       <dl className={styles.summary}>
-        <div>
-          <dt>Status</dt>
-          <dd>{view.past && open ? "Past" : STATUS[status]}</dd>
-        </div>
+        {status !== "confirmed" || view.past ? (
+          <div>
+            <dt>Status</dt>
+            <dd>{view.past && open ? "Past" : STATUS[status]}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>{status === "reschedule_requested" ? "Was" : "When"}</dt>
           <dd>{formatRange(view.start, view.end, tz, hour12)}</dd>
         </div>
-        {view.location && status === "confirmed" ? (
+        {view.location && status === "confirmed" && !/^https?:\/\//.test(view.location) && view.location !== "Video call" ? (
           <div>
             <dt>Where</dt>
-            <dd>{/^https?:\/\//.test(view.location) ? <a href={view.location}>{view.location}</a> : view.location}</dd>
+            <dd>{view.location}</dd>
           </div>
         ) : null}
-        <div>
-          <dt>Booked by</dt>
-          <dd>{view.name}</dd>
-        </div>
         {view.guests.length ? (
           <div>
             <dt>Guests</dt>
@@ -92,17 +90,22 @@ export default function ManageBooking({
 
       {open && mode === "view" ? (
         <div className={`${styles.actions} ${styles.section}`}>
+          {status === "confirmed" && view.location && /^https?:\/\//.test(view.location) ? (
+            <a className={styles.primary} href={view.location} target="_blank" rel="noreferrer">
+              Join call
+            </a>
+          ) : null}
           {eventType ? (
-            <button type="button" className={styles.primary} onClick={() => setMode("reschedule")}>
+            <button type="button" className={styles.secondary} onClick={() => setMode("reschedule")}>
               Reschedule
             </button>
           ) : null}
           <button type="button" className={styles.secondary} onClick={() => setMode("cancel")}>
-            Cancel booking
+            Cancel
           </button>
           {status === "confirmed" ? (
             <a className={styles.secondary} href={`/api/meet/ics/${view.token}`}>
-              Add to calendar (.ics)
+              Add to calendar
             </a>
           ) : null}
         </div>
@@ -111,7 +114,7 @@ export default function ManageBooking({
       {open && mode === "cancel" ? (
         <div className={styles.form}>
           <label className={styles.field}>
-            <span className={styles.label}>Reason (optional)</span>
+            <span className={styles.label}>Reason</span>
             <textarea className={styles.textarea} value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
           {error ? <p className={styles.error}>{error}</p> : null}
@@ -130,7 +133,7 @@ export default function ManageBooking({
         <div className={styles.section}>
           {status !== "reschedule_requested" ? (
             <button type="button" className={styles.secondary} onClick={() => setMode("view")}>
-              ← Keep the current time
+              ← Back
             </button>
           ) : null}
           <Booker eventType={eventType} mode={{ kind: "reschedule", token: view.token, current: { start: view.start, end: view.end } }} googleClientId={googleClientId} />

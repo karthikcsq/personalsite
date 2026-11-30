@@ -28,7 +28,7 @@ export default async function MeetIndex() {
               <Link href={`/meet/${e.slug}`}>
                 <span className={styles.linkTitle}>{e.title}</span>
                 <span className={styles.linkMeta}>
-                  {e.duration} min · {locationLabel(e.location, e.location === "in_person" ? undefined : e.locationValue)}
+                  {[`${e.duration} min`, locationLabel(e.location, e.location === "in_person" ? undefined : e.locationValue)].filter(Boolean).join(" · ")}
                 </span>
               </Link>
             </li>
