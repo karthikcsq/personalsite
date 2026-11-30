@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     [
       { url: `${SITE}/`, changeFrequency: "weekly", priority: 1 },
       { url: `${SITE}/brief`, changeFrequency: "monthly", priority: 0.8 },
+      { url: `${SITE}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     ] satisfies MetadataRoute.Sitemap
   ).map((r) => ({ ...r, lastModified: now }));
 
