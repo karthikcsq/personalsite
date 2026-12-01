@@ -22,11 +22,13 @@ export default async function MeetLink({ params }: { params: Promise<{ slug: str
         ← {found.config.settings.pageTitle}
       </Link>
       <header className={styles.heading}>
-        <h1>{et.title}</h1>
-        <p className={styles.meta}>
-          <span>{et.duration} min</span>
-          {et.locationLabel ? <span>{et.locationLabel}</span> : null}
-        </p>
+        <div className={styles.titleRow}>
+          <h1>{et.title}</h1>
+          <p className={styles.meta}>
+            <span>{et.duration} min</span>
+            {et.locationLabel ? <span>{et.locationLabel}</span> : null}
+          </p>
+        </div>
         {et.description ? <p className={styles.description}>{et.description}</p> : null}
       </header>
       <Booker

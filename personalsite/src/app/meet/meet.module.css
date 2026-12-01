@@ -30,6 +30,9 @@
   text-wrap: balance;
 }
 .meta { margin: 18px 0 0; font-size: 16px; color: var(--muted); }
+/* Title with its length beside it, on one baseline. */
+.titleRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.titleRow .meta { margin: 0; }
 .meta span + span::before { content: "·"; margin: 0 10px; color: var(--faint); }
 .description { margin: 22px 0 0; max-width: 34em; color: var(--muted); font-size: 20px; font-weight: 340; line-height: 1.5; white-space: pre-line; }
 
