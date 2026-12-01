@@ -9,7 +9,9 @@ import type { BusyBlock } from "./useGoogleOverlay";
 import styles from "../meet.module.css";
 
 const MIN = 60_000;
-const PX_PER_MIN = 1.15;
+/** Scale for 30-minute steps; closer start times stretch it so each row stays readable. */
+const BASE_PX_PER_MIN = 1.15;
+const MIN_ROW_PX = 40;
 
 function time(ms: number, timeZone: string, hour12: boolean) {
   return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12 }).format(ms);
@@ -62,6 +64,10 @@ export default function DayTimeline({
 }) {
   const groups = useMemo(() => {
     const len = duration * MIN;
+    // The tightest gap between neighbouring start times sets the scale.
+    let step = len;
+    for (let i = 1; i < slots.length; i++) step = Math.min(step, slots[i] - slots[i - 1]);
+    const PX_PER_MIN = Math.max(BASE_PX_PER_MIN, MIN_ROW_PX / (step / MIN));
     const out: Group[] = [];
     for (const s of slots) {
       const g = out[out.length - 1];
@@ -76,7 +82,7 @@ export default function DayTimeline({
       const y = (ms: number) => ((ms - g.start) / MIN) * PX_PER_MIN;
       g.slots.forEach((sl, i) => {
         const next = g.slots[i + 1]?.start;
-        const span = Math.min(len, next ? next - sl.start : len);
+        const span = Math.min(len, next ? next - sl.start : step);
         sl.top = y(sl.start);
         sl.height = (span / MIN) * PX_PER_MIN;
         sl.conflict = showBusy && busy.some((b) => b.start < sl.start + len && sl.start < b.end);
@@ -108,7 +114,7 @@ export default function DayTimeline({
               key={sl.start}
               type="button"
               className={`${styles.tlSlot} ${sl.conflict ? styles.tlSlotBusy : ""}`}
-              style={{ top: sl.top + 2, height: Math.max(24, sl.height - 4) }}
+              style={{ top: sl.top + 2, height: sl.height - 4 }}
               onClick={() => onPick(sl.start)}
               aria-label={`${time(sl.start, tz, hour12)}${sl.conflict ? ", you're busy" : ""}`}
             >
