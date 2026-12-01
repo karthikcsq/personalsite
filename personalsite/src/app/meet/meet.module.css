@@ -61,8 +61,8 @@
 .toggle:disabled { color: var(--muted); cursor: default; }
 .spacer { flex: 1; }
 /* The zone reads as plain text until clicked. */
-.zone { appearance: none; max-width: 260px; padding: 2px 0; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; transition: color 200ms; }
-.zone:hover, .zone:focus-visible { color: var(--ink); }
+.controls .zone { appearance: none; max-width: 260px; padding: 2px 0; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; transition: color 200ms; }
+.controls .zone:hover, .controls .zone:focus-visible { color: var(--ink); }
 .textBtn { padding: 2px 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; transition: text-decoration-color 200ms; }
 .textBtn:hover:not(:disabled) { text-decoration-color: var(--ink); }
 .textBtn:disabled { color: var(--muted); cursor: default; }
