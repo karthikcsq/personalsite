@@ -47,18 +47,13 @@ export function formatRange(start: string, end: string, timeZone: string, hour12
   return `${formatDay(s, timeZone)}, ${formatTime(s, timeZone, hour12)} – ${formatTime(Date.parse(end), timeZone, hour12)}`;
 }
 
-/** The time-zone picker and clock toggle the booking pages share. */
+/** The time zone (pickable) and clock format (from the device) the booking pages share. */
 export function useZoneAndClock(fallbackZone: string) {
   const detected = useSyncExternalStore(noop, browserZone, () => fallbackZone);
   const detected12 = useSyncExternalStore(noop, browserHour12, () => true);
   const [zone, setZone] = useState<string | null>(null);
-  const [hour12, setHour12] = useState<boolean | null>(null);
-  return {
-    tz: zone ?? detected,
-    setTz: setZone,
-    hour12: hour12 ?? detected12,
-    setHour12,
-  };
+  // The clock follows the visitor's device; no toggle.
+  return { tz: zone ?? detected, setTz: setZone, hour12: detected12 };
 }
 
 export default function Booker({
@@ -72,7 +67,7 @@ export default function Booker({
   googleClientId?: string;
   turnstileSiteKey?: string;
 }) {
-  const { tz, setTz, hour12, setHour12 } = useZoneAndClock(et.hostTimeZone);
+  const { tz, setTz, hour12 } = useZoneAndClock(et.hostTimeZone);
   const [now] = useState(() => Date.now());
   const [month, setMonth] = useState(() => monthKey(dateInZone(now, et.hostTimeZone)));
   const [slots, setSlots] = useState<{ month: string; tz: string; list: number[] } | null>(null);
@@ -142,8 +137,7 @@ export default function Booker({
     <>
       <div className={styles.controls}>
         <label>
-          <span>Time zone</span>
-          <select className={styles.select} value={tz} onChange={(e) => setTz(e.target.value)} aria-label="Time zone">
+          <select className={styles.zone} value={tz} onChange={(e) => setTz(e.target.value)} aria-label="Time zone">
             {(ZONES.includes(tz) ? ZONES : [tz, ...ZONES]).map((z) => (
               <option key={z} value={z}>
                 {z.replace(/_/g, " ")}
@@ -151,22 +145,14 @@ export default function Booker({
             ))}
           </select>
         </label>
-        <span className={styles.segment} role="group" aria-label="Clock">
-          <button type="button" className={styles.toggle} aria-pressed={hour12} onClick={() => setHour12(true)}>
-            12h
-          </button>
-          <button type="button" className={styles.toggle} aria-pressed={!hour12} onClick={() => setHour12(false)}>
-            24h
-          </button>
-        </span>
         <span className={styles.spacer} />
         {overlay.available ? (
           overlay.state === "on" ? (
-            <button type="button" className={styles.toggle} aria-pressed onClick={overlay.disconnect}>
+            <button type="button" className={styles.textBtn} onClick={overlay.disconnect}>
               Hide my calendar
             </button>
           ) : (
-            <button type="button" className={styles.toggle} onClick={overlay.connect} disabled={overlay.state === "connecting"}>
+            <button type="button" className={styles.textBtn} onClick={overlay.connect} disabled={overlay.state === "connecting"}>
               {overlay.state === "connecting" ? "Connecting…" : overlay.state === "error" ? "Retry my calendar" : overlay.state === "blocked" ? "Popup blocked, retry" : "Show my calendar"}
             </button>
           )
