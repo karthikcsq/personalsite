@@ -92,6 +92,14 @@
 /* Free stretches stack with a small break between them; no empty hours. */
 .timeline { display: flex; flex-direction: column; gap: 18px; max-height: 560px; overflow-y: auto; scrollbar-width: thin; padding-right: 2px; }
 .tlGroup { position: relative; flex: none; }
+.timelineWrap { position: relative; }
+.timelineMore { mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent); }
+.moreTimes {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 4;
+  padding: 6px 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+.moreTimes:hover, .moreTimes:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .tlSlot {
   position: absolute; left: 0; right: 0; z-index: 2; white-space: nowrap;
   display: flex; align-items: center; gap: 10px; padding: 0 14px;

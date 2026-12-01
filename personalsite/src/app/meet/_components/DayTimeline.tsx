@@ -4,7 +4,7 @@
 // the host is unavailable collapse to a small break instead of empty hours.
 // When the visitor shows their calendar, a time they're busy shrinks to the
 // left half and their event fills the right half; those times stay bookable.
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { BusyBlock } from "./useGoogleOverlay";
 import styles from "../meet.module.css";
 
@@ -105,8 +105,26 @@ export default function DayTimeline({
     return out;
   }, [slots, duration, busy, showBusy]);
 
+  // Whether more times sit below the fold, for the "More times" cue.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const check = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 8);
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", check);
+      ro.disconnect();
+    };
+  }, [groups]);
+
   return (
-    <div className={styles.timeline}>
+    <div className={styles.timelineWrap}>
+    <div ref={scroller} className={`${styles.timeline} ${more ? styles.timelineMore : ""}`}>
       {groups.map((g) => (
         <div key={g.start} className={styles.tlGroup} style={{ height: g.height }}>
           {g.slots.map((sl) => (
@@ -138,6 +156,16 @@ export default function DayTimeline({
           ))}
         </div>
       ))}
+    </div>
+      {more ? (
+        <button
+          type="button"
+          className={styles.moreTimes}
+          onClick={() => scroller.current?.scrollBy({ top: scroller.current.clientHeight * 0.8, behavior: "smooth" })}
+        >
+          More times ↓
+        </button>
+      ) : null}
     </div>
   );
 }
