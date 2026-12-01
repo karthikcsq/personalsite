@@ -97,3 +97,25 @@ test("ics escapes text", () => {
   const ics = buildIcs({ uid: "x", title: "Hi, there; you", start: 0, end: 60000 });
   assert.ok(ics.includes(String.raw`SUMMARY:Hi\, there\; you`));
 });
+
+test("dated hours take over undated hours on their days", () => {
+  // Week of 2027-03-01. "Away" hours cover Tue–Wed in Los Angeles, 13:00–14:00 local.
+  const one = [{ start: "13:00", end: "14:00" }];
+  const away = {
+    id: "ca", name: "CA", timeZone: "America/Los_Angeles",
+    weekly: { 0: one, 1: one, 2: one, 3: one, 4: one, 5: one, 6: one },
+    overrides: [], dates: [{ start: "2027-03-02", end: "2027-03-03" }],
+  };
+  const slots = computeSlots({ ...base, schedules: [schedule, away] }).map(iso);
+  // Mon, Thu, Fri keep New York 9–12 (6 each); Tue and Wed get LA 13:00–14:00 (2 each).
+  assert.equal(slots.length, 3 * 6 + 2 * 2);
+  assert.ok(slots.includes("2027-03-02T21:00:00.000Z"));
+  assert.ok(!slots.includes("2027-03-02T14:00:00.000Z"));
+});
+
+test("a link on dated hours is only open on those dates", () => {
+  const dated = { ...schedule, dates: [{ start: "2027-03-04", end: "2027-03-05" }] };
+  const slots = computeSlots({ ...base, schedule: dated, schedules: [dated] });
+  assert.equal(slots.length, 2 * 6);
+  assert.equal(iso(slots[0]), "2027-03-04T14:00:00.000Z");
+});

@@ -12,13 +12,21 @@ export type DateOverride = {
   ranges: TimeRange[];
 };
 
-/** Named working hours ("Default", "Summer", "Office hours"). Each link picks one. */
+/** Whole days, inclusive, "YYYY-MM-DD". */
+export type DateSpan = { start: string; end: string };
+
+/**
+ * Named working hours ("Default", "Purdue", "California"). Each link picks one.
+ * With `dates`, the hours are tied to those days: links on them are only open
+ * then, and links on undated hours switch to them for those days.
+ */
 export type Schedule = {
   id: string;
   name: string;
   timeZone: string;
   weekly: Record<Weekday, TimeRange[]>;
   overrides: DateOverride[];
+  dates?: DateSpan[];
 };
 
 /** Blocks every link for whole days, inclusive. */

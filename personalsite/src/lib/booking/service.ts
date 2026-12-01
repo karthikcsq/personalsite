@@ -199,6 +199,7 @@ async function slotsFor(store: Store, config: Config, et: EventType, from: numbe
   return computeSlots({
     eventType: et,
     schedule: scheduleFor(config, et),
+    schedules: config.schedules,
     outOfOffice: config.outOfOffice,
     busy,
     bookings,
@@ -626,7 +627,14 @@ export function sanitizeSchedule(raw: Record<string, unknown>): Schedule {
     .map((o: Record<string, unknown>) => ({ date: clean(o?.date, 10), ranges: ranges(o?.ranges) }))
     .filter((o) => DATE.test(o.date))
     .sort((a, b) => a.date.localeCompare(b.date));
-  return { id, name: clean(raw.name, 80) || "Untitled", timeZone: tz, weekly, overrides };
+  const dates = (Array.isArray(raw.dates) ? raw.dates : [])
+    .map((d: Record<string, unknown>) => {
+      const start = clean(d?.start, 10);
+      return { start, end: clean(d?.end, 10) || start };
+    })
+    .filter((d) => DATE.test(d.start) && DATE.test(d.end) && d.start <= d.end)
+    .sort((a, b) => a.start.localeCompare(b.start));
+  return { id, name: clean(raw.name, 80) || "Untitled", timeZone: tz, weekly, overrides, ...(dates.length ? { dates } : {}) };
 }
 
 const QUESTION_TYPES: QuestionType[] = ["text", "textarea", "select", "checkbox", "phone"];

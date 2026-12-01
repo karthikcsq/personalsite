@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { Booking, EventType, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday } from "@/lib/booking/types";
+import type { Booking, DateSpan, EventType, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday } from "@/lib/booking/types";
 import { formatRange } from "./Booker";
 import { QuestionInput } from "./QuestionInput";
 import styles from "../admin.module.css";
@@ -907,6 +907,11 @@ function ChoicesEditor({ options, onChange }: { options: string[]; onChange: (o:
 
 // ── Working hours (schedules) ─────────────────────────────────────────────
 
+function spanLabel(d: DateSpan) {
+  const f = (x: string) => new Date(`${x}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return d.start === d.end ? f(d.start) : `${f(d.start)} – ${f(d.end)}`;
+}
+
 function blankSchedule(tz: string): Schedule {
   const day: TimeRange[] = [{ start: "09:00", end: "17:00" }];
   return { id: tempId("sch"), name: "", timeZone: tz, weekly: { 0: [], 1: day, 2: day, 3: day, 4: day, 5: day, 6: [] }, overrides: [] };
@@ -935,6 +940,7 @@ function HoursPanel({ data, post }: { data: AdminState; post: Post }) {
                   }}
                 >
                   {s.name}
+                  {s.dates?.length ? <small>{s.dates.map(spanLabel).join(", ")}</small> : null}
                   <small>{users.length ? users.map((u) => u.slug).join(", ") : "No links"}</small>
                 </button>
               </li>
@@ -998,6 +1004,7 @@ function ScheduleEditor({ initial, post, onSaved, onDeleted }: { initial: Schedu
   const [overrideDate, setOverrideDate] = useState("");
   const fresh = isNew(s.id);
   const setDay = (d: Weekday, r: TimeRange[]) => setS((x) => ({ ...x, weekly: { ...x.weekly, [d]: r } }));
+  const setSpan = (i: number, span: DateSpan) => setS((x) => ({ ...x, dates: (x.dates ?? []).map((d, j) => (j === i ? span : d)) }));
 
   async function save() {
     const res = await post("saveSchedule", { data: { ...s, id: fresh ? "" : s.id } });
@@ -1019,6 +1026,34 @@ function ScheduleEditor({ initial, post, onSaved, onDeleted }: { initial: Schedu
             ))}
           </select>
         </Field>
+      </div>
+
+      <div className={styles.group}>
+        <h3 className={styles.groupTitle}>Dates</h3>
+        <p className={styles.hint}>
+          Leave empty to use these hours any time. With dates, links on undated hours switch to these on those days, and links set to these hours are only open then.
+        </p>
+        {(s.dates ?? []).map((d, i) => (
+          <div key={i} className={styles.range}>
+            <input className={`${styles.input} ${styles.small}`} type="date" value={d.start} onChange={(e) => setSpan(i, { ...d, start: e.target.value })} />
+            –
+            <input className={`${styles.input} ${styles.small}`} type="date" value={d.end} min={d.start} onChange={(e) => setSpan(i, { ...d, end: e.target.value })} />
+            <button type="button" className={styles.act} onClick={() => setS((x) => ({ ...x, dates: (x.dates ?? []).filter((_, j) => j !== i) }))} aria-label="Remove">
+              ×
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className={styles.act}
+          style={{ justifySelf: "start" }}
+          onClick={() => {
+            const today = new Date().toISOString().slice(0, 10);
+            setS((x) => ({ ...x, dates: [...(x.dates ?? []), { start: today, end: today }] }));
+          }}
+        >
+          + Add dates
+        </button>
       </div>
 
       <div className={styles.group}>

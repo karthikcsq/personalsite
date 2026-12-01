@@ -122,9 +122,30 @@ export function bookingInterval(b: Booking): Interval {
   };
 }
 
+export function inDates(schedule: Schedule, date: string): boolean {
+  return (schedule.dates ?? []).some((d) => d.start <= date && date <= d.end);
+}
+
+/**
+ * Which hours a link follows, and on which days. Hours with dates are only used
+ * on those dates. A link on undated hours hands each day covered by another
+ * schedule's dates to that schedule, and keeps the rest.
+ */
+export function scheduleSegments(base: Schedule, all: Schedule[]): { schedule: Schedule; covers: (date: string) => boolean }[] {
+  if (base.dates?.length) return [{ schedule: base, covers: (d) => inDates(base, d) }];
+  const dated = all.filter((s) => s.id !== base.id && s.dates?.length);
+  return [
+    { schedule: base, covers: (d) => !dated.some((s) => inDates(s, d)) },
+    ...dated.map((s) => ({ schedule: s, covers: (d: string) => inDates(s, d) })),
+  ];
+}
+
 export type SlotInput = {
   eventType: EventType;
+  /** The link's own working hours. */
   schedule: Schedule;
+  /** Every schedule, so dated ones can take over days. Defaults to just `schedule`. */
+  schedules?: Schedule[];
   outOfOffice: OutOfOffice[];
   /** Busy time from Google Calendar. */
   busy: Interval[];
@@ -140,9 +161,8 @@ export type SlotInput = {
 
 /** Start times (UTC ms) open for an event type in [from, to). */
 export function computeSlots(input: SlotInput): number[] {
-  const { eventType: et, schedule, now } = input;
+  const { eventType: et, now } = input;
   if (!et.active) return [];
-  const tz = schedule.timeZone;
   const duration = et.duration * MINUTE;
   const step = Math.max(5, et.interval || et.duration) * MINUTE;
   const earliest = Math.max(input.from, now + et.minNoticeMinutes * MINUTE);
@@ -153,32 +173,36 @@ export function computeSlots(input: SlotInput): number[] {
   const blocked: Interval[] = [...input.busy, ...live.map(bookingInterval)];
   blocked.sort((a, b) => a.start - b.start);
 
-  // Caps count this link's bookings per day and per week, in the schedule's zone.
-  const perDay = new Map<string, number>();
-  const perWeek = new Map<string, number>();
-  for (const b of live) {
-    if (b.eventTypeId !== et.id) continue;
-    const d = dateInZone(Date.parse(b.start), tz);
-    perDay.set(d, (perDay.get(d) ?? 0) + 1);
-    const w = weekStart(d);
-    perWeek.set(w, (perWeek.get(w) ?? 0) + 1);
-  }
-
   const slots: number[] = [];
-  const firstDate = addDays(dateInZone(earliest, tz), -1);
-  const lastDate = addDays(dateInZone(latest, tz), 1);
-  for (let date = firstDate; date <= lastDate; date = addDays(date, 1)) {
-    if (isOutOfOffice(input.outOfOffice, date)) continue;
-    if (et.dayCap && (perDay.get(date) ?? 0) >= et.dayCap) continue;
-    if (et.weekCap && (perWeek.get(weekStart(date)) ?? 0) >= et.weekCap) continue;
-    for (const range of rangesForDate(schedule, date)) {
-      const rangeStart = zonedToUtc(date, toMinutes(range.start), tz);
-      const rangeEnd = zonedToUtc(date, toMinutes(range.end), tz);
-      for (let start = rangeStart; start + duration <= rangeEnd; start += step) {
-        if (start < earliest || start >= latest) continue;
-        const padded = { start: start - et.bufferBefore * MINUTE, end: start + duration + et.bufferAfter * MINUTE };
-        if (blocked.some((b) => overlaps(b, padded))) continue;
-        slots.push(start);
+  for (const { schedule, covers } of scheduleSegments(input.schedule, input.schedules ?? [input.schedule])) {
+    const tz = schedule.timeZone;
+    // Caps count this link's bookings per day and per week, in these hours' zone.
+    const perDay = new Map<string, number>();
+    const perWeek = new Map<string, number>();
+    for (const b of live) {
+      if (b.eventTypeId !== et.id) continue;
+      const d = dateInZone(Date.parse(b.start), tz);
+      perDay.set(d, (perDay.get(d) ?? 0) + 1);
+      const w = weekStart(d);
+      perWeek.set(w, (perWeek.get(w) ?? 0) + 1);
+    }
+
+    const firstDate = addDays(dateInZone(earliest, tz), -1);
+    const lastDate = addDays(dateInZone(latest, tz), 1);
+    for (let date = firstDate; date <= lastDate; date = addDays(date, 1)) {
+      if (!covers(date)) continue;
+      if (isOutOfOffice(input.outOfOffice, date)) continue;
+      if (et.dayCap && (perDay.get(date) ?? 0) >= et.dayCap) continue;
+      if (et.weekCap && (perWeek.get(weekStart(date)) ?? 0) >= et.weekCap) continue;
+      for (const range of rangesForDate(schedule, date)) {
+        const rangeStart = zonedToUtc(date, toMinutes(range.start), tz);
+        const rangeEnd = zonedToUtc(date, toMinutes(range.end), tz);
+        for (let start = rangeStart; start + duration <= rangeEnd; start += step) {
+          if (start < earliest || start >= latest) continue;
+          const padded = { start: start - et.bufferBefore * MINUTE, end: start + duration + et.bufferAfter * MINUTE };
+          if (blocked.some((b) => overlaps(b, padded))) continue;
+          slots.push(start);
+        }
       }
     }
   }
