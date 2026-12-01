@@ -90,7 +90,7 @@
 
 /* ── Day timeline ─────────────────────────────────── */
 /* Free stretches stack with a small break between them; no empty hours. */
-.timeline { display: flex; flex-direction: column; gap: 18px; max-height: 560px; overflow-y: auto; scrollbar-width: thin; padding-right: 2px; }
+.timeline { display: flex; flex-direction: column; gap: 18px; max-height: 476px; overflow-y: auto; scrollbar-width: thin; padding-right: 2px; }
 .tlGroup { position: relative; flex: none; }
 .timelineWrap { position: relative; }
 .timelineMore { mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent); }

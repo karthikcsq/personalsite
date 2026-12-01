@@ -11,7 +11,7 @@ import styles from "../meet.module.css";
 const MIN = 60_000;
 /** Scale for 30-minute steps; closer start times stretch it so each row stays readable. */
 const BASE_PX_PER_MIN = 1.15;
-const MIN_ROW_PX = 34;
+const MIN_ROW_PX = 40;
 
 function time(ms: number, timeZone: string, hour12: boolean) {
   return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12 }).format(ms);
