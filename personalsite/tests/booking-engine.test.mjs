@@ -18,7 +18,7 @@ const et = {
 const NOW = Date.parse("2027-02-01T00:00:00Z");
 const from = Date.parse("2027-03-01T00:00:00Z");
 const to = Date.parse("2027-03-08T05:00:00Z");
-const base = { eventType: et, schedule, outOfOffice: [], busy: [], bookings: [], now: NOW, from, to };
+const base = { eventType: et, schedules: [schedule], outOfOffice: [], busy: [], bookings: [], now: NOW, from, to };
 const iso = (ms) => new Date(ms).toISOString();
 const booking = (start, extra = {}) => ({
   id: "b" + start, eventTypeId: "et", title: "Chat", start, end: iso(Date.parse(start) + 30 * 60000),
@@ -48,7 +48,7 @@ test("interval separate from duration", () => {
 test("overrides, out of office and busy time remove slots", () => {
   const s = { ...schedule, overrides: [{ date: "2027-03-02", ranges: [] }, { date: "2027-03-06", ranges: [{ start: "10:00", end: "11:00" }] }] };
   const slots = computeSlots({
-    ...base, schedule: s,
+    ...base, schedules: [s],
     outOfOffice: [{ id: "o", start: "2027-03-03", end: "2027-03-04" }],
     busy: [{ start: Date.parse("2027-03-01T14:00:00Z"), end: Date.parse("2027-03-01T15:00:00Z") }],
   });
@@ -98,24 +98,25 @@ test("ics escapes text", () => {
   assert.ok(ics.includes(String.raw`SUMMARY:Hi\, there\; you`));
 });
 
-test("dated hours take over undated hours on their days", () => {
-  // Week of 2027-03-01. "Away" hours cover Tue–Wed in Los Angeles, 13:00–14:00 local.
-  const one = [{ start: "13:00", end: "14:00" }];
-  const away = {
-    id: "ca", name: "CA", timeZone: "America/Los_Angeles",
-    weekly: { 0: one, 1: one, 2: one, 3: one, 4: one, 5: one, 6: one },
-    overrides: [], dates: [{ start: "2027-03-02", end: "2027-03-03" }],
-  };
-  const slots = computeSlots({ ...base, schedules: [schedule, away] }).map(iso);
-  // Mon, Thu, Fri keep New York 9–12 (6 each); Tue and Wed get LA 13:00–14:00 (2 each).
+// "CA" hours cover Tue–Wed in Los Angeles, 13:00–14:00 local; New York 9–12 is the base.
+const one = [{ start: "13:00", end: "14:00" }];
+const ca = {
+  id: "ca", name: "CA", timeZone: "America/Los_Angeles",
+  weekly: { 0: one, 1: one, 2: one, 3: one, 4: one, 5: one, 6: one },
+  overrides: [], dates: [{ start: "2027-03-02", end: "2027-03-03" }],
+};
+
+test("a link on active hours follows whichever hours are in effect", () => {
+  const slots = computeSlots({ ...base, eventType: { ...et, scheduleId: "active" }, schedules: [schedule, ca] }).map(iso);
+  // Mon, Thu, Fri: New York 9–12 (6 each). Tue, Wed: LA 13:00–14:00 (2 each).
   assert.equal(slots.length, 3 * 6 + 2 * 2);
   assert.ok(slots.includes("2027-03-02T21:00:00.000Z"));
   assert.ok(!slots.includes("2027-03-02T14:00:00.000Z"));
 });
 
-test("a link on dated hours is only open on those dates", () => {
-  const dated = { ...schedule, dates: [{ start: "2027-03-04", end: "2027-03-05" }] };
-  const slots = computeSlots({ ...base, schedule: dated, schedules: [dated] });
-  assert.equal(slots.length, 2 * 6);
-  assert.equal(iso(slots[0]), "2027-03-04T14:00:00.000Z");
+test("a link on one set of hours is open only while they are in effect", () => {
+  const home = computeSlots({ ...base, schedules: [schedule, ca] });
+  assert.equal(home.length, 3 * 6);
+  const away = computeSlots({ ...base, eventType: { ...et, scheduleId: "ca" }, schedules: [schedule, ca] });
+  assert.equal(away.length, 2 * 2);
 });

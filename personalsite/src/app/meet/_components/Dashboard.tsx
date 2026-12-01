@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { Booking, DateSpan, EventType, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday } from "@/lib/booking/types";
+import { ACTIVE_HOURS, type Booking, type DateSpan, type EventType, type OutOfOffice, type Question, type QuestionType, type Schedule, type Settings, type TimeRange, type Weekday } from "@/lib/booking/types";
 import { formatRange } from "./Booker";
 import { QuestionInput } from "./QuestionInput";
 import styles from "../admin.module.css";
@@ -601,6 +601,7 @@ function EventTypeEditor({
           <Num label="Start every (minutes)" hint="Blank = the length" value={et.interval} optional onChange={(n) => set("interval", n || undefined)} />
           <Field label="Working hours">
             <select className={styles.select} value={et.scheduleId} onChange={(e) => set("scheduleId", e.target.value)}>
+              <option value={ACTIVE_HOURS}>Active hours</option>
               {data.schedules.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -927,7 +928,7 @@ function HoursPanel({ data, post }: { data: AdminState; post: Post }) {
       <div>
         <ul className={styles.side}>
           {data.schedules.map((s) => {
-            const users = data.eventTypes.filter((e) => e.scheduleId === s.id);
+            const users = data.eventTypes.filter((e) => e.scheduleId === s.id || e.scheduleId === ACTIVE_HOURS);
             return (
               <li key={s.id}>
                 <button
@@ -1031,7 +1032,7 @@ function ScheduleEditor({ initial, post, onSaved, onDeleted }: { initial: Schedu
       <div className={styles.group}>
         <h3 className={styles.groupTitle}>Dates</h3>
         <p className={styles.hint}>
-          Leave empty to use these hours any time. With dates, links on undated hours switch to these on those days, and links set to these hours are only open then.
+          In effect only on these days. Undated hours cover every other day. Links on Active hours follow whichever is in effect; links on these hours open only then.
         </p>
         {(s.dates ?? []).map((d, i) => (
           <div key={i} className={styles.range}>

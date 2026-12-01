@@ -1,6 +1,6 @@
 // The scheduling engine: time-zone math and slot generation. Pure functions
 // with no I/O, so tests can run them directly (`node --experimental-strip-types`).
-import type { Booking, EventType, Interval, OutOfOffice, Schedule, TimeRange, Weekday } from "./types.ts";
+import { ACTIVE_HOURS, type Booking, type EventType, type Interval, type OutOfOffice, type Schedule, type TimeRange, type Weekday } from "./types.ts";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -126,26 +126,33 @@ export function inDates(schedule: Schedule, date: string): boolean {
   return (schedule.dates ?? []).some((d) => d.start <= date && date <= d.end);
 }
 
+/** The undated hours in effect when no dated hours cover a day. */
+export function baseSchedule(all: Schedule[]): Schedule | undefined {
+  const undated = all.filter((s) => !s.dates?.length);
+  return undated.find((s) => s.id === "default") ?? undated[0];
+}
+
 /**
- * Which hours a link follows, and on which days. Hours with dates are only used
- * on those dates. A link on undated hours hands each day covered by another
- * schedule's dates to that schedule, and keeps the rest.
+ * Which hours a link follows, and on which days. Dated hours are in effect on
+ * their dates, undated hours on every other day. A link on one set is open only
+ * while it is in effect; a link on ACTIVE_HOURS follows whichever is.
  */
-export function scheduleSegments(base: Schedule, all: Schedule[]): { schedule: Schedule; covers: (date: string) => boolean }[] {
-  if (base.dates?.length) return [{ schedule: base, covers: (d) => inDates(base, d) }];
-  const dated = all.filter((s) => s.id !== base.id && s.dates?.length);
-  return [
-    { schedule: base, covers: (d) => !dated.some((s) => inDates(s, d)) },
-    ...dated.map((s) => ({ schedule: s, covers: (d: string) => inDates(s, d) })),
-  ];
+export function scheduleSegments(linkSchedule: string, all: Schedule[]): { schedule: Schedule; covers: (date: string) => boolean }[] {
+  const dated = all.filter((s) => s.dates?.length);
+  const elsewhere = (d: string) => dated.some((s) => inDates(s, d));
+  const own = (s: Schedule) => ({ schedule: s, covers: s.dates?.length ? (d: string) => inDates(s, d) : (d: string) => !elsewhere(d) });
+  if (linkSchedule === ACTIVE_HOURS) {
+    const base = baseSchedule(all);
+    return [...(base ? [own(base)] : []), ...dated.map(own)];
+  }
+  const s = all.find((x) => x.id === linkSchedule);
+  return s ? [own(s)] : [];
 }
 
 export type SlotInput = {
   eventType: EventType;
-  /** The link's own working hours. */
-  schedule: Schedule;
-  /** Every schedule, so dated ones can take over days. Defaults to just `schedule`. */
-  schedules?: Schedule[];
+  /** Every set of working hours; the link's scheduleId picks among them. */
+  schedules: Schedule[];
   outOfOffice: OutOfOffice[];
   /** Busy time from Google Calendar. */
   busy: Interval[];
@@ -174,7 +181,7 @@ export function computeSlots(input: SlotInput): number[] {
   blocked.sort((a, b) => a.start - b.start);
 
   const slots: number[] = [];
-  for (const { schedule, covers } of scheduleSegments(input.schedule, input.schedules ?? [input.schedule])) {
+  for (const { schedule, covers } of scheduleSegments(et.scheduleId, input.schedules)) {
     const tz = schedule.timeZone;
     // Caps count this link's bookings per day and per week, in these hours' zone.
     const perDay = new Map<string, number>();

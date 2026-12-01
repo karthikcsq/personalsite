@@ -89,7 +89,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
   - `mail.ts`: Gmail SMTP (or any SMTP), else Resend.
 - **UI:** `src/app/meet/`; API under `src/app/api/meet/`.
 - **Configuration lives in the database, not the repo.** Links, working hours, time away and settings are edited in `/meet/admin`. The first run seeds one link (`/meet/30min`) and one schedule.
-- **Dated working hours:** a schedule with `dates` (e.g. "California", May–Aug) takes over those days for links on undated hours; a link set to dated hours is only open on its dates. See `scheduleSegments` in `engine.ts`.
+- **Working hours by place:** a schedule with `dates` (e.g. "California") is in effect on those days; the undated one (e.g. "Purdue") on every other day. A link set to "Active hours" (`ACTIVE_HOURS`) follows whichever is in effect; a link set to one schedule is open only while it is. See `scheduleSegments` in `engine.ts`.
 - **Google Calendar is the source of busy time and sends the emails.** Changing a booking invalidates the busy cache.
   - A confirmed booking is a Google event with the attendee and guests invited; its description carries the reschedule/cancel link.
   - A pending booking is a hold on Karthik's calendar with no attendees. Approving it adds them, which sends the invite.

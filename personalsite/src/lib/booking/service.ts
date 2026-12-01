@@ -1,10 +1,11 @@
 import "server-only";
-import { activeBookingsFor, computeSlots, isValidTimeZone, toMinutes } from "./engine";
+import { activeBookingsFor, baseSchedule, computeSlots, isValidTimeZone, toMinutes } from "./engine";
 import { cacheGet, cacheSet } from "./cache";
 import * as google from "./google";
 import { sendMail } from "./mail";
 import { newId, newToken } from "./auth";
 import { getStore, type Store } from "./store";
+import { ACTIVE_HOURS } from "./types";
 import type {
   Booking, EventType, Interval, LocationKind, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday,
 } from "./types";
@@ -95,7 +96,8 @@ export async function loadConfig(store: Store = getStore()): Promise<Config> {
 }
 
 function scheduleFor(config: Config, et: EventType) {
-  return config.schedules.find((s) => s.id === et.scheduleId) ?? config.schedules[0] ?? defaultSchedule();
+  // For ACTIVE_HOURS, the base hours give the host's zone.
+  return config.schedules.find((s) => s.id === et.scheduleId) ?? baseSchedule(config.schedules) ?? config.schedules[0] ?? defaultSchedule();
 }
 
 // ── What visitors see of a link ───────────────────────────────────────────
@@ -198,7 +200,6 @@ async function slotsFor(store: Store, config: Config, et: EventType, from: numbe
   ]);
   return computeSlots({
     eventType: et,
-    schedule: scheduleFor(config, et),
     schedules: config.schedules,
     outOfOffice: config.outOfOffice,
     busy,
@@ -647,7 +648,7 @@ export function sanitizeEventType(raw: Record<string, unknown>, config: Config):
   if (["admin", "manage"].includes(slug)) throw new BookingError(`"${slug}" is reserved.`);
   if (config.eventTypes.some((e) => e.slug === slug && e.id !== id)) throw new BookingError(`Another link already uses "${slug}".`);
   const scheduleId = clean(raw.scheduleId, 64);
-  if (!config.schedules.some((s) => s.id === scheduleId)) throw new BookingError("Pick working hours for this link.");
+  if (scheduleId !== ACTIVE_HOURS && !config.schedules.some((s) => s.id === scheduleId)) throw new BookingError("Pick working hours for this link.");
   const location = LOCATIONS.includes(raw.location as LocationKind) ? (raw.location as LocationKind) : "meet";
   const duration = int(raw.duration, 5, 720, 30);
   const questions = (Array.isArray(raw.questions) ? raw.questions : [])

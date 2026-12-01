@@ -16,9 +16,9 @@ export type DateOverride = {
 export type DateSpan = { start: string; end: string };
 
 /**
- * Named working hours ("Default", "Purdue", "California"). Each link picks one.
- * With `dates`, the hours are tied to those days: links on them are only open
- * then, and links on undated hours switch to them for those days.
+ * Named working hours ("Purdue", "California"). With `dates`, they are in effect
+ * only on those days; undated hours are the base, in effect on every other day.
+ * A link picks one set (open only while it is in effect) or ACTIVE_HOURS.
  */
 export type Schedule = {
   id: string;
@@ -49,6 +49,9 @@ export type Question = {
 };
 
 export type LocationKind = "meet" | "phone" | "in_person" | "link";
+
+/** A link's scheduleId meaning "whichever hours are in effect that day". */
+export const ACTIVE_HOURS = "active";
 
 /** One bookable link: /meet/<slug>. */
 export type EventType = {
