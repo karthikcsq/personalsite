@@ -214,7 +214,10 @@ export default function Booker({
               <p className={styles.error}>{loadError}</p>
             ) : selectedDate ? (
               <>
-                <p className={styles.slotsHead}>{formatDay(Date.parse(`${selectedDate}T12:00:00Z`), "UTC")}</p>
+                <p className={styles.slotsHead}>
+                  {formatDay(Date.parse(`${selectedDate}T12:00:00Z`), "UTC")}
+                  <span className={styles.slotsLen}>{et.duration} min</span>
+                </p>
                 {daySlots.length ? (
                   <DayTimeline
                     slots={daySlots}
