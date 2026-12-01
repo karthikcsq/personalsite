@@ -161,9 +161,10 @@ export default function DayTimeline({
         <button
           type="button"
           className={styles.moreTimes}
+          aria-label="More times"
           onClick={() => scroller.current?.scrollBy({ top: scroller.current.clientHeight * 0.8, behavior: "smooth" })}
         >
-          More times ↓
+          ↓
         </button>
       ) : null}
     </div>
