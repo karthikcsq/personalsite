@@ -1,11 +1,11 @@
 import "server-only";
-import { activeBookingsFor, baseSchedule, computeSlots, isValidTimeZone, toMinutes } from "./engine";
+import { activeBookingsFor, baseSchedule, computeSlots, customSchedule, isValidTimeZone, toMinutes } from "./engine";
 import { cacheGet, cacheSet } from "./cache";
 import * as google from "./google";
 import { sendMail } from "./mail";
 import { newId, newToken } from "./auth";
 import { getStore, type Store } from "./store";
-import { ACTIVE_HOURS } from "./types";
+import { ACTIVE_HOURS, CUSTOM_HOURS } from "./types";
 import type {
   Booking, EventType, Interval, LocationKind, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday,
 } from "./types";
@@ -97,7 +97,7 @@ export async function loadConfig(store: Store = getStore()): Promise<Config> {
 
 function scheduleFor(config: Config, et: EventType) {
   // For ACTIVE_HOURS, the base hours give the host's zone.
-  return config.schedules.find((s) => s.id === et.scheduleId) ?? baseSchedule(config.schedules) ?? config.schedules[0] ?? defaultSchedule();
+  return customSchedule(et) ?? config.schedules.find((s) => s.id === et.scheduleId) ?? baseSchedule(config.schedules) ?? config.schedules[0] ?? defaultSchedule();
 }
 
 // ── What visitors see of a link ───────────────────────────────────────────
@@ -648,7 +648,13 @@ export function sanitizeEventType(raw: Record<string, unknown>, config: Config):
   if (["admin", "manage"].includes(slug)) throw new BookingError(`"${slug}" is reserved.`);
   if (config.eventTypes.some((e) => e.slug === slug && e.id !== id)) throw new BookingError(`Another link already uses "${slug}".`);
   const scheduleId = clean(raw.scheduleId, 64);
-  if (scheduleId !== ACTIVE_HOURS && !config.schedules.some((s) => s.id === scheduleId)) throw new BookingError("Pick working hours for this link.");
+  if (scheduleId !== ACTIVE_HOURS && scheduleId !== CUSTOM_HOURS && !config.schedules.some((s) => s.id === scheduleId)) throw new BookingError("Pick working hours for this link.");
+  let customHours: EventType["customHours"];
+  if (raw.customHours && typeof raw.customHours === "object") {
+    const { timeZone, weekly, overrides } = sanitizeSchedule({ ...(raw.customHours as Record<string, unknown>), id: "custom" });
+    customHours = { timeZone, weekly, overrides };
+  }
+  if (scheduleId === CUSTOM_HOURS && !customHours) throw new BookingError("Set this link’s custom hours.");
   const location = LOCATIONS.includes(raw.location as LocationKind) ? (raw.location as LocationKind) : "meet";
   const duration = int(raw.duration, 5, 720, 30);
   const questions = (Array.isArray(raw.questions) ? raw.questions : [])
@@ -669,6 +675,7 @@ export function sanitizeEventType(raw: Record<string, unknown>, config: Config):
     duration,
     interval: optInt(raw.interval, 5, 720),
     scheduleId,
+    ...(customHours ? { customHours } : {}),
     hidden: Boolean(raw.hidden),
     active: raw.active === undefined ? true : Boolean(raw.active),
     location,

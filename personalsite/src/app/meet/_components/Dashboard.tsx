@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ACTIVE_HOURS, type Booking, type DateSpan, type EventType, type OutOfOffice, type Question, type QuestionType, type Schedule, type Settings, type TimeRange, type Weekday } from "@/lib/booking/types";
+import { ACTIVE_HOURS, CUSTOM_HOURS, type Booking, type DateSpan, type EventType, type Hours, type OutOfOffice, type Question, type QuestionType, type Schedule, type Settings, type TimeRange, type Weekday } from "@/lib/booking/types";
 import { formatRange } from "./Booker";
 import { QuestionInput } from "./QuestionInput";
 import styles from "../admin.module.css";
@@ -561,6 +561,19 @@ function EventTypeEditor({
   const fresh = isNew(et.id);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
+  /** Switching to custom hours starts from the hours the link had. */
+  function pickHours(id: string) {
+    setEt((x) => {
+      if (id !== CUSTOM_HOURS || x.customHours) return { ...x, scheduleId: id };
+      const from = data.schedules.find((s) => s.id === x.scheduleId) ?? data.schedules.find((s) => !s.dates?.length) ?? data.schedules[0];
+      const day: TimeRange[] = [{ start: "09:00", end: "17:00" }];
+      const customHours: Hours = from
+        ? { timeZone: from.timeZone, weekly: from.weekly, overrides: [] }
+        : { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, weekly: { 0: [], 1: day, 2: day, 3: day, 4: day, 5: day, 6: [] }, overrides: [] };
+      return { ...x, scheduleId: id, customHours };
+    });
+  }
+
   function setQuestion(i: number, patch: Partial<Question>) {
     setEt((x) => ({ ...x, questions: x.questions.map((q, j) => (j === i ? { ...q, ...patch } : q)) }));
   }
@@ -600,13 +613,14 @@ function EventTypeEditor({
           <Num label="Length (minutes)" value={et.duration} onChange={(n) => set("duration", n ?? 30)} />
           <Num label="Start every (minutes)" hint="Blank = the length" value={et.interval} optional onChange={(n) => set("interval", n || undefined)} />
           <Field label="Working hours">
-            <select className={styles.select} value={et.scheduleId} onChange={(e) => set("scheduleId", e.target.value)}>
+            <select className={styles.select} value={et.scheduleId} onChange={(e) => pickHours(e.target.value)}>
               <option value={ACTIVE_HOURS}>Active hours</option>
               {data.schedules.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
+              <option value={CUSTOM_HOURS}>Custom hours</option>
             </select>
           </Field>
           <Num label="Minimum notice (hours)" value={et.minNoticeMinutes / 60} onChange={(n) => set("minNoticeMinutes", Math.round((n ?? 0) * 60))} />
@@ -615,6 +629,25 @@ function EventTypeEditor({
           <Num label="Buffer after (minutes)" value={et.bufferAfter} onChange={(n) => set("bufferAfter", n ?? 0)} />
         </div>
       </div>
+
+      {et.scheduleId === CUSTOM_HOURS && et.customHours ? (
+        <div className={styles.group}>
+          <h3 className={styles.groupTitle}>Custom hours</h3>
+          <p className={styles.hint}>Only this link uses these, every day. Time away still closes it.</p>
+          <div className={styles.cols}>
+            <Field label="Time zone">
+              <select className={styles.select} value={et.customHours.timeZone} onChange={(e) => set("customHours", { ...et.customHours!, timeZone: e.target.value })}>
+                {(ZONES.includes(et.customHours.timeZone) ? ZONES : [et.customHours.timeZone, ...ZONES]).map((z) => (
+                  <option key={z} value={z}>
+                    {z.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <HoursFields value={et.customHours} onChange={(h) => set("customHours", h)} />
+        </div>
+      ) : null}
 
       <div className={styles.group}>
         <h3 className={styles.groupTitle}>Limits</h3>
@@ -1000,11 +1033,65 @@ function RangesEditor({ ranges, onChange, emptyLabel }: { ranges: TimeRange[]; o
   );
 }
 
+/** Weekly hours and one-date exceptions, shared by working hours and a link's custom hours. */
+function HoursFields({ value: v, onChange }: { value: Hours; onChange: (h: Hours) => void }) {
+  const [overrideDate, setOverrideDate] = useState("");
+  const setDay = (d: Weekday, r: TimeRange[]) => onChange({ ...v, weekly: { ...v.weekly, [d]: r } });
+  return (
+    <>
+        <div className={styles.group}>
+          <h3 className={styles.groupTitle}>Every week</h3>
+          <div className={styles.week}>
+            {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+              <div key={d} className={styles.weekRow}>
+                <span>{DAYS[d]}</span>
+                <RangesEditor ranges={v.weekly[d as Weekday] ?? []} onChange={(r) => setDay(d as Weekday, r)} emptyLabel="Unavailable" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.group}>
+          <h3 className={styles.groupTitle}>Specific dates</h3>
+          <p className={styles.hint}>Different hours on one date, or the whole day off. Replaces that weekday’s hours.</p>
+          {v.overrides.map((o, i) => (
+            <div key={o.date} className={styles.weekRow}>
+              <span>
+                {o.date}
+                <br />
+                <button type="button" className={styles.act} onClick={() => onChange({ ...v, overrides: v.overrides.filter((_, j) => j !== i) })}>
+                  Remove
+                </button>
+              </span>
+              <RangesEditor
+                ranges={o.ranges}
+                emptyLabel="Unavailable all day"
+                onChange={(r) => onChange({ ...v, overrides: v.overrides.map((x, j) => (j === i ? { ...x, ranges: r } : x)) })}
+              />
+            </div>
+          ))}
+          <div className={styles.range}>
+            <input className={`${styles.input} ${styles.small}`} type="date" value={overrideDate} onChange={(e) => setOverrideDate(e.target.value)} />
+            <button
+              type="button"
+              className={styles.act}
+              disabled={!overrideDate || v.overrides.some((o) => o.date === overrideDate)}
+              onClick={() => {
+                onChange({ ...v, overrides: [...v.overrides, { date: overrideDate, ranges: [] }].sort((a, b) => a.date.localeCompare(b.date)) });
+                setOverrideDate("");
+              }}
+            >
+              + Add date
+            </button>
+          </div>
+        </div>
+    </>
+  );
+}
+
 function ScheduleEditor({ initial, post, onSaved, onDeleted }: { initial: Schedule; post: Post; onSaved: (id: string) => void; onDeleted: () => void }) {
   const [s, setS] = useState<Schedule>(initial);
-  const [overrideDate, setOverrideDate] = useState("");
   const fresh = isNew(s.id);
-  const setDay = (d: Weekday, r: TimeRange[]) => setS((x) => ({ ...x, weekly: { ...x.weekly, [d]: r } }));
   const setSpan = (i: number, span: DateSpan) => setS((x) => ({ ...x, dates: (x.dates ?? []).map((d, j) => (j === i ? span : d)) }));
 
   async function save() {
@@ -1057,52 +1144,7 @@ function ScheduleEditor({ initial, post, onSaved, onDeleted }: { initial: Schedu
         </button>
       </div>
 
-      <div className={styles.group}>
-        <h3 className={styles.groupTitle}>Every week</h3>
-        <div className={styles.week}>
-          {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-            <div key={d} className={styles.weekRow}>
-              <span>{DAYS[d]}</span>
-              <RangesEditor ranges={s.weekly[d as Weekday] ?? []} onChange={(r) => setDay(d as Weekday, r)} emptyLabel="Unavailable" />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.group}>
-        <h3 className={styles.groupTitle}>Specific dates</h3>
-        <p className={styles.hint}>Different hours on one date, or the whole day off. Replaces that weekday’s hours.</p>
-        {s.overrides.map((o, i) => (
-          <div key={o.date} className={styles.weekRow}>
-            <span>
-              {o.date}
-              <br />
-              <button type="button" className={styles.act} onClick={() => setS({ ...s, overrides: s.overrides.filter((_, j) => j !== i) })}>
-                Remove
-              </button>
-            </span>
-            <RangesEditor
-              ranges={o.ranges}
-              emptyLabel="Unavailable all day"
-              onChange={(r) => setS({ ...s, overrides: s.overrides.map((x, j) => (j === i ? { ...x, ranges: r } : x)) })}
-            />
-          </div>
-        ))}
-        <div className={styles.range}>
-          <input className={`${styles.input} ${styles.small}`} type="date" value={overrideDate} onChange={(e) => setOverrideDate(e.target.value)} />
-          <button
-            type="button"
-            className={styles.act}
-            disabled={!overrideDate || s.overrides.some((o) => o.date === overrideDate)}
-            onClick={() => {
-              setS({ ...s, overrides: [...s.overrides, { date: overrideDate, ranges: [] }].sort((a, b) => a.date.localeCompare(b.date)) });
-              setOverrideDate("");
-            }}
-          >
-            + Add date
-          </button>
-        </div>
-      </div>
+      <HoursFields value={s} onChange={(h) => setS((x) => ({ ...x, ...h }))} />
 
       <SaveBar
         value={s}

@@ -120,3 +120,12 @@ test("a link on one set of hours is open only while they are in effect", () => {
   const away = computeSlots({ ...base, eventType: { ...et, scheduleId: "ca" }, schedules: [schedule, ca] });
   assert.equal(away.length, 2 * 2);
 });
+
+test("a link on custom hours follows its own hours every day", () => {
+  const customHours = { timeZone: TZ, weekly: { 0: [], 1: one, 2: one, 3: one, 4: one, 5: one, 6: [] }, overrides: [{ date: "2027-03-05", ranges: [] }] };
+  const slots = computeSlots({ ...base, eventType: { ...et, scheduleId: "custom", customHours }, schedules: [schedule, ca] }).map(iso);
+  // Mon–Thu 13:00–14:00 New York, even on the CA days; Friday is off.
+  assert.equal(slots.length, 4 * 2);
+  assert.ok(slots.includes("2027-03-02T18:00:00.000Z"));
+  assert.equal(computeSlots({ ...base, eventType: { ...et, scheduleId: "custom" } }).length, 0);
+});

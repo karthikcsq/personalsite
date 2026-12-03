@@ -1,6 +1,6 @@
 // The scheduling engine: time-zone math and slot generation. Pure functions
 // with no I/O, so tests can run them directly (`node --experimental-strip-types`).
-import { ACTIVE_HOURS, type Booking, type EventType, type Interval, type OutOfOffice, type Schedule, type TimeRange, type Weekday } from "./types.ts";
+import { ACTIVE_HOURS, CUSTOM_HOURS, type Booking, type EventType, type Interval, type OutOfOffice, type Schedule, type TimeRange, type Weekday } from "./types.ts";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -132,12 +132,24 @@ export function baseSchedule(all: Schedule[]): Schedule | undefined {
   return undated.find((s) => s.id === "default") ?? undated[0];
 }
 
+/** A link's own custom hours as a schedule, when it uses them. */
+export function customSchedule(et: Pick<EventType, "id" | "title" | "scheduleId" | "customHours">): Schedule | undefined {
+  if (et.scheduleId !== CUSTOM_HOURS || !et.customHours) return undefined;
+  return { id: `${CUSTOM_HOURS}:${et.id}`, name: et.title, ...et.customHours };
+}
+
 /**
  * Which hours a link follows, and on which days. Dated hours are in effect on
  * their dates, undated hours on every other day. A link on one set is open only
- * while it is in effect; a link on ACTIVE_HOURS follows whichever is.
+ * while it is in effect; a link on ACTIVE_HOURS follows whichever is. A link on
+ * CUSTOM_HOURS follows its own hours every day.
  */
-export function scheduleSegments(linkSchedule: string, all: Schedule[]): { schedule: Schedule; covers: (date: string) => boolean }[] {
+export function scheduleSegments(et: Pick<EventType, "id" | "title" | "scheduleId" | "customHours">, all: Schedule[]): { schedule: Schedule; covers: (date: string) => boolean }[] {
+  const linkSchedule = et.scheduleId;
+  if (linkSchedule === CUSTOM_HOURS) {
+    const custom = customSchedule(et);
+    return custom ? [{ schedule: custom, covers: () => true }] : [];
+  }
   const dated = all.filter((s) => s.dates?.length);
   const elsewhere = (d: string) => dated.some((s) => inDates(s, d));
   const own = (s: Schedule) => ({ schedule: s, covers: s.dates?.length ? (d: string) => inDates(s, d) : (d: string) => !elsewhere(d) });
@@ -181,7 +193,7 @@ export function computeSlots(input: SlotInput): number[] {
   blocked.sort((a, b) => a.start - b.start);
 
   const slots: number[] = [];
-  for (const { schedule, covers } of scheduleSegments(et.scheduleId, input.schedules)) {
+  for (const { schedule, covers } of scheduleSegments(et, input.schedules)) {
     const tz = schedule.timeZone;
     // Caps count this link's bookings per day and per week, in these hours' zone.
     const perDay = new Map<string, number>();

@@ -18,7 +18,8 @@ export type DateSpan = { start: string; end: string };
 /**
  * Named working hours ("Purdue", "California"). With `dates`, they are in effect
  * only on those days; undated hours are the base, in effect on every other day.
- * A link picks one set (open only while it is in effect) or ACTIVE_HOURS.
+ * A link picks one set (open only while it is in effect), ACTIVE_HOURS, or
+ * CUSTOM_HOURS (its own hours, in effect every day).
  */
 export type Schedule = {
   id: string;
@@ -52,6 +53,11 @@ export type LocationKind = "meet" | "phone" | "in_person" | "link";
 
 /** A link's scheduleId meaning "whichever hours are in effect that day". */
 export const ACTIVE_HOURS = "active";
+/** A link's scheduleId meaning "its own customHours, every day". */
+export const CUSTOM_HOURS = "custom";
+
+/** Weekly hours without a name or dates: a link's own custom hours. */
+export type Hours = Pick<Schedule, "timeZone" | "weekly" | "overrides">;
 
 /** One bookable link: /meet/<slug>. */
 export type EventType = {
@@ -64,6 +70,8 @@ export type EventType = {
   /** Minutes between possible start times. Defaults to the duration. */
   interval?: number;
   scheduleId: string;
+  /** The link's own hours, used when scheduleId is CUSTOM_HOURS. */
+  customHours?: Hours;
   /** Not listed on /meet but bookable from its link. */
   hidden: boolean;
   /** Switched off: the link shows nothing bookable. */
