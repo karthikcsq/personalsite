@@ -31,9 +31,9 @@ function Person({ p, talking, out }: { p: P; talking: number; out: number }) {
   const oy = Math.sin(p.a) * out;
   return (
     <g transform={`translate(${(p.x + ox).toFixed(1)} ${(p.y + oy).toFixed(1)}) rotate(${deg.toFixed(1)})`}>
-      <ellipse cx="0" cy="-4" rx="31" ry="14" fill="#f6f1e6" stroke={INK} strokeWidth={1.3} />
+      <ellipse cx="0" cy="-4" rx="31" ry="14" fill="#f5f4ef" stroke={INK} strokeWidth={1.3} />
       <path d="M-24 -10 C-14 -16 14 -16 24 -10" fill="none" stroke={INK} strokeWidth={0.6} opacity={0.6} />
-      <circle cx="0" cy="0" r="13" fill="#f6f1e6" stroke={INK} strokeWidth={1.3} />
+      <circle cx="0" cy="0" r="13" fill="#f5f4ef" stroke={INK} strokeWidth={1.3} />
       <path d="M-10 -5 C-6 -12 6 -12 10 -5" fill="none" stroke={INK} strokeWidth={0.8} opacity={0.65} transform="rotate(180)" />
       {talking > 0 ? (
         <>
@@ -121,7 +121,7 @@ export default function TaviPlate() {
                 <path d={`M${C.x} ${C.y}L${lerp(C.x, it.x, reach).toFixed(1)} ${lerp(C.y, it.y, reach).toFixed(1)}`} stroke={ACCENT} strokeWidth={1} strokeDasharray="2 3" opacity={1 - pull} />
               ) : null}
               <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${it.rot.toFixed(1)}) scale(${sc.toFixed(3)})`}>
-                <rect x={-16} y={-12} width={32} height={24} fill="#fbf8f1" stroke={ACCENT} strokeWidth={1.3} />
+                <rect x={-16} y={-12} width={32} height={24} fill="#fcfbf9" stroke={ACCENT} strokeWidth={1.3} />
                 <path d="M-16 -12h7l-7 7z" fill={ACCENT} opacity={0.85} />
                 <path d="M-8 -2H10M-8 4H5" stroke={ACCENT} strokeWidth={1} opacity={0.75} />
               </g>
@@ -134,7 +134,7 @@ export default function TaviPlate() {
             <path d={floor} stroke={INK} strokeWidth={0.3} opacity={0.1} />
             {/* table */}
             <ellipse cx={C.x + 6} cy={C.y + 8} rx={TABLE.rx} ry={TABLE.ry} fill={INK} opacity={0.1} />
-            <ellipse cx={C.x} cy={C.y} rx={TABLE.rx} ry={TABLE.ry} fill="#efe7d6" stroke={INK} strokeWidth={1.5} />
+            <ellipse cx={C.x} cy={C.y} rx={TABLE.rx} ry={TABLE.ry} fill="#eeece6" stroke={INK} strokeWidth={1.5} />
             <ellipse cx={C.x} cy={C.y} rx={TABLE.rx - 7} ry={TABLE.ry - 6} fill="none" stroke={INK} strokeWidth={0.5} opacity={0.5} />
             {grain.map((g, k) => (
               <ellipse key={k} cx={g.cx} cy={g.cy} rx={g.rx} ry={g.ry} fill="none" stroke={INK} strokeWidth={0.4} opacity={0.18} />
@@ -148,7 +148,7 @@ export default function TaviPlate() {
               return (
                 <g key={b.i} transform={`translate(${(b.x + ox).toFixed(1)} ${(b.y + oy).toFixed(1)}) rotate(${b.rot.toFixed(1)})`}>
                   <rect x={-31} y={-21} width={62} height={42} fill={INK} opacity={0.14} transform="translate(3 4)" />
-                  <rect x={-31} y={-21} width={62} height={42} fill="#fbf8f1" stroke={INK} strokeWidth={1.8 + owned * 0.6} />
+                  <rect x={-31} y={-21} width={62} height={42} fill="#fcfbf9" stroke={INK} strokeWidth={1.8 + owned * 0.6} />
                   <path d={bigHatch} stroke={INK} strokeWidth={0.6} opacity={0.5} />
                   <rect x={-31} y={-21} width={62} height={10} fill={INK} />
                 </g>
@@ -159,7 +159,7 @@ export default function TaviPlate() {
 
             {/* Tavi: a puck at the centre, listening */}
             <g>
-              <circle cx={C.x} cy={C.y} r={28} fill="#fbf8f1" stroke={INK} strokeWidth={1.5} />
+              <circle cx={C.x} cy={C.y} r={28} fill="#fcfbf9" stroke={INK} strokeWidth={1.5} />
               <circle cx={C.x} cy={C.y} r={23} fill="none" stroke={INK} strokeWidth={0.5} opacity={0.6} />
               {[-10, -5, 0, 5, 10].map((o, k) => {
                 const h = Math.round((4 + Math.abs(Math.sin(t * 5.3 + k * 1.3)) * (6 + (k % 2) * 4) * (1 - owned * 0.7)) * 10) / 10;

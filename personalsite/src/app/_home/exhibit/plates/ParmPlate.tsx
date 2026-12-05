@@ -42,7 +42,7 @@ function MemoryCard({ x, y, glyph, lit, lift = 0 }: { x: number; y: number; glyp
   return (
     <g transform={`translate(${x} ${y - lift})`}>
       <rect x={3} y={3 + lift * 0.4} width={CARD.w} height={CARD.h} fill={INK} opacity={0.08 + lift * 0.01} />
-      <rect width={CARD.w} height={CARD.h} fill="#f7f3ea" stroke={c} strokeWidth={1 + lit * 0.8} />
+      <rect width={CARD.w} height={CARD.h} fill="#f7f6f2" stroke={c} strokeWidth={1 + lit * 0.8} />
       <Glyph name={glyph} x={22} y={CARD.h / 2} s={0.95} color={c} width={1.3} />
       <path d={`M42 ${CARD.h / 2 - 9}H78M42 ${CARD.h / 2}H72M42 ${CARD.h / 2 + 9}H62`} stroke={INK} strokeWidth={0.8} opacity={0.5} />
     </g>
@@ -121,7 +121,7 @@ export default function ParmPlate() {
               const isAct = i === 4;
               return (
                 <g key={i}>
-                  <circle cx={x} cy={TRACK_Y} r={isAct ? 17 : 9} fill="#f7f3ea" stroke={INK} strokeWidth={done ? 1.5 : 0.9} />
+                  <circle cx={x} cy={TRACK_Y} r={isAct ? 17 : 9} fill="#f7f6f2" stroke={INK} strokeWidth={done ? 1.5 : 0.9} />
                   {i === 1 ? <path d={`M${x - 4} ${TRACK_Y}h8M${x + 1} ${TRACK_Y - 3}l3 3-3 3`} stroke={INK} strokeWidth={1} fill="none" /> : null}
                 </g>
               );
@@ -135,7 +135,7 @@ export default function ParmPlate() {
               <g transform={`translate(0 ${((1 - resultOpen) * 60).toFixed(1)})`} opacity={resultOpen}>
                 <path d={`M${STEPS[2]} ${TRACK_Y - 10}V${RESULT.y + RESULT.h}`} stroke={INK} strokeWidth={0.8} />
                 <rect x={RESULT.x + 4} y={RESULT.y + 4} width={RESULT.w} height={RESULT.h} fill={INK} opacity={0.08} />
-                <rect x={RESULT.x} y={RESULT.y} width={RESULT.w} height={RESULT.h} fill="#f7f3ea" stroke={INK} strokeWidth={1.2} />
+                <rect x={RESULT.x} y={RESULT.y} width={RESULT.w} height={RESULT.h} fill="#f7f6f2" stroke={INK} strokeWidth={1.2} />
                 <rect x={RESULT.x} y={RESULT.y} width={RESULT.w} height={16} fill={INK} opacity={0.85} />
                 {[0, 1, 2, 3, 4].map((li) => {
                   const show = seg(t, 3.0 + li * 0.1, 3.2 + li * 0.1);
@@ -163,7 +163,7 @@ export default function ParmPlate() {
             {carry > 0 ? (
               <g opacity={1 - seg(t, 9.0, 9.6)}>
                 <g transform={`translate(${(cx - 24).toFixed(1)} ${(cy - 16).toFixed(1)}) scale(0.52)`}>
-                  <rect width={CARD.w} height={CARD.h} fill="#f7f3ea" stroke={ACCENT} strokeWidth={2.6} />
+                  <rect width={CARD.w} height={CARD.h} fill="#f7f6f2" stroke={ACCENT} strokeWidth={2.6} />
                   <Glyph name={MEM[TARGET]} x={22} y={CARD.h / 2} s={1} color={ACCENT} width={2.2} />
                   <path d={`M42 ${CARD.h / 2 - 9}H78M42 ${CARD.h / 2}H72M42 ${CARD.h / 2 + 9}H62`} stroke={INK} strokeWidth={1.4} opacity={0.5} />
                 </g>
@@ -173,7 +173,7 @@ export default function ParmPlate() {
             {/* agent: the nib */}
             <g transform={`translate(${ax.toFixed(1)} ${TRACK_Y})`}>
               <path d="M0 -15 L8 0 L0 13 L-8 0 Z" fill={INK} />
-              <circle cx="0" cy="-3" r="2" fill="#f7f3ea" />
+              <circle cx="0" cy="-3" r="2" fill="#f7f6f2" />
             </g>
 
             {/* act: stamped */}

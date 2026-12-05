@@ -1,11 +1,11 @@
 // Small deterministic drawing + timing helpers shared by every exhibit plate.
 // Plates are pure functions of time `t`, so these stay side-effect free.
 
-export const INK = "#1c1a16";
+export const INK = "#171715";
 export const ACCENT = "#c2462b";
-export const PAPER = "#f3eee3";
-export const GROUND = "#ebe4d4";
-export const FAINT = "rgba(28,26,22,0.28)";
+export const PAPER = "#fdfcfa";
+export const GROUND = "#eeede8";
+export const FAINT = "rgba(23, 23, 21,0.28)";
 
 export const VB_W = 960;
 export const VB_H = 540;

@@ -1,8 +1,8 @@
 "use client";
 
-// The music, docked. Once the visitor is past the opening, the piece becomes a
+// The music, docked. Once a piece is playing, it becomes a
 // slim vertical waveform on the left edge: click to move through it, play or
-// pause, step to the previous or next piece. Drawn like the hero waveform.
+// pause. The pieces play one after another.
 import { useState } from "react";
 import { RECORDINGS } from "../sound/recitalPeaks";
 import { usePlayer } from "../player/Player";
@@ -25,9 +25,6 @@ export default function Rail({ on }: { on: boolean }) {
   // modules would rename it.
   return (
     <aside className={s.rail} data-on={on} aria-label="Now playing" aria-hidden={!on} style={{ viewTransitionName: "music-rail" }}>
-      <button type="button" className={s.btn} onClick={() => control()?.select(state.which - 1)} aria-label="Previous piece" tabIndex={on ? 0 : -1}>
-        <svg viewBox="0 0 12 12" aria-hidden><path d="M6 3 L2.5 8 H9.5 Z" /></svg>
-      </button>
       <button type="button" className={`${s.btn} ${s.play}`} onClick={() => control()?.toggle()} aria-label={state.playing ? "Pause" : "Play"} tabIndex={on ? 0 : -1}>
         <svg viewBox="0 0 12 12" aria-hidden>{state.playing ? <path d="M4 3v6M8 3v6" /> : <path d="M4 2.5 L9.5 6 L4 9.5 Z" />}</svg>
       </button>
@@ -81,9 +78,6 @@ export default function Rail({ on }: { on: boolean }) {
         ) : null}
       </div>
 
-      <button type="button" className={s.btn} onClick={() => control()?.select(state.which + 1)} aria-label="Next piece" tabIndex={on ? 0 : -1}>
-        <svg viewBox="0 0 12 12" aria-hidden><path d="M6 9 L2.5 4 H9.5 Z" /></svg>
-      </button>
       <span className={s.label}>
         <span className={`${s.labelMeta} ${s.labelComposer}`}>{composer}</span>
         <span className={s.labelMeta}>{fmt(state.time)}</span>

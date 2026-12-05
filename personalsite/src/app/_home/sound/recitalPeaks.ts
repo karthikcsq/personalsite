@@ -10,5 +10,9 @@ const BASE = (
   process.env.NEXT_PUBLIC_RECORDINGS_BASE ?? "https://kt-personalsite.s3.us-east-2.amazonaws.com/media/recordings"
 ).replace(/\/$/, "");
 
-export const RECORDINGS: Recording[] = DATA.map((r) => ({ ...r, src: r.src.replace("/media/recordings", BASE) }));
+// The order they play in: each one starts when the one before it ends.
+const ORDER = ["sevilla-2022", "bethena-2021", "spruce-2023", "recital-2024", "passepied-2023", "sarabande-2021"];
+const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
+
+export const RECORDINGS: Recording[] = DATA.map((r) => ({ ...r, src: r.src.replace("/media/recordings", BASE) })).sort((a, b) => rank(a.id) - rank(b.id));
 export const RECITAL = RECORDINGS[0];

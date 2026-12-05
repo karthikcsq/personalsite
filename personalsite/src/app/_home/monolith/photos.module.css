@@ -26,16 +26,16 @@
 .row::-webkit-scrollbar { display: none; }
 .row:active { cursor: grabbing; }
 
-.print { all: unset; flex: none; cursor: zoom-in; padding: 8px; background: #fbf8f1; border: 1px solid rgba(28, 26, 22, 0.22); box-shadow: 5px 6px 0 rgba(28, 26, 22, 0.08); transition: transform 500ms cubic-bezier(.2,.8,.2,1), box-shadow 500ms ease; }
+.print { all: unset; flex: none; cursor: zoom-in; transition: transform 500ms cubic-bezier(.2,.8,.2,1), box-shadow 500ms ease; }
 .print img { display: block; height: clamp(220px, 30vh, 320px); width: auto; user-select: none; filter: saturate(0.92); transition: filter 500ms ease; }
-.print:hover { transform: translateY(-4px); box-shadow: 7px 9px 0 rgba(28, 26, 22, 0.1); }
+.print:hover { transform: translateY(-4px); }
 .print:hover img { filter: none; }
 .print:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
 
 /* Lightbox */
 .box { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: 1fr auto; place-items: center; padding: 5vh 5vw 4vh; background: color-mix(in srgb, var(--paper) 96%, transparent); animation: fade 300ms ease; }
 @keyframes fade { from { opacity: 0; } }
-.box img { max-width: 100%; max-height: 82svh; width: auto; height: auto; padding: 12px; background: #fbf8f1; border: 1px solid rgba(28, 26, 22, 0.25); box-shadow: 8px 9px 0 rgba(28, 26, 22, 0.1); animation: rise 500ms cubic-bezier(.2,.8,.2,1); }
+.box img { max-width: 100%; max-height: 82svh; width: auto; height: auto; padding: 12px; background: #fcfbf9; border: 1px solid rgba(23, 23, 21, 0.25); box-shadow: 8px 9px 0 rgba(23, 23, 21, 0.1); animation: rise 500ms cubic-bezier(.2,.8,.2,1); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
 .boxBar { display: flex; gap: 28px; align-items: center; margin-top: 18px; font-family: var(--st-mono), monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .boxBar button { all: unset; cursor: pointer; color: var(--ink); min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; }

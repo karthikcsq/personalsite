@@ -23,7 +23,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 
 ## Routes
 
-- `/`: the home page. `src/app/page.tsx` reads the data and passes it to `src/app/_home/monolith/Monolith.tsx`. Its sections are, in order, an overture (a record to play), Writing, Work, Also, interests and photographs.
+- `/`: the home page. `src/app/page.tsx` reads the data and passes it to `src/app/_home/monolith/Monolith.tsx`. Its sections are, in order, an opening (a slim bar with the name and links, then the tagline with a small Sevilla player under it, then one of Karthik's photographs, a different one on each visit), Writing, interests, Work, Also and photographs. The opening is `monolith/Opening.tsx`.
 - `/blog/[slug]`: essays from `personalsite/blog/posts/`.
 - `/notes/[kind]/[slug]`: one page per corpus file, plus `/raw` for the Markdown. Project notes show the project's video at the top and its links (from `projects.json` / `involvement.yaml`).
 - `/brief`: the founder brief.
@@ -39,8 +39,8 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
   - `exhibit/plates/`: the animated line drawing for each work item.
   - `sound/`: the waveform, the piano keys and the recording data.
   - `player/`: the site-wide player.
-- **Work items:** each item's one-line description is in the `PLAN` table in `src/app/page.tsx`. A selected item opens in place, showing its line, "More →" (its note) and any extra link (`also`, e.g. the QKD paper).
-- **Music player:** `player/Player.tsx` is mounted once in the root layout (via `components/ConditionalChrome.tsx`), so music keeps playing across pages. There is a single `<audio>` element; the home waveform and the docked rail (`monolith/Rail.tsx`) both read from it. Internal links must use `next/link` (the `Go` component does this), or the page reloads and the music stops.
+- **Work items:** each item's one-line description is in the `PLAN` table in `src/app/page.tsx`. Each item is a row: its title, line, "More →" (its note) and any extra link (`also`, e.g. the QKD paper) on one side, its animated drawing large on the other, alternating sides. A drawing only runs while it is near the screen.
+- **Music player:** `player/Player.tsx` is mounted once in the root layout (via `components/ConditionalChrome.tsx`), so music keeps playing across pages. There is a single `<audio>` element; the home page's player under the tagline (`monolith/Overture.tsx`) and the docked waveform rail (`monolith/Rail.tsx`) both read from it. The rail appears on the left as soon as something plays. Pieces play in a fixed order (`ORDER` in `sound/recitalPeaks.ts`), each starting when the one before ends; there is no selector. Internal links must use `next/link` (the `Go` component does this), or the page reloads and the music stops.
 - **Recordings:**
   - Data: listed with their waveform peaks in `sound/recitalPeaks.ts`.
   - Audio: the files live in S3 at `kt-personalsite.s3.us-east-2.amazonaws.com/media/recordings/`. The bucket allows public reads and CORS.
@@ -53,8 +53,8 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
   - The morph only pairs with a prefetched page, so check it with a production build; `next dev` doesn't prefetch.
 - **Back links:**
   - `components/BackLink.tsx` returns the visitor to the home-page section they came from, read from sessionStorage `mo-back`.
-  - The `mo-return` key reopens the work item they left.
-- **Photos:** resized copies in `public/media/photos/`, listed in `monolith/photos.ts`. Other images are in `public/media/shared/`.
+  - The `mo-return` key scrolls back to the work item they left.
+- **Photos:** resized copies in `public/media/photos/`, listed in `monolith/photos.ts`. The opening's photographs are listed in `PHOTOS` in `monolith/Opening.tsx`; each visit shows the next one (localStorage `mo-photo`), at one height so verticals stand narrow. Other images are in `public/media/shared/`.
 
 ## Content and data
 

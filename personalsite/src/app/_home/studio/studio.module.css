@@ -1,14 +1,14 @@
 .root {
-  --paper: #f3eee3;
-  --ink: #1c1a16;
-  --muted: #7a7366;
-  --faint: #b3ab9b;
-  --rule: rgba(28, 26, 22, 0.14);
+  --paper: #fdfcfa;
+  --ink: #171715;
+  --muted: #888883;
+  --faint: #c2c0b8;
+  --rule: rgba(23, 23, 21, 0.14);
   --accent: #c2462b;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(20px, 4vw, 64px);
   min-height: 100svh;
-  padding: 0 var(--pad) 48px;
+  padding: 0 max(var(--pad), calc((100% - 1176px) / 2)) 48px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--st-display), Georgia, serif;
@@ -57,7 +57,7 @@
 
 /* ── Stage ──────────────────────────────────────────── */
 .stage { position: sticky; top: 24px; }
-.screen { position: relative; border-radius: 2px; box-shadow: 0 30px 60px -40px rgba(40, 30, 10, .45); }
+.screen { position: relative; border-radius: 2px; box-shadow: 0 24px 48px -36px rgba(23, 23, 21, .28); }
 .screen > div > :last-child { display: none; }
 .screen svg { display: block; width: 100%; height: auto; }
 .screenIn { animation: develop 700ms var(--ease); }

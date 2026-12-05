@@ -110,7 +110,7 @@ export default function BuildPurduePlate({ photos }: { photos: { src: string; al
             ))}
 
             {/* the room */}
-            <rect x={ROOM.x - ROOM.w / 2} y={ROOM.y - ROOM.h / 2} width={ROOM.w} height={ROOM.h} fill="#efe7d6" stroke={INK} strokeWidth={1.6} />
+            <rect x={ROOM.x - ROOM.w / 2} y={ROOM.y - ROOM.h / 2} width={ROOM.w} height={ROOM.h} fill="#eeece6" stroke={INK} strokeWidth={1.6} />
             <path d={roomHatch} stroke={INK} strokeWidth={0.4} opacity={0.12 + night * 0.25} />
             <rect x={ROOM.x - ROOM.w / 2 + 5} y={ROOM.y - ROOM.h / 2 + 5} width={ROOM.w - 10} height={ROOM.h - 10} fill="none" stroke={INK} strokeWidth={0.5} opacity={0.6} />
             {/* moon over the room: night shift */}
@@ -138,7 +138,7 @@ export default function BuildPurduePlate({ photos }: { photos: { src: string; al
               const ahead = AHEAD.has(i);
               return (
                 <g key={f.i}>
-                  <circle cx={p.x} cy={p.y} r={ahead ? 6 : 5} fill={ahead ? ACCENT : "#f7f3ea"} stroke={ahead ? ACCENT : INK} strokeWidth={1.3} />
+                  <circle cx={p.x} cy={p.y} r={ahead ? 6 : 5} fill={ahead ? ACCENT : "#f7f6f2"} stroke={ahead ? ACCENT : INK} strokeWidth={1.3} />
                 </g>
               );
             })}
@@ -165,7 +165,7 @@ function Print({ uid, k, src, x, y, w, h, rot }: { uid: string; k: number; src: 
         </clipPath>
       </defs>
       <rect x={x + 5} y={y + 6} width={w} height={h} fill={INK} opacity={0.14} />
-      <rect x={x} y={y} width={w} height={h} fill="#fbf8f1" stroke={INK} strokeWidth={1} />
+      <rect x={x} y={y} width={w} height={h} fill="#fcfbf9" stroke={INK} strokeWidth={1} />
       <image href={src} x={x + m} y={y + m} width={w - 2 * m} height={h - 2 * m} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
       <rect x={x + m} y={y + m} width={w - 2 * m} height={h - 2 * m} fill="none" stroke={INK} strokeWidth={0.6} />
     </g>

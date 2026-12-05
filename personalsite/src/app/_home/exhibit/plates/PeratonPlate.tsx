@@ -164,7 +164,7 @@ export default function PeratonPlate() {
                     const reveal = bad && visited ? seg(t, vt!, vt! + 0.3) : 0;
                     return (
                       <g key={n} transform={`translate(${X(n).toFixed(1)} ${Y(n).toFixed(1)})`}>
-                        <rect x={-6.5} y={-6.5} width={13} height={13} fill={visited ? "#e2d9c6" : "#f7f3ea"} stroke={INK} strokeWidth={visited ? 1.2 : 0.9} />
+                        <rect x={-6.5} y={-6.5} width={13} height={13} fill={visited ? "#e3e1da" : "#f7f6f2"} stroke={INK} strokeWidth={visited ? 1.2 : 0.9} />
                         <path d="M-3 -6.5V-10M3 -6.5V-9" stroke={INK} strokeWidth={0.7} />
                         {reveal > 0 ? (
                           <>
@@ -181,7 +181,7 @@ export default function PeratonPlate() {
                   {pi === 1 ? (
                     <g transform={`translate(${ax.toFixed(1)} ${ay.toFixed(1)})`}>
                       <path d="M0 -13 L7 0 L0 11 L-7 0 Z" fill={INK} />
-                      <circle cy="-2.5" r="1.8" fill="#f7f3ea" />
+                      <circle cy="-2.5" r="1.8" fill="#f7f6f2" />
                     </g>
                   ) : null}
                   {done ? <path d={`M${panel.ox + GW - 74} 96 h${74}`} stroke={ACCENT} strokeWidth={1.4} /> : null}

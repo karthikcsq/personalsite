@@ -1,10 +1,9 @@
 "use client";
 
 // The one player for the whole site. It lives in the root layout, so the music
-// keeps playing as the visitor moves between pages. The home page's big
-// waveform and the docked rail are two views of this same player.
+// keeps playing as the visitor moves between pages. The home page's play
+// line and the docked rail are two views of this same player.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import { attach, audio } from "../sound/audio";
 import { RECORDINGS } from "../sound/recitalPeaks";
 import Rail from "../monolith/Rail";
@@ -15,7 +14,7 @@ export type PlayerControl = {
   select: (i: number, startAt?: number) => void;
 };
 export type PlayerState = { which: number; time: number; playing: boolean; duration: number; started: boolean };
-type Player = PlayerState & { control: PlayerControl; setHomeRail: (on: boolean) => void };
+type Player = PlayerState & { control: PlayerControl };
 
 const Ctx = createContext<Player | null>(null);
 
@@ -32,8 +31,6 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
-  const [homeRail, setHomeRail] = useState(false);
-  const pathname = usePathname();
   const rec = RECORDINGS[which];
   const duration = rec.duration;
 
@@ -87,13 +84,12 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
 
   const control = useMemo(() => ({ playFrom, toggle, select }), [playFrom, toggle, select]);
   const value = useMemo<Player>(
-    () => ({ which, time, playing, duration, started, control, setHomeRail }),
+    () => ({ which, time, playing, duration, started, control }),
     [which, time, playing, duration, started, control],
   );
 
-  // On the home page the rail appears once the waveform has travelled to it;
-  // everywhere else it is simply there, once something has been played.
-  const railOn = started && (pathname === "/" ? homeRail : true);
+  // Once something has been played, the waveform sits on the left edge of every page.
+  const railOn = started;
   // Pages read this to leave room for the rail at the left edge.
   useEffect(() => {
     document.documentElement.toggleAttribute("data-rail", railOn);
@@ -121,7 +117,11 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
           setStarted(true);
         }}
         onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
+        onEnded={() => {
+          setPlaying(false);
+          // on to the next piece; the last one ends the programme
+          if (which + 1 < RECORDINGS.length) select(which + 1, 0);
+        }}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
       />
     </Ctx.Provider>

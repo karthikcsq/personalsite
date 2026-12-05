@@ -39,9 +39,9 @@
 .keysWrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; max-width: 100%; }
 .keys { position: relative; width: 300px; height: 46px; }
 .white, .black { position: absolute; top: 0; padding: 0; border: 1px solid var(--ink) !important; transition: transform 120ms, background 120ms; }
-.white { height: 46px; background: #f7f3ea !important; border-radius: 0 0 3px 3px !important; }
+.white { height: 46px; background: #f7f6f2 !important; border-radius: 0 0 3px 3px !important; }
 .black { height: 28px; z-index: 1; background: var(--ink) !important; border-radius: 0 0 2px 2px !important; }
-.white[data-down="true"] { background: color-mix(in srgb, var(--accent) 25%, #f7f3ea) !important; transform: translateY(1px); }
+.white[data-down="true"] { background: color-mix(in srgb, var(--accent) 25%, #f7f6f2) !important; transform: translateY(1px); }
 .black[data-down="true"] { background: var(--accent) !important; }
 .motif { display: inline-flex; gap: 4px; }
 .motif i { width: 4px; height: 4px; border-radius: 50%; background: var(--rule); transition: background 200ms; }
@@ -50,7 +50,7 @@
 /* ── Encore (unlocked) ──────────────────────────────── */
 .encore {
   --paper: #191612 !important;
-  --ink: #efe7d6 !important;
+  --ink: #eeece6 !important;
   --muted: #a39887 !important;
   --faint: #5c554a !important;
   --rule: rgba(239, 231, 214, 0.16) !important;

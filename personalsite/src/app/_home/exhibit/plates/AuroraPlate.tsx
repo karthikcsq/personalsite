@@ -42,8 +42,8 @@ const EPISODES: { device: Device; name: string; mode: string | null; pulls: [Kin
   { device: "home", name: "home", mode: null, pulls: [[0, 6], [3, 4]] },
 ];
 
-const LIGHT = "#fbf8f1";
-const BODY = "#f6f2e8";
+const LIGHT = "#fcfbf9";
+const BODY = "#f5f4f0";
 
 const slotX = (i: number) => SHELF_X + i * SLOT + CARD.w / 2;
 const cardY = (row: number) => BOARDS[row] - CARD.h / 2 - 1;

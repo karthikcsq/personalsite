@@ -129,13 +129,13 @@ export default function RouterPlate() {
             {/* phone */}
             <g>
               <path d={roundRectPath(PHONE.x + 5, PHONE.y + 5, PHONE.w, PHONE.h, 20)} fill={INK} opacity={0.12} />
-              <path d={roundRectPath(PHONE.x, PHONE.y, PHONE.w, PHONE.h, 20)} fill="#f6f2e8" stroke={INK} strokeWidth={1.6} />
+              <path d={roundRectPath(PHONE.x, PHONE.y, PHONE.w, PHONE.h, 20)} fill="#f5f4f0" stroke={INK} strokeWidth={1.6} />
               <path d={roundRectPath(PHONE.x + 7, PHONE.y + 7, PHONE.w - 14, PHONE.h - 14, 14)} fill="none" stroke={INK} strokeWidth={0.6} opacity={0.6} />
               <path d={screenHatch} stroke={INK} strokeWidth={0.35} opacity={0.22} />
               <rect x={PHONE.x + PHONE.w / 2 - 16} y={PHONE.y + 13} width={32} height={7} rx={3.5} fill={INK} opacity={0.75} />
               {/* on-device model: a chip with pins */}
               <g>
-                <rect x={CHIP.x - 22} y={CHIP.y - 22} width={44} height={44} rx={3} fill="#f6f2e8" stroke={INK} strokeWidth={1.3} />
+                <rect x={CHIP.x - 22} y={CHIP.y - 22} width={44} height={44} rx={3} fill="#f5f4f0" stroke={INK} strokeWidth={1.3} />
                 <rect x={CHIP.x - 13} y={CHIP.y - 13} width={26} height={26} fill="none" stroke={INK} strokeWidth={0.7} />
                 {[-14, -7, 0, 7, 14].map((o) => (
                   <path key={o} d={`M${CHIP.x + o} ${CHIP.y - 22}v-6M${CHIP.x + o} ${CHIP.y + 22}v6M${CHIP.x - 22} ${CHIP.y + o}h-6M${CHIP.x + 22} ${CHIP.y + o}h6`} stroke={INK} strokeWidth={1} />

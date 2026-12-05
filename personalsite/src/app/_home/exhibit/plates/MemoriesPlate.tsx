@@ -70,7 +70,7 @@ function Frame({ x, y, w, h, look, idSeed, ink }: { x: number; y: number; w: num
   const d = useMemo(() => hatch(x + 2, y + 2, x + w - 2, y + h - 2, look.step, look.a), [x, y, w, h, look]);
   return (
     <g key={idSeed}>
-      <rect x={r1(x)} y={r1(y)} width={w} height={h} fill="#f7f3ea" stroke={ink} strokeWidth={1} />
+      <rect x={r1(x)} y={r1(y)} width={w} height={h} fill="#f7f6f2" stroke={ink} strokeWidth={1} />
       <path d={d} stroke={ink} strokeWidth={0.5} opacity={0.55} />
     </g>
   );
@@ -78,7 +78,7 @@ function Frame({ x, y, w, h, look, idSeed, ink }: { x: number; y: number; w: num
 
 function Person({ x, y, s = 1, color = INK }: { x: number; y: number; s?: number; color?: string }) {
   return (
-    <g transform={`translate(${r1(x)} ${r1(y)}) scale(${s})`} fill="#f7f3ea" stroke={color} strokeWidth={1.3}>
+    <g transform={`translate(${r1(x)} ${r1(y)}) scale(${s})`} fill="#f7f6f2" stroke={color} strokeWidth={1.3}>
       <circle cx={0} cy={-6} r={5} />
       <path d="M-9 9 C-9 1 -5 -0.5 0 -0.5 C5 -0.5 9 1 9 9 Z" />
     </g>
@@ -87,7 +87,7 @@ function Person({ x, y, s = 1, color = INK }: { x: number; y: number; s?: number
 
 function ObjectMark({ x, y, s = 1, color = INK }: { x: number; y: number; s?: number; color?: string }) {
   return (
-    <g transform={`translate(${r1(x)} ${r1(y)}) scale(${s})`} fill="#f7f3ea" stroke={color} strokeWidth={1.3}>
+    <g transform={`translate(${r1(x)} ${r1(y)}) scale(${s})`} fill="#f7f6f2" stroke={color} strokeWidth={1.3}>
       <path d="M0 -9 L9 0 L0 9 L-9 0 Z" />
       <path d="M-4.5 -4.5 L4.5 4.5" strokeWidth={0.6} />
     </g>
@@ -172,7 +172,7 @@ export default function MemoriesPlate() {
                         const px = x + 26 + p * 40;
                         return (
                           <g key={`p${p}`}>
-                            <rect x={r1(px - 14)} y={r1(y + 14)} width={28} height={36} fill="#f7f3ea" stroke={ink} strokeWidth={1.2} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
+                            <rect x={r1(px - 14)} y={r1(y + 14)} width={28} height={36} fill="#f7f6f2" stroke={ink} strokeWidth={1.2} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
                             <Person x={px} y={y + 34} s={0.9} color={ink} />
                           </g>
                         );
@@ -181,7 +181,7 @@ export default function MemoriesPlate() {
                         const ox = x + w - 26 - o * 34;
                         return (
                           <g key={`o${o}`}>
-                            <rect x={r1(ox - 13)} y={r1(y + h - 36)} width={26} height={26} fill="#f7f3ea" stroke={ink} strokeWidth={1.2} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
+                            <rect x={r1(ox - 13)} y={r1(y + h - 36)} width={26} height={26} fill="#f7f6f2" stroke={ink} strokeWidth={1.2} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
                             <ObjectMark x={ox} y={y + h - 23} s={0.8} color={ink} />
                           </g>
                         );
@@ -203,7 +203,7 @@ export default function MemoriesPlate() {
               return (
                 <g key={`s${i}`} opacity={on}>
                   <path d={`M${cx} ${CARD.y + CARD.h + 4}V${SCENE_NODE_Y - 9}`} stroke={lit && hop(2) > 0 ? ACCENT : INK} strokeWidth={lit && hop(2) > 0 ? 1.6 : 0.6} opacity={lit ? 1 : 0.4} />
-                  <rect x={cx - 9} y={SCENE_NODE_Y - 9} width={18} height={18} fill={lit ? ACCENT : "#f7f3ea"} stroke={lit ? ACCENT : INK} strokeWidth={1.3} />
+                  <rect x={cx - 9} y={SCENE_NODE_Y - 9} width={18} height={18} fill={lit ? ACCENT : "#f7f6f2"} stroke={lit ? ACCENT : INK} strokeWidth={1.3} />
                 </g>
               );
             })}
@@ -240,7 +240,7 @@ export default function MemoriesPlate() {
 
             {/* ── the query ──────────────────────────────── */}
             <g opacity={q}>
-              <circle cx={QUERY.x - 4} cy={QUERY.y - 4} r={11} fill="#f7f3ea" stroke={ACCENT} strokeWidth={1.8} />
+              <circle cx={QUERY.x - 4} cy={QUERY.y - 4} r={11} fill="#f7f6f2" stroke={ACCENT} strokeWidth={1.8} />
               <path d={`M${QUERY.x + 4} ${QUERY.y + 4}L${QUERY.x + 13} ${QUERY.y + 13}`} stroke={ACCENT} strokeWidth={2.4} strokeLinecap="round" />
               <Caption x={QUERY.x} y={QUERY.y + 38} color={ACCENT} opacity={0.9}>
                 query

@@ -1,6 +1,6 @@
 .rail {
   /* its own copy of the site tokens: the rail lives outside every page */
-  --paper: #f3eee3; --ink: #1c1a16; --muted: #7a7366; --faint: #b3ab9b; --rule: rgba(28, 26, 22, 0.14); --accent: #c2462b;
+  --paper: #fdfcfa; --ink: #171715; --muted: #888883; --faint: #c2c0b8; --rule: rgba(23, 23, 21, 0.14); --accent: #c2462b;
   position: fixed;
   z-index: 20;
   left: clamp(10px, 1.4vw, 22px);
@@ -8,7 +8,7 @@
   height: min(78svh, 680px);
   width: 40px;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto 1fr auto;
   justify-items: center;
   gap: 10px;
   transform: translate(0, -50%);
@@ -38,6 +38,9 @@
 .cursor { stroke: var(--ink); stroke-width: 1; opacity: 0.35; vector-effect: non-scaling-stroke; }
 
 /* bars draw in from the centre line, top to bottom, when the rail arrives */
+.rail .wave g { transform-box: fill-box; transform-origin: center; }
+.rail[data-on="true"] .wave g { animation: emerge 520ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes emerge { from { transform: scaleX(0); opacity: 0; } }
 
 .tip { position: absolute; left: calc(100% + 10px); transform: translateY(-50%); font-family: var(--st-mono), monospace; font-size: 10px; color: var(--ink); background: var(--paper); padding: 2px 6px; border: 1px solid var(--rule); border-radius: 999px; white-space: nowrap; pointer-events: none; }
 

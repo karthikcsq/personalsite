@@ -35,10 +35,10 @@ function Key({ x, y, turn, color }: { x: number; y: number; turn: number; color:
   // turning about its own axis: the bow is seen edge-on as it rotates
   return (
     <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.35 ${(1.35 * (1 - 0.5 * Math.sin(turn * Math.PI / 2))).toFixed(3)})`} fill="none" stroke={color} strokeWidth={1.6} strokeLinejoin="round">
-      <circle cx={-40} cy={0} r={17} fill="#f7f3ea" />
+      <circle cx={-40} cy={0} r={17} fill="#f7f6f2" />
       <circle cx={-40} cy={0} r={6} />
       <circle cx={-40} cy={0} r={12} strokeWidth={0.5} opacity={0.6} />
-      <path d="M-23 -3.5 H22 V3.5 H-23" fill="#f7f3ea" />
+      <path d="M-23 -3.5 H22 V3.5 H-23" fill="#f7f6f2" />
       <path d="M6 3.5 V12 H11 V3.5 M14 3.5 V9 H19 V3.5" />
     </g>
   );
@@ -48,7 +48,7 @@ function Lock({ x, y, open, opacity }: { x: number; y: number; open: number; opa
   return (
     <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} opacity={opacity} fill="none" stroke={INK} strokeWidth={1.3}>
       <path d={`M-5 ${-2 - open * 6} V${-6 - open * 6} a5 5 0 0 1 10 0 V${-2 - open * 2}`} />
-      <rect x={-7.5} y={-2} width={15} height={11} rx={1.5} fill="#f7f3ea" />
+      <rect x={-7.5} y={-2} width={15} height={11} rx={1.5} fill="#f7f6f2" />
       <circle cx={0} cy={3} r={1.4} fill={INK} />
     </g>
   );
@@ -120,7 +120,7 @@ export default function McpPlate() {
                     const a = (k / n) * Math.PI * 2 - Math.PI / 2;
                     return <circle key={k} cx={(p.x + Math.cos(a) * RING_R).toFixed(1)} cy={(p.y + Math.sin(a) * RING_R).toFixed(1)} r={k < nLit ? 2.1 : 1.1} fill={INK} opacity={k < nLit ? 0.9 : 0.25} />;
                   })}
-                  <circle cx={p.x} cy={p.y} r={NODE_R} fill="#f7f3ea" stroke={onChain ? ACCENT : INK} strokeWidth={1.3 + (onChain ? 0.6 : 0)} opacity={0.4 + unlocked * 0.6} />
+                  <circle cx={p.x} cy={p.y} r={NODE_R} fill="#f7f6f2" stroke={onChain ? ACCENT : INK} strokeWidth={1.3 + (onChain ? 0.6 : 0)} opacity={0.4 + unlocked * 0.6} />
                   <Glyph name={app.glyph} x={p.x} y={p.y} s={0.92} color={INK} width={1.4} opacity={0.35 + unlocked * 0.65} />
                   {isTarget ? <circle cx={p.x} cy={p.y} r={NODE_R + 6 + (reqK - activeSeg) * 10} fill="none" stroke={ACCENT} strokeWidth={1.4} opacity={1 - (reqK - activeSeg)} /> : null}
                   <Lock x={p.x + 20} y={p.y - 24} open={unlocked} opacity={1 - seg(t, start + 0.75, start + 1.1)} />
@@ -142,7 +142,7 @@ export default function McpPlate() {
             {/* server */}
             <g>
               <rect x={HUB.x - HUB.w / 2 + 5} y={HUB.y - HUB.h / 2 + 5} width={HUB.w} height={HUB.h} fill={INK} opacity={0.1} />
-              <rect x={HUB.x - HUB.w / 2} y={HUB.y - HUB.h / 2} width={HUB.w} height={HUB.h} fill="#f7f3ea" stroke={INK} strokeWidth={1.6} />
+              <rect x={HUB.x - HUB.w / 2} y={HUB.y - HUB.h / 2} width={HUB.w} height={HUB.h} fill="#f7f6f2" stroke={INK} strokeWidth={1.6} />
               {[0, 1, 2, 3].map((r) => (
                 <g key={r}>
                   <rect x={HUB.x - HUB.w / 2 + 12} y={HUB.y - HUB.h / 2 + 14 + r * 38} width={HUB.w - 24} height={28} fill="none" stroke={INK} strokeWidth={0.8} />

@@ -99,15 +99,15 @@ function Wheel({ x, ang, hot }: { x: number; ang: number; hot: number }) {
     <g>
       {/* post + motor */}
       <path d={`M${x} ${Y + r}V${Y + r + 22}`} stroke={INK} strokeWidth={3} />
-      <rect x={x - 17} y={Y + r + 20} width={34} height={22} fill="#f7f3ea" stroke={INK} strokeWidth={1.2} />
+      <rect x={x - 17} y={Y + r + 20} width={34} height={22} fill="#f7f6f2" stroke={INK} strokeWidth={1.2} />
       <path d={hatch(x - 17, Y + r + 20, x + 17, Y + r + 42, 3.5, 90)} stroke={INK} strokeWidth={0.4} opacity={0.5} />
-      <circle cx={x} cy={Y} r={r + 7} fill="#f7f3ea" stroke={INK} strokeWidth={1.4} />
+      <circle cx={x} cy={Y} r={r + 7} fill="#f7f6f2" stroke={INK} strokeWidth={1.4} />
       {Array.from({ length: 24 }, (_, k) => {
         const a = (k / 24) * Math.PI * 2;
         const l = k % 6 === 0 ? 5 : 2.5;
         return <path key={k} d={`M${r1(x + Math.cos(a) * (r + 7))} ${r1(Y + Math.sin(a) * (r + 7))}L${r1(x + Math.cos(a) * (r + 7 - l))} ${r1(Y + Math.sin(a) * (r + 7 - l))}`} stroke={INK} strokeWidth={0.7} />;
       })}
-      <circle cx={x} cy={Y} r={r} fill="#efe8d8" stroke={INK} strokeWidth={0.8} />
+      <circle cx={x} cy={Y} r={r} fill="#eeede7" stroke={INK} strokeWidth={0.8} />
       <path d={circleHatch(x, Y, r, 3.6, ang)} stroke={INK} strokeWidth={0.6} opacity={0.55} />
       <path d={polBar(x, Y, ang, 2 * r + 4)} fill="none" stroke={hot > 0 ? ACCENT : INK} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
     </g>
@@ -123,7 +123,7 @@ function Detector({ x, y, fire, label, vertical }: { x: number; y: number; fire:
     <g>
       {fire > 0 ? <circle cx={bx + w / 2} cy={by + h / 2} r={22 + (1 - fire) * 18} fill="none" stroke={ACCENT} strokeWidth={1.4} opacity={fire} /> : null}
       <rect x={bx + 4} y={by + 4} width={w} height={h} fill={INK} opacity={0.12} />
-      <rect x={bx} y={by} width={w} height={h} fill={fire > 0.3 ? ACCENT : "#f7f3ea"} stroke={INK} strokeWidth={1.3} />
+      <rect x={bx} y={by} width={w} height={h} fill={fire > 0.3 ? ACCENT : "#f7f6f2"} stroke={INK} strokeWidth={1.3} />
       <path d={hatch(bx, by, bx + w, by + h, 4, 45)} stroke={INK} strokeWidth={0.4} opacity={0.35} />
       {vertical ? <path d={`M${x} ${by + h}V${by + h + 14}`} stroke={INK} strokeWidth={1.6} /> : <path d={`M${bx + w} ${y}H${bx + w + 14}`} stroke={INK} strokeWidth={1.6} />}
       <text x={vertical ? x + w / 2 + 10 : bx + w / 2} y={vertical ? by + h / 2 + 5 : by - 9} textAnchor={vertical ? "start" : "middle"} fill={INK} className="exCaption exCaptionLg exNum" opacity={0.8}>
@@ -217,9 +217,9 @@ export default function QkdPlate() {
                 </g>
               ))}
               <rect x={LASER.x0 + 4} y={Y - 16} width={LASER.x1 - LASER.x0} height={40} fill={INK} opacity={0.12} />
-              <rect x={LASER.x0} y={Y - 20} width={LASER.x1 - LASER.x0} height={40} fill="#f7f3ea" stroke={INK} strokeWidth={1.5} />
+              <rect x={LASER.x0} y={Y - 20} width={LASER.x1 - LASER.x0} height={40} fill="#f7f6f2" stroke={INK} strokeWidth={1.5} />
               <path d={laserHatch} stroke={INK} strokeWidth={0.5} opacity={0.45} />
-              <rect x={LASER.x1} y={Y - 8} width={12} height={16} fill="#f7f3ea" stroke={INK} strokeWidth={1.2} />
+              <rect x={LASER.x1} y={Y - 8} width={12} height={16} fill="#f7f6f2" stroke={INK} strokeWidth={1.2} />
               <path d={`M${LASER.x1 + 12} ${Y}H${TX.x - TX.r - 7}`} stroke={txHot ? ACCENT : INK} strokeWidth={txHot ? 1.6 : 0.6} opacity={txHot ? 1 : 0.4} />
               <Caption x={(LASER.x0 + LASER.x1) / 2} y={Y - 32} color={INK}>laser</Caption>
             </g>
@@ -230,7 +230,7 @@ export default function QkdPlate() {
               <path d={`M${FIB.x0} ${Y - 3}H${FIB.x1}M${FIB.x0} ${Y + 3}H${FIB.x1}`} stroke={INK} strokeWidth={1} />
               <path d={`M${FIB.x0} ${Y}H${FIB.x1}`} stroke={INK} strokeWidth={0.4} strokeDasharray="1 4" opacity={0.6} />
               {[FIB.x0 - 10, FIB.x1].map((cx) => (
-                <rect key={cx} x={cx} y={Y - 6} width={10} height={12} fill="#f7f3ea" stroke={INK} strokeWidth={1.1} />
+                <rect key={cx} x={cx} y={Y - 6} width={10} height={12} fill="#f7f6f2" stroke={INK} strokeWidth={1.1} />
               ))}
               <Caption x={(FIB.x0 + FIB.x1) / 2} y={Y - 26} color={INK}>fiber</Caption>
             </g>
@@ -239,9 +239,9 @@ export default function QkdPlate() {
             {eve > 0 ? (
               <g opacity={eve}>
                 <path d={`M${TAP - 20} ${Y + 4}Q${TAP} ${Y + 30} ${TAP} ${Y + 44}M${TAP + 20} ${Y + 4}Q${TAP} ${Y + 30} ${TAP} ${Y + 44}`} fill="none" stroke={tapHit > 0 ? ACCENT : INK} strokeWidth={1.2} />
-                <rect x={TAP - 26} y={Y + 44} width={52} height={32} fill="#f7f3ea" stroke={tapHit > 0 ? ACCENT : INK} strokeWidth={1.4} />
+                <rect x={TAP - 26} y={Y + 44} width={52} height={32} fill="#f7f6f2" stroke={tapHit > 0 ? ACCENT : INK} strokeWidth={1.4} />
                 <path d={hatch(TAP - 26, Y + 44, TAP + 26, Y + 76, 4, -45)} stroke={INK} strokeWidth={0.4} opacity={0.4} />
-                <path d={`M${TAP - 13} ${Y + 60}Q${TAP} ${Y + 50} ${TAP + 13} ${Y + 60}Q${TAP} ${Y + 70} ${TAP - 13} ${Y + 60}Z`} fill="#f7f3ea" stroke={INK} strokeWidth={1.1} />
+                <path d={`M${TAP - 13} ${Y + 60}Q${TAP} ${Y + 50} ${TAP + 13} ${Y + 60}Q${TAP} ${Y + 70} ${TAP - 13} ${Y + 60}Z`} fill="#f7f6f2" stroke={INK} strokeWidth={1.1} />
                 <circle cx={TAP} cy={Y + 60} r={3.4} fill={tapHit > 0 ? ACCENT : INK} />
                 <Caption x={TAP} y={Y + 96} color={ACCENT} opacity={0.95}>eavesdropper</Caption>
               </g>
@@ -253,7 +253,7 @@ export default function QkdPlate() {
 
             {/* splitter + detectors */}
             <path d={`M${RX.x + RX.r + 7} ${Y}H${D0.x - 6}M${PBS} ${Y}V${D1.y - 6}`} stroke={INK} strokeWidth={0.6} opacity={0.4} />
-            <rect x={PBS - 13} y={Y - 13} width={26} height={26} fill="#f7f3ea" stroke={INK} strokeWidth={1.3} />
+            <rect x={PBS - 13} y={Y - 13} width={26} height={26} fill="#f7f6f2" stroke={INK} strokeWidth={1.3} />
             <path d={`M${PBS - 13} ${Y - 13}L${PBS + 13} ${Y + 13}`} stroke={INK} strokeWidth={1} />
             <Detector x={D0.x} y={D0.y} fire={fire0} label="0" />
             <Detector x={D1.x} y={D1.y} fire={fire1} label="1" vertical />
@@ -265,7 +265,7 @@ export default function QkdPlate() {
               ) : (
                 <g>
                   <path d={`M${r1(Math.max(TX.x + TX.r, photon.x - 60))} ${Y}H${r1(photon.x - 11)}`} stroke={ACCENT} strokeWidth={1.4} strokeDasharray="2 3" opacity={0.8} />
-                  <circle cx={r1(photon.x)} cy={Y} r={11} fill="#fbf8f1" stroke={ACCENT} strokeWidth={1.4} />
+                  <circle cx={r1(photon.x)} cy={Y} r={11} fill="#fcfbf9" stroke={ACCENT} strokeWidth={1.4} />
                   <path d={polBar(photon.x, Y, photon.ang, 18)} fill="none" stroke={ACCENT} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
                 </g>
               )
@@ -349,7 +349,7 @@ function Print({ uid, src, x, y, w, h, rot }: { uid: string; src: string; x: num
         </clipPath>
       </defs>
       <rect x={x + 4} y={y + 5} width={w} height={h} fill={INK} opacity={0.14} />
-      <rect x={x} y={y} width={w} height={h} fill="#fbf8f1" stroke={INK} strokeWidth={1} />
+      <rect x={x} y={y} width={w} height={h} fill="#fcfbf9" stroke={INK} strokeWidth={1} />
       <image href={src} x={x + m} y={y + m} width={w - 2 * m} height={h - 2 * m} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
       <rect x={x + m} y={y + m} width={w - 2 * m} height={h - 2 * m} fill="none" stroke={INK} strokeWidth={0.6} />
     </g>

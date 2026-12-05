@@ -40,7 +40,7 @@ function Phone({ uid, k, src, x, y, s, r, o }: { uid: string; k: number; src: st
       </defs>
       <path d={roundRectPath(8, 10, PW, PH, 28)} fill={INK} opacity={0.14} />
       <path d={hatch(PW - 4, 30, PW + 10, PH, 3.2, 60)} stroke={INK} strokeWidth={0.5} opacity={0.35} />
-      <path d={roundRectPath(0, 0, PW, PH, 28)} fill="#f7f3ea" stroke={INK} strokeWidth={1.8} />
+      <path d={roundRectPath(0, 0, PW, PH, 28)} fill="#f7f6f2" stroke={INK} strokeWidth={1.8} />
       <path d={`M-2 82v26M-2 118v40M${PW + 2} 104v48`} stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
       <image href={src} x={7} y={8} width={sw} height={sh} preserveAspectRatio="xMidYMin slice" clipPath={`url(#${clip})`} />
       <path d={roundRectPath(7, 8, sw, sh, 20)} fill="none" stroke={INK} strokeWidth={0.8} />
@@ -98,7 +98,7 @@ export default function RepplePlate({ screens }: { screens: { src: string; alt: 
               </defs>
               <path d={`M${BOARD.x - 14} 72V478`} stroke={INK} strokeWidth={0.6} opacity={0.4} />
               <g transform={`translate(${BOARD.x + 12} 104)`} fill="none" stroke={INK} strokeWidth={1.4} strokeLinejoin="round">
-                <path d="M-11 -14 H11 V-4 C11 6 4 10 0 10 C-4 10 -11 6 -11 -4 Z" fill="#f7f3ea" />
+                <path d="M-11 -14 H11 V-4 C11 6 4 10 0 10 C-4 10 -11 6 -11 -4 Z" fill="#f7f6f2" />
                 <path d="M-11 -10 C-20 -10 -19 2 -9 3 M11 -10 C20 -10 19 2 9 3" />
                 <path d="M0 10 V16 M-7 19 H7" />
               </g>
@@ -111,10 +111,10 @@ export default function RepplePlate({ screens }: { screens: { src: string; alt: 
                 return (
                   <g key={i} transform={`translate(0 ${y.toFixed(1)})`}>
                     <text x={BOARD.x} y={8} fill={col} className="exCaption exNum" opacity={0.85}>{place}</text>
-                    <circle cx={BOARD.x + 38} cy={2} r={16} fill="#f7f3ea" stroke={col} strokeWidth={1.3} />
+                    <circle cx={BOARD.x + 38} cy={2} r={16} fill="#f7f6f2" stroke={col} strokeWidth={1.3} />
                     <path d={hatch(BOARD.x + 22, -14, BOARD.x + 54, 18, 3.4, [20, 70, 120, 160][r.pattern])} stroke={col} strokeWidth={0.5} opacity={0.55} clipPath={`url(#${uid}-av)`} />
-                    <circle cx={BOARD.x + 38} cy={-3} r={5.5} fill="#f7f3ea" stroke={col} strokeWidth={1} />
-                    <path d={`M${BOARD.x + 29} 13 C${BOARD.x + 31} 6 ${BOARD.x + 45} 6 ${BOARD.x + 47} 13`} fill="#f7f3ea" stroke={col} strokeWidth={1} />
+                    <circle cx={BOARD.x + 38} cy={-3} r={5.5} fill="#f7f6f2" stroke={col} strokeWidth={1} />
+                    <path d={`M${BOARD.x + 29} 13 C${BOARD.x + 31} 6 ${BOARD.x + 45} 6 ${BOARD.x + 47} 13`} fill="#f7f6f2" stroke={col} strokeWidth={1} />
                     <rect x={BOARD.x + 66} y={-8} width={w.toFixed(1)} height={18} fill="none" stroke={col} strokeWidth={1.2} />
                     <path d={hatch(BOARD.x + 66, -8, BOARD.x + 66 + w, 10, 3, 45)} stroke={col} strokeWidth={0.7} opacity={0.75} />
                     {r.you ? <Caption x={BOARD.x + 72 + w} y={6} color={ACCENT} anchor="start" opacity={1}>you</Caption> : null}

@@ -2,11 +2,11 @@
    Tokens match .root in src/app/_home/studio/studio.module.css. Upright only. */
 
 .paper {
-  --paper: #f3eee3;
-  --ink: #1c1a16;
-  --muted: #7a7366;
-  --faint: #b3ab9b;
-  --rule: rgba(28, 26, 22, 0.14);
+  --paper: #fdfcfa;
+  --ink: #171715;
+  --muted: #888883;
+  --faint: #c2c0b8;
+  --rule: rgba(23, 23, 21, 0.14);
   --accent: #c2462b;
   --pad: clamp(20px, 4vw, 64px);
   min-height: 100svh;
@@ -21,7 +21,7 @@
 }
 /* No other colour behind the sheet, including overscroll. */
 :global(html):has(.paper),
-:global(body):has(.paper) { background: #f3eee3; transition: none; }
+:global(body):has(.paper) { background: #fdfcfa; transition: none; }
 .paper ::selection { background: var(--accent); color: var(--paper); }
 .paper :where(em, i, cite, dfn, var, address) { font-style: normal; }
 .paper a:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
@@ -77,7 +77,7 @@
 .content blockquote { margin: 1.6em 0; padding: 0 0 0 24px; border-left: 1px solid var(--ink); color: var(--muted); font-style: normal; }
 .content blockquote p:last-child { margin-bottom: 0; }
 .content code { font-family: var(--st-mono), monospace; font-size: 0.8em; overflow-wrap: anywhere; }
-.content pre { max-width: 100%; overflow-x: auto; margin: 1.6em 0; padding: 18px 20px; border: 1px solid var(--rule); background: #fbf8f1; font-size: 15px; line-height: 1.65; }
+.content pre { max-width: 100%; overflow-x: auto; margin: 1.6em 0; padding: 18px 20px; border: 1px solid var(--rule); background: #fcfbf9; font-size: 15px; line-height: 1.65; }
 .content pre code { font-size: 14px; }
 /* Paper-mounted, like the home page's photographs. */
 .content img, .content video {
@@ -87,10 +87,10 @@
   height: auto;
   margin: 2em auto;
   padding: 8px;
-  background: #fbf8f1;
-  border: 1px solid rgba(28, 26, 22, 0.22);
+  background: #fcfbf9;
+  border: 1px solid rgba(23, 23, 21, 0.22);
   border-radius: 0;
-  box-shadow: 5px 6px 0 rgba(28, 26, 22, 0.08);
+  box-shadow: 5px 6px 0 rgba(23, 23, 21, 0.08);
   box-sizing: border-box;
 }
 .content iframe { width: 100%; max-width: 100%; margin: 2em 0; border: 1px solid var(--rule); }
@@ -175,9 +175,9 @@
   box-sizing: content-box;
   aspect-ratio: 16 / 9;
   padding: 8px;
-  background: #fbf8f1;
-  border: 1px solid rgba(28, 26, 22, 0.22);
-  box-shadow: 5px 6px 0 rgba(28, 26, 22, 0.08);
+  background: #fcfbf9;
+  border: 1px solid rgba(23, 23, 21, 0.22);
+  box-shadow: 5px 6px 0 rgba(23, 23, 21, 0.08);
 }
 .video iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--ink); }
 .media + .body .content, .media + .body .tocInline { margin-top: clamp(40px, 6vh, 64px); }
