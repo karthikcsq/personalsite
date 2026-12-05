@@ -6,8 +6,10 @@
 // Then the room empties until next week. Beside it, the real photos.
 import { useId, useMemo } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, hatch, lerp, r1, rng, seg } from "../engrave";
+import { HUES, INK, PALETTE, ease, hatch, lerp, r1, rng, seg, tint } from "../engrave";
 import { Caption } from "../glyphs";
+
+const ACCENT = HUES.buildpurdue;
 
 const LOOP = 14;
 const N = 30;
@@ -15,6 +17,8 @@ const ROOM = { x: 724, y: 292, w: 196, h: 150 };
 const FIELD = { x0: 530, y0: 52, x1: 926, y1: 490 };
 const AHEAD = new Set([3, 11, 17, 24, 28]);
 const TALK = 44;
+// Every founder has their own colour; a conversation carries its speaker's.
+const hue = (i: number) => PALETTE[(i * 5) % PALETTE.length];
 
 export default function BuildPurduePlate({ photos }: { photos: { src: string; alt: string }[] }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -115,7 +119,7 @@ export default function BuildPurduePlate({ photos }: { photos: { src: string; al
             <rect x={ROOM.x - ROOM.w / 2 + 5} y={ROOM.y - ROOM.h / 2 + 5} width={ROOM.w - 10} height={ROOM.h - 10} fill="none" stroke={INK} strokeWidth={0.5} opacity={0.6} />
             {/* moon over the room: night shift */}
             <g opacity={night} transform={`translate(${ROOM.x + ROOM.w / 2 - 18} ${ROOM.y - ROOM.h / 2 - 26 - night * 8})`}>
-              <path d="M6 -12 A13 13 0 1 0 6 12 A10 10 0 1 1 6 -12 Z" fill="none" stroke={INK} strokeWidth={1.2} />
+              <path d="M6 -12 A13 13 0 1 0 6 12 A10 10 0 1 1 6 -12 Z" fill={tint(ACCENT, 0.3)} stroke={ACCENT} strokeWidth={1.4} />
             </g>
 
             {/* conversations */}
@@ -125,20 +129,24 @@ export default function BuildPurduePlate({ photos }: { photos: { src: string; al
               const from = AHEAD.has(e.b) && !AHEAD.has(e.a) ? B : A;
               const to = from === A ? B : A;
               const sourceAhead = AHEAD.has(e.a) || AHEAD.has(e.b);
+              const col = hue(from === A ? e.a : e.b);
               const k = (t * 0.9 + (e.a * 7 + e.b * 3) * 0.137) % 1;
               return (
                 <g key={`${e.a}-${e.b}`}>
-                  <path d={`M${A.x.toFixed(1)} ${A.y.toFixed(1)}L${B.x.toFixed(1)} ${B.y.toFixed(1)}`} stroke={sourceAhead ? ACCENT : INK} strokeWidth={0.9} opacity={e.o * (sourceAhead ? 0.9 : 0.5)} />
-                  {sourceAhead && e.o > 0.25 ? <circle cx={r1(lerp(from.x, to.x, k))} cy={r1(lerp(from.y, to.y, k))} r={1.9} fill={ACCENT} opacity={e.o} /> : null}
+                  <path d={`M${A.x.toFixed(1)} ${A.y.toFixed(1)}L${B.x.toFixed(1)} ${B.y.toFixed(1)}`} stroke={col} strokeWidth={sourceAhead ? 1.3 : 0.9} opacity={e.o * (sourceAhead ? 0.9 : 0.6)} />
+                  {e.o > 0.25 ? <circle cx={r1(lerp(from.x, to.x, k))} cy={r1(lerp(from.y, to.y, k))} r={sourceAhead ? 2.2 : 1.6} fill={col} opacity={e.o} /> : null}
                 </g>
               );
             })}
             {founders.map((f, i) => {
               const p = pos[i];
               const ahead = AHEAD.has(i);
+              const col = hue(i);
+              // colour comes up as they gather into the room
               return (
                 <g key={f.i}>
-                  <circle cx={p.x} cy={p.y} r={ahead ? 6 : 5} fill={ahead ? ACCENT : "#f7f6f2"} stroke={ahead ? ACCENT : INK} strokeWidth={1.3} />
+                  {ahead ? <circle cx={p.x} cy={p.y} r={9} fill="none" stroke={col} strokeWidth={0.9} opacity={0.35 + p.g * 0.5} /> : null}
+                  <circle cx={p.x} cy={p.y} r={ahead ? 6 : 5} fill={ahead ? col : tint(col, 0.15 + p.g * 0.3)} stroke={col} strokeWidth={1.4} />
                 </g>
               );
             })}
@@ -146,7 +154,7 @@ export default function BuildPurduePlate({ photos }: { photos: { src: string; al
             <text x={FIELD.x0} y={512} fill={INK} className="exCaption" opacity={0.75}>
               conversations <tspan className="exNum">{String(said).padStart(2, "0")}</tspan>
             </text>
-            <Caption x={FIELD.x1} y={512} color={ACCENT} anchor="end" opacity={0.9}>● further along</Caption>
+            <Caption x={FIELD.x1} y={512} color={INK} anchor="end" opacity={0.75}>◉ further along</Caption>
           </>
         );
       }}

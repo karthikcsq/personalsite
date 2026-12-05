@@ -10,8 +10,10 @@
 // what it is for there. No product numbers: the counters count the drawing.
 import { useMemo, type ReactNode } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, easeOut, hatch, lerp, quad, r1, rng, roundRectPath, seg, sphereLines, window01 } from "../engrave";
+import { AMBER, BLUE, GREEN, HUES, INK, VIOLET, ease, easeOut, hatch, lerp, quad, r1, rng, roundRectPath, seg, sphereLines, tint, window01 } from "../engrave";
 import { Caption } from "../glyphs";
+
+const ACCENT = HUES.samsung;
 
 const LOOP = 14;
 const CARD = { w: 22, h: 30 };
@@ -20,6 +22,8 @@ const SHELF_X = 122;
 const BOARDS = [176, 256, 336, 416];
 const ROWS = ["tools", "skills", "modes", "mcp"] as const;
 type Kind = 0 | 1 | 2 | 3;
+// each kind of card has its own colour: it arrives in it, and is pulled in it
+const KIND_COL = [BLUE, GREEN, VIOLET, AMBER];
 
 // arrival times per shelf; the first few pop in as the loop opens
 const ARRIVALS: number[][] = [
@@ -61,7 +65,7 @@ function shelfPos(row: number, idx: number, t: number): { x: number; y: number; 
   return { x: slotX(idx), y: cardY(row) - (1 - easeOut(seg(t, a, a + 0.45))) * 30, on: seg(t, a, a + 0.3) };
 }
 
-function CardFace({ kind, color, mark }: { kind: Kind; color: string; mark: number }) {
+function CardFace({ kind, color, mark, fill = LIGHT, shadow = true }: { kind: Kind; color: string; mark: number; fill?: string; shadow?: boolean }) {
   const hw = CARD.w / 2;
   const hh = CARD.h / 2;
   // a small owner's mark in a different corner/angle per card: different hands
@@ -70,8 +74,8 @@ function CardFace({ kind, color, mark }: { kind: Kind; color: string; mark: numb
   const my = corner < 2 ? -hh + 1 : hh - 6;
   return (
     <>
-      <rect x={-hw + 2.5} y={-hh + 3} width={CARD.w} height={CARD.h} fill={INK} opacity={0.12} />
-      <rect x={-hw} y={-hh} width={CARD.w} height={CARD.h} fill={LIGHT} stroke={color} strokeWidth={1.1} />
+      {shadow ? <rect x={-hw + 2.5} y={-hh + 3} width={CARD.w} height={CARD.h} fill={INK} opacity={0.12} /> : null}
+      <rect x={-hw} y={-hh} width={CARD.w} height={CARD.h} fill={fill} stroke={color} strokeWidth={1.1} />
       <path d={`M${mx} ${my}h5v5h-5z`} fill={color} opacity={0.55} />
       <g fill="none" stroke={color} strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round">
         {kind === 0 || kind === 3 ? (
@@ -93,7 +97,8 @@ function CardFace({ kind, color, mark }: { kind: Kind; color: string; mark: numb
   );
 }
 
-function DeviceArt({ device, act }: { device: Device; act: number }) {
+/** `col` is the colour of the card whose work shows on the device. */
+function DeviceArt({ device, act, col }: { device: Device; act: number; col: string }) {
   const s = INK;
   if (device === "glasses") {
     return (
@@ -114,8 +119,8 @@ function DeviceArt({ device, act }: { device: Device; act: number }) {
         })}
         {/* a surface drawn in the right lens */}
         <g opacity={act}>
-          <path d={roundRectPath(84, -18, 70, 40, 5)} fill={LIGHT} stroke={ACCENT} strokeWidth={1.3} />
-          <path d="M94 -7H142M94 2H130M94 11H122" stroke={ACCENT} strokeWidth={1} />
+          <path d={roundRectPath(84, -18, 70, 40, 5)} fill={tint(col, 0.22)} stroke={col} strokeWidth={1.3} />
+          <path d="M94 -7H142M94 2H130M94 11H122" stroke={col} strokeWidth={1} />
         </g>
       </g>
     );
@@ -129,8 +134,8 @@ function DeviceArt({ device, act }: { device: Device; act: number }) {
         <path d={hatch(-62, -120, 62, 128, 7, 45)} strokeWidth={0.35} opacity={0.2} />
         <rect x={-16} y={-136} width={32} height={7} rx={3.5} fill={INK} opacity={0.75} stroke="none" />
         <g opacity={act}>
-          <path d={roundRectPath(-54, 70, 108, 54, 6)} fill={LIGHT} stroke={ACCENT} strokeWidth={1.3} />
-          <path d="M-42 84H40M-42 96H24M-42 108H10" stroke={ACCENT} strokeWidth={1} />
+          <path d={roundRectPath(-54, 70, 108, 54, 6)} fill={tint(col, 0.22)} stroke={col} strokeWidth={1.3} />
+          <path d="M-42 84H40M-42 96H24M-42 108H10" stroke={col} strokeWidth={1} />
         </g>
       </g>
     );
@@ -139,7 +144,7 @@ function DeviceArt({ device, act }: { device: Device; act: number }) {
     return (
       <g fill="none" stroke={s} strokeLinejoin="round">
         <path d="M0 -160V-180" strokeWidth={1.4} />
-        <circle cx={0} cy={-185} r={5} fill={act > 0.5 ? ACCENT : BODY} strokeWidth={1.3} />
+        <circle cx={0} cy={-185} r={5} fill={act > 0.5 ? col : BODY} strokeWidth={1.3} />
         <path d="M-88 -48L-128 -12V34M88 -48L128 -12V34" strokeWidth={3.2} />
         <path d="M-139 34v6a11 11 0 0 0 22 0v-6M117 34v6a11 11 0 0 0 22 0v-6" strokeWidth={1.8} strokeLinecap="round" />
         <path d={roundRectPath(-75, 84, 160, 42, 21)} fill={INK} opacity={0.12} stroke="none" />
@@ -158,7 +163,7 @@ function DeviceArt({ device, act }: { device: Device; act: number }) {
         {[-22, 22].map((x) => (
           <g key={x}>
             <circle cx={x} cy={-126} r={10} fill={LIGHT} strokeWidth={1.3} />
-            <circle cx={x} cy={-126} r={4} fill={act > 0.5 ? ACCENT : INK} stroke="none" />
+            <circle cx={x} cy={-126} r={4} fill={act > 0.5 ? col : INK} stroke="none" />
           </g>
         ))}
       </g>
@@ -180,9 +185,9 @@ function DeviceArt({ device, act }: { device: Device; act: number }) {
       <path d="M-186 112H186" strokeWidth={1} opacity={0.6} />
       {/* the lights tool, working */}
       <path d="M-100 -86V-50" strokeWidth={1} />
-      <circle cx={-100} cy={-38} r={11} fill={act > 0.5 ? ACCENT : LIGHT} stroke={act > 0.5 ? ACCENT : INK} strokeWidth={1.3} />
+      <circle cx={-100} cy={-38} r={11} fill={act > 0.5 ? col : LIGHT} stroke={act > 0.5 ? col : INK} strokeWidth={1.3} />
       <path d="M-106 -50h12" strokeWidth={2} />
-      <g stroke={ACCENT} strokeWidth={1.3} strokeLinecap="round" opacity={act}>
+      <g stroke={col} strokeWidth={1.3} strokeLinecap="round" opacity={act}>
         {[0, 1, 2, 3, 4, 5, 6].map((k) => {
           const a = ((200 + k * 23) * Math.PI) / 180;
           return <path key={k} d={`M${r1(-100 - Math.cos(a) * 18)} ${r1(-38 - Math.sin(a) * 18)}L${r1(-100 - Math.cos(a) * 27)} ${r1(-38 - Math.sin(a) * 27)}`} />;
@@ -243,6 +248,9 @@ export default function AuroraPlate() {
 
         let catalog = 0;
         let inContext = 0;
+        const ctxCols: string[] = [];
+        let lastIn = -1;
+        let coreCol: string = ACCENT; // the core's orbiting mark takes the colour of the card it last took in
         const shelfCards: ReactNode[] = [];
         const ghosts: ReactNode[] = [];
         const flying: ReactNode[] = [];
@@ -255,11 +263,20 @@ export default function AuroraPlate() {
             const key = `${row}:${idx}`;
             const pk = picked.get(key);
             const kind = row as Kind;
+            const col = KIND_COL[row];
             if (!pk || pk.fly <= 0) {
               const hl = pk ? pk.reach : 0;
+              // a new card lands in its colour and settles into ink on the shelf
+              const fresh = 1 - seg(t, a + 0.6, a + 1.6);
+              const lit = hl > 0.9 || fresh > 0;
               shelfCards.push(
                 <g key={key} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`} opacity={p.on}>
-                  <CardFace kind={kind} color={hl > 0.9 ? ACCENT : INK} mark={marks[row][idx]} />
+                  <CardFace kind={kind} color={INK} mark={marks[row][idx]} />
+                  {lit ? (
+                    <g opacity={hl > 0.9 ? 1 : fresh}>
+                      <CardFace kind={kind} color={col} mark={marks[row][idx]} fill={tint(col, 0.22)} shadow={false} />
+                    </g>
+                  ) : null}
                 </g>,
               );
             }
@@ -278,17 +295,24 @@ export default function AuroraPlate() {
                   const [x, y] = quad(from, ctrl, [p.x, p.y - CARD.h / 2 - 3], (reachK * j) / 20);
                   pts.push(`${j ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`);
                 }
-                reaches.push(<path key={key} d={pts.join("")} fill="none" stroke={ACCENT} strokeWidth={1.1} strokeDasharray="2 3.5" opacity={1 - pk.fly} />);
+                reaches.push(<path key={key} d={pts.join("")} fill="none" stroke={col} strokeWidth={1.2} strokeDasharray="2 3.5" opacity={1 - pk.fly} />);
               }
               if (pk.fly > 0) {
                 const out = pk.back <= 0;
                 const k2 = out ? pk.fly : 1 - pk.back;
                 const [x, y] = quad([p.x, p.y], [lerp(p.x, tray.x, 0.5), Math.min(p.y, tray.y) - 60], [tray.x, tray.y], k2);
                 const sc = lerp(1, TRAY.s, k2);
-                if (k2 >= 0.98) inContext++;
+                if (k2 >= 0.98) {
+                  inContext++;
+                  ctxCols.push(col);
+                }
+                if (pk.fly >= 0.98 && pk.back <= 0 && pk.i >= lastIn) {
+                  lastIn = pk.i;
+                  coreCol = col;
+                }
                 flying.push(
                   <g key={key} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})`}>
-                    <CardFace kind={kind} color={ACCENT} mark={marks[row][idx]} />
+                    <CardFace kind={kind} color={col} mark={marks[row][idx]} fill={tint(col, 0.22)} />
                   </g>,
                 );
               }
@@ -342,7 +366,7 @@ export default function AuroraPlate() {
             {/* host device, docked behind the core */}
             {devOp > 0 ? (
               <g transform={`translate(${(C.x + (1 - dockIn) * 70).toFixed(1)} ${(C.y + dockOut * 22).toFixed(1)})`} opacity={devOp}>
-                <DeviceArt device={ep.device} act={act} />
+                <DeviceArt device={ep.device} act={act} col={KIND_COL[ep.pulls[ep.pulls.length - 1][0]]} />
               </g>
             ) : null}
 
@@ -356,7 +380,7 @@ export default function AuroraPlate() {
               <circle cx={C.x} cy={C.y} r={C.r} fill="none" stroke={INK} strokeWidth={1.4} />
               <ellipse cx={C.x} cy={C.y} rx={r1(C.r * 1.45)} ry={r1(C.r * 0.3)} fill="none" stroke={INK} strokeWidth={0.8} opacity={0.55} transform={`rotate(${orbitRot.toFixed(1)} ${C.x} ${C.y})`} />
               {busy > 0 ? (
-                <circle cx={r1(C.x + ox * Math.cos(rot) - oy * Math.sin(rot))} cy={r1(C.y + ox * Math.sin(rot) + oy * Math.cos(rot))} r={3.4} fill={ACCENT} opacity={busy} />
+                <circle cx={r1(C.x + ox * Math.cos(rot) - oy * Math.sin(rot))} cy={r1(C.y + ox * Math.sin(rot) + oy * Math.cos(rot))} r={3.4} fill={coreCol} opacity={busy} />
               ) : null}
               {docked > 0 ? <circle cx={C.x} cy={C.y} r={C.r + 21} fill="none" stroke={ACCENT} strokeWidth={2.2} opacity={docked} /> : null}
               {request > 0 && request < 1 ? (
@@ -370,7 +394,7 @@ export default function AuroraPlate() {
             {/* device + mode */}
             <Caption x={C.x} y={466} color={INK} opacity={0.62 * devOp}>aurora · {ep.name}</Caption>
             {ep.mode ? (
-              <text x={C.x} y={488} textAnchor="middle" fill={ACCENT} className="exCaption" opacity={modeK}>
+              <text x={C.x} y={488} textAnchor="middle" fill={KIND_COL[2]} className="exCaption" opacity={modeK}>
                 mode · {ep.mode}
               </text>
             ) : null}
@@ -383,6 +407,9 @@ export default function AuroraPlate() {
             <text x={40} y={86} fill={ACCENT} className="exCaption">
               in context <tspan className="exNum">{inContext}</tspan>
             </text>
+            {ctxCols.map((c, j) => (
+              <rect key={j} x={160 + j * 11} y={77} width={7} height={10} fill={c} />
+            ))}
           </g>
         );
       }}

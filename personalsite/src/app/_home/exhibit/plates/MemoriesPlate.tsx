@@ -8,8 +8,10 @@
 // lands on the exact moment in the footage.
 import { useMemo } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, easeOut, hatch, lerp, r1, rng, seg } from "../engrave";
+import { HUES, INK, PALETTE, ease, easeOut, hatch, lerp, r1, rng, seg, tint } from "../engrave";
 import { Caption } from "../glyphs";
+
+const ACCENT = HUES.memories;
 
 const LOOP = 12;
 const STRIP_Y = 92;
@@ -23,6 +25,8 @@ const N_CELLS = 40;
 // Scenes: runs of frames that share a "look" (hatch angle + density).
 const SCENES = [0, 4, 9, 12, 18, 23, 27, 33, 36];
 const sceneOf = (k: number) => SCENES.filter((s) => s <= k).length - 1;
+// Each scene has its own colour; its frames, keyframe and index node carry it.
+const sceneCol = (k: number) => PALETTE[sceneOf(k) % PALETTE.length];
 const LOOKS = [
   { a: 0, step: 4 },
   { a: 45, step: 5 },
@@ -66,12 +70,12 @@ function stripX(k: number, t: number) {
   return 46 + k * PITCH - run * SPEED;
 }
 
-function Frame({ x, y, w, h, look, idSeed, ink }: { x: number; y: number; w: number; h: number; look: (typeof LOOKS)[number]; idSeed: number; ink: string }) {
+function Frame({ x, y, w, h, look, idSeed, ink, col }: { x: number; y: number; w: number; h: number; look: (typeof LOOKS)[number]; idSeed: number; ink: string; col: string }) {
   const d = useMemo(() => hatch(x + 2, y + 2, x + w - 2, y + h - 2, look.step, look.a), [x, y, w, h, look]);
   return (
     <g key={idSeed}>
       <rect x={r1(x)} y={r1(y)} width={w} height={h} fill="#f7f6f2" stroke={ink} strokeWidth={1} />
-      <path d={d} stroke={ink} strokeWidth={0.5} opacity={0.55} />
+      <path d={d} stroke={col} strokeWidth={0.6} opacity={0.75} />
     </g>
   );
 }
@@ -130,7 +134,7 @@ export default function MemoriesPlate() {
                 <g key={k}>
                   <rect x={r1(x + 14)} y={STRIP_Y - 9} width={8} height={4} fill={INK} opacity={0.5} />
                   <rect x={r1(x + 14)} y={STRIP_Y + CELL_H + 5} width={8} height={4} fill={INK} opacity={0.5} />
-                  <Frame x={x} y={STRIP_Y} w={CELL_W} h={CELL_H} look={look} idSeed={k} ink={isAnswer ? ACCENT : INK} />
+                  <Frame x={x} y={STRIP_Y} w={CELL_W} h={CELL_H} look={look} idSeed={k} ink={isAnswer ? ACCENT : INK} col={sceneCol(k)} />
                   {SCENES.includes(k) && k > 0 ? <path d={`M${r1(x - 3)} ${STRIP_Y - 16}V${STRIP_Y + CELL_H + 16}`} stroke={INK} strokeWidth={0.7} strokeDasharray="2 2" opacity={0.6} /> : null}
                   {grain[k] > 0.8 ? <circle cx={r1(x + CELL_W - 6)} cy={STRIP_Y + 6} r={1.2} fill={INK} opacity={0.4} /> : null}
                 </g>
@@ -158,13 +162,14 @@ export default function MemoriesPlate() {
               const h = lerp(CELL_H, CARD.h, fly);
               const look = LOOKS[sceneOf(key.cell) % LOOKS.length];
               const boxes = seg(t, key.t + 0.8, key.t + 1.3);
+              const col = sceneCol(key.cell);
               const isAnswer = i === ANSWER && found > 0;
-              const ink = isAnswer ? ACCENT : INK;
+              const ink = isAnswer ? ACCENT : col;
               return (
                 <g key={i}>
-                  {fly < 1 ? <path d={`M${r1(fromX + CELL_W / 2)} ${STRIP_Y + CELL_H}L${r1(x + w / 2)} ${r1(y)}`} stroke={INK} strokeWidth={0.6} strokeDasharray="1 4" opacity={0.5} /> : null}
+                  {fly < 1 ? <path d={`M${r1(fromX + CELL_W / 2)} ${STRIP_Y + CELL_H}L${r1(x + w / 2)} ${r1(y)}`} stroke={col} strokeWidth={1.2} strokeDasharray="1 4" opacity={0.8} /> : null}
                   <rect x={r1(x + 4)} y={r1(y + 4)} width={r1(w)} height={r1(h)} fill={INK} opacity={0.08} />
-                  <Frame x={x} y={y} w={w} h={h} look={look} idSeed={100 + i} ink={ink} />
+                  <Frame x={x} y={y} w={w} h={h} look={look} idSeed={100 + i} ink={ink} col={col} />
                   {/* detections drawn into the landed frame */}
                   {fly >= 1 ? (
                     <g opacity={boxes}>
@@ -172,7 +177,7 @@ export default function MemoriesPlate() {
                         const px = x + 26 + p * 40;
                         return (
                           <g key={`p${p}`}>
-                            <rect x={r1(px - 14)} y={r1(y + 14)} width={28} height={36} fill="#f7f6f2" stroke={ink} strokeWidth={1.2} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
+                            <rect x={r1(px - 14)} y={r1(y + 14)} width={28} height={36} fill={tint(col, 0.18)} stroke={ink} strokeWidth={1.4} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
                             <Person x={px} y={y + 34} s={0.9} color={ink} />
                           </g>
                         );
@@ -181,7 +186,7 @@ export default function MemoriesPlate() {
                         const ox = x + w - 26 - o * 34;
                         return (
                           <g key={`o${o}`}>
-                            <rect x={r1(ox - 13)} y={r1(y + h - 36)} width={26} height={26} fill="#f7f6f2" stroke={ink} strokeWidth={1.2} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
+                            <rect x={r1(ox - 13)} y={r1(y + h - 36)} width={26} height={26} fill={tint(col, 0.18)} stroke={ink} strokeWidth={1.4} strokeDasharray={boxes < 1 ? "3 2" : undefined} />
                             <ObjectMark x={ox} y={y + h - 23} s={0.8} color={ink} />
                           </g>
                         );
@@ -199,11 +204,12 @@ export default function MemoriesPlate() {
             {KEYS.map((key, i) => {
               const on = seg(t, key.t + 1.2, key.t + 1.6);
               const cx = cardX(i) + CARD.w / 2;
+              const col = sceneCol(key.cell);
               const lit = i === ANSWER && hop(1) > 0;
               return (
                 <g key={`s${i}`} opacity={on}>
-                  <path d={`M${cx} ${CARD.y + CARD.h + 4}V${SCENE_NODE_Y - 9}`} stroke={lit && hop(2) > 0 ? ACCENT : INK} strokeWidth={lit && hop(2) > 0 ? 1.6 : 0.6} opacity={lit ? 1 : 0.4} />
-                  <rect x={cx - 9} y={SCENE_NODE_Y - 9} width={18} height={18} fill={lit ? ACCENT : "#f7f6f2"} stroke={lit ? ACCENT : INK} strokeWidth={1.3} />
+                  <path d={`M${cx} ${CARD.y + CARD.h + 4}V${SCENE_NODE_Y - 9}`} stroke={lit && hop(2) > 0 ? ACCENT : col} strokeWidth={lit && hop(2) > 0 ? 1.6 : 1} opacity={lit ? 1 : 0.6} />
+                  <rect x={cx - 9} y={SCENE_NODE_Y - 9} width={18} height={18} fill={lit ? ACCENT : tint(col, 0.3)} stroke={lit ? ACCENT : col} strokeWidth={1.5} />
                 </g>
               );
             })}
@@ -220,7 +226,7 @@ export default function MemoriesPlate() {
                     const k = onPath ? hop(1) : 1;
                     return (
                       <g key={l} opacity={linkOn}>
-                        <path d={`M${sx} ${SCENE_NODE_Y + 9}L${e.x} ${ENTITY_Y - 12}`} stroke={INK} strokeWidth={0.7} opacity={0.35} />
+                        <path d={`M${sx} ${SCENE_NODE_Y + 9}L${e.x} ${ENTITY_Y - 12}`} stroke={sceneCol(KEYS[l].cell)} strokeWidth={0.9} opacity={0.55} />
                         {onPath && k > 0 ? (
                           <path d={`M${e.x} ${ENTITY_Y - 12}L${r1(lerp(e.x, sx, k))} ${r1(lerp(ENTITY_Y - 12, SCENE_NODE_Y + 9, k))}`} stroke={ACCENT} strokeWidth={1.8} />
                         ) : null}

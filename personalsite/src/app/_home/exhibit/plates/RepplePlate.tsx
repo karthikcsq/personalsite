@@ -5,8 +5,10 @@
 // workout points climb. Bars only, no invented scores.
 import { useId } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, hatch, lerp, roundRectPath, seg } from "../engrave";
+import { AMBER, BLUE, CORAL, HUES, INK, ease, hatch, lerp, roundRectPath, seg, tint } from "../engrave";
 import { Caption } from "../glyphs";
+
+const ACCENT = HUES.repple;
 
 const HOLD = 3.6;
 const LOOP = HOLD * 3;
@@ -19,11 +21,12 @@ const SLOTS = [
   { x: 154, y: 286, s: 0.7, r: -8, o: 0.85, z: 1 }, // left
 ];
 
+// Each friend on the board has their own colour; you are in Repple's purple.
 const ROWS = [
-  { base: 40, rate: 9, you: false, pattern: 0 },
-  { base: 70, rate: 4, you: false, pattern: 1 },
-  { base: 20, rate: 12, you: false, pattern: 2 },
-  { base: 55, rate: 8.5, you: true, pattern: 3 },
+  { base: 40, rate: 9, you: false, pattern: 0, col: CORAL },
+  { base: 70, rate: 4, you: false, pattern: 1, col: BLUE },
+  { base: 20, rate: 12, you: false, pattern: 2, col: AMBER },
+  { base: 55, rate: 8.5, you: true, pattern: 3, col: ACCENT },
 ];
 const BOARD = { x: 640, y: 146, rowH: 74, barMax: 180 };
 
@@ -106,17 +109,21 @@ export default function RepplePlate({ screens }: { screens: { src: string; alt: 
               {ROWS.map((r, i) => {
                 const y = BOARD.y + rank[i] * BOARD.rowH;
                 const w = (pts[i] / max) * BOARD.barMax;
-                const col = r.you ? ACCENT : INK;
+                const col = r.col;
                 const place = order.indexOf(i) + 1;
+                // a ring pulses out of the avatar while this friend is mid-overtake
+                const moving = Math.min(1, Math.abs(rank[i] - Math.round(rank[i])) * 2.4);
                 return (
                   <g key={i} transform={`translate(0 ${y.toFixed(1)})`}>
-                    <text x={BOARD.x} y={8} fill={col} className="exCaption exNum" opacity={0.85}>{place}</text>
-                    <circle cx={BOARD.x + 38} cy={2} r={16} fill="#f7f6f2" stroke={col} strokeWidth={1.3} />
+                    <text x={BOARD.x} y={8} fill={col} className="exCaption exNum" opacity={0.9}>{place}</text>
+                    <circle cx={BOARD.x + 38} cy={2} r={16} fill={tint(col, 0.28)} stroke={col} strokeWidth={1.5} />
                     <path d={hatch(BOARD.x + 22, -14, BOARD.x + 54, 18, 3.4, [20, 70, 120, 160][r.pattern])} stroke={col} strokeWidth={0.5} opacity={0.55} clipPath={`url(#${uid}-av)`} />
-                    <circle cx={BOARD.x + 38} cy={-3} r={5.5} fill="#f7f6f2" stroke={col} strokeWidth={1} />
-                    <path d={`M${BOARD.x + 29} 13 C${BOARD.x + 31} 6 ${BOARD.x + 45} 6 ${BOARD.x + 47} 13`} fill="#f7f6f2" stroke={col} strokeWidth={1} />
-                    <rect x={BOARD.x + 66} y={-8} width={w.toFixed(1)} height={18} fill="none" stroke={col} strokeWidth={1.2} />
-                    <path d={hatch(BOARD.x + 66, -8, BOARD.x + 66 + w, 10, 3, 45)} stroke={col} strokeWidth={0.7} opacity={0.75} />
+                    <circle cx={BOARD.x + 38} cy={-3} r={5.5} fill="#f7f6f2" stroke={INK} strokeWidth={1} />
+                    <path d={`M${BOARD.x + 29} 13 C${BOARD.x + 31} 6 ${BOARD.x + 45} 6 ${BOARD.x + 47} 13`} fill="#f7f6f2" stroke={INK} strokeWidth={1} />
+                    {moving > 0.05 ? <circle cx={BOARD.x + 38} cy={2} r={20 + moving * 5} fill="none" stroke={col} strokeWidth={1.2} opacity={moving * 0.7} /> : null}
+                    <rect x={BOARD.x + 66} y={-8} width={w.toFixed(1)} height={18} fill={tint(col, 0.22)} stroke={col} strokeWidth={1.4} />
+                    <path d={hatch(BOARD.x + 66, -8, BOARD.x + 66 + w, 10, 3, 45)} stroke={col} strokeWidth={0.7} opacity={0.6} />
+                    <rect x={BOARD.x + 62 + w} y={-8} width={4} height={18} fill={col} />
                     {r.you ? <Caption x={BOARD.x + 72 + w} y={6} color={ACCENT} anchor="start" opacity={1}>you</Caption> : null}
                   </g>
                 );

@@ -5,19 +5,22 @@
 // unlocks and its tools light up (169 in total, the count in his description).
 // Then one request hops through the server across several apps in a row.
 import Plate from "../Plate";
-import { ACCENT, INK, ease, lerp, r1, seg } from "../engrave";
+import { AMBER, BLUE, CORAL, GREEN, HUES, INK, PINK, VIOLET, ease, lerp, r1, seg, tint } from "../engrave";
 import { Caption, Glyph, type GlyphName } from "../glyphs";
+
+const ACCENT = HUES.mcp;
 
 const LOOP = 11;
 const HUB = { x: 300, y: 270, w: 120, h: 168 };
-const APPS: { name: string; glyph: GlyphName }[] = [
-  { name: "Drive", glyph: "drive" },
-  { name: "Docs", glyph: "doc" },
-  { name: "Sheets", glyph: "sheet" },
-  { name: "Slides", glyph: "slide" },
-  { name: "Gmail", glyph: "mail" },
-  { name: "Calendar", glyph: "calendar" },
-  { name: "Forms", glyph: "form" },
+// Each app has its own colour: its connection, its tools and the request's visit.
+const APPS: { name: string; glyph: GlyphName; col: string }[] = [
+  { name: "Drive", glyph: "drive", col: AMBER },
+  { name: "Docs", glyph: "doc", col: BLUE },
+  { name: "Sheets", glyph: "sheet", col: GREEN },
+  { name: "Slides", glyph: "slide", col: CORAL },
+  { name: "Gmail", glyph: "mail", col: PINK },
+  { name: "Calendar", glyph: "calendar", col: BLUE },
+  { name: "Forms", glyph: "form", col: VIOLET },
 ];
 const TOOLS = [25, 24, 24, 24, 24, 24, 24]; // 169
 const TOTAL = TOOLS.reduce((a, b) => a + b, 0);
@@ -85,6 +88,8 @@ export default function McpPlate() {
         const reqK = (t - reqStart) / per;
         const activeSeg = Math.floor(reqK);
         let token: [number, number] | null = null;
+        // the request wears the colour of the app it is going to or coming back from
+        const reqCol = activeSeg >= 0 ? APPS[CHAIN[Math.min(CHAIN.length - 1, Math.floor(activeSeg / 2))]].col : ACCENT;
         const visited = new Set<number>();
         if (reqK >= 0 && activeSeg < segs.length) {
           const [a, b] = segs[activeSeg];
@@ -115,14 +120,14 @@ export default function McpPlate() {
               return (
                 <g key={app.name}>
                   <path d={`M${x0} ${HUB.y}L${p.x - NODE_R} ${p.y}`} stroke={INK} strokeWidth={0.6} strokeDasharray="1 5" opacity={0.35} />
-                  {draw > 0 ? <path d={`M${x0} ${HUB.y}L${ex.toFixed(1)} ${ey.toFixed(1)}`} stroke={INK} strokeWidth={1.2} /> : null}
+                  {draw > 0 ? <path d={`M${x0} ${HUB.y}L${ex.toFixed(1)} ${ey.toFixed(1)}`} stroke={app.col} strokeWidth={1.2} opacity={0.85} /> : null}
                   {Array.from({ length: n }, (_, k) => {
                     const a = (k / n) * Math.PI * 2 - Math.PI / 2;
-                    return <circle key={k} cx={(p.x + Math.cos(a) * RING_R).toFixed(1)} cy={(p.y + Math.sin(a) * RING_R).toFixed(1)} r={k < nLit ? 2.1 : 1.1} fill={INK} opacity={k < nLit ? 0.9 : 0.25} />;
+                    return <circle key={k} cx={(p.x + Math.cos(a) * RING_R).toFixed(1)} cy={(p.y + Math.sin(a) * RING_R).toFixed(1)} r={k < nLit ? 2.1 : 1.1} fill={k < nLit ? app.col : INK} opacity={k < nLit ? 0.95 : 0.25} />;
                   })}
-                  <circle cx={p.x} cy={p.y} r={NODE_R} fill="#f7f6f2" stroke={onChain ? ACCENT : INK} strokeWidth={1.3 + (onChain ? 0.6 : 0)} opacity={0.4 + unlocked * 0.6} />
-                  <Glyph name={app.glyph} x={p.x} y={p.y} s={0.92} color={INK} width={1.4} opacity={0.35 + unlocked * 0.65} />
-                  {isTarget ? <circle cx={p.x} cy={p.y} r={NODE_R + 6 + (reqK - activeSeg) * 10} fill="none" stroke={ACCENT} strokeWidth={1.4} opacity={1 - (reqK - activeSeg)} /> : null}
+                  <circle cx={p.x} cy={p.y} r={NODE_R} fill={onChain ? tint(app.col, 0.22) : "#f7f6f2"} stroke={unlocked > 0.5 ? app.col : INK} strokeWidth={1.3 + (onChain ? 0.5 : 0)} opacity={0.4 + unlocked * 0.6} />
+                  <Glyph name={app.glyph} x={p.x} y={p.y} s={0.92} color={unlocked > 0.5 ? app.col : INK} width={1.4} opacity={0.35 + unlocked * 0.65} />
+                  {isTarget ? <circle cx={p.x} cy={p.y} r={NODE_R + 6 + (reqK - activeSeg) * 10} fill="none" stroke={app.col} strokeWidth={1.4} opacity={1 - (reqK - activeSeg)} /> : null}
                   <Lock x={p.x + 20} y={p.y - 24} open={unlocked} opacity={1 - seg(t, start + 0.75, start + 1.1)} />
                   <Caption x={p.x + RING_R + 14} y={p.y + 4} color={INK} anchor="start" opacity={0.45 + unlocked * 0.3}>
                     {app.name}
@@ -134,8 +139,8 @@ export default function McpPlate() {
             {/* request trail */}
             {token ? (
               <>
-                <path d={`M${segs[activeSeg][0][0]} ${segs[activeSeg][0][1]}L${token[0].toFixed(1)} ${token[1].toFixed(1)}`} stroke={ACCENT} strokeWidth={2} />
-                <circle cx={token[0]} cy={token[1]} r={5.5} fill={ACCENT} />
+                <path d={`M${segs[activeSeg][0][0]} ${segs[activeSeg][0][1]}L${token[0].toFixed(1)} ${token[1].toFixed(1)}`} stroke={reqCol} strokeWidth={1.8} />
+                <circle cx={token[0]} cy={token[1]} r={5.5} fill={reqCol} />
               </>
             ) : null}
 
@@ -149,7 +154,7 @@ export default function McpPlate() {
                   {[0, 1, 2, 3, 4, 5, 6].map((v) => (
                     <path key={v} d={`M${HUB.x - HUB.w / 2 + 22 + v * 8} ${HUB.y - HUB.h / 2 + 20 + r * 38}v16`} stroke={INK} strokeWidth={0.6} opacity={0.5} />
                   ))}
-                  <circle cx={HUB.x + HUB.w / 2 - 22} cy={HUB.y - HUB.h / 2 + 28 + r * 38} r={3} fill={hubLit > 0.5 ? ACCENT : "none"} stroke={INK} strokeWidth={0.8} />
+                  <circle cx={HUB.x + HUB.w / 2 - 22} cy={HUB.y - HUB.h / 2 + 28 + r * 38} r={3} fill={token ? reqCol : hubLit > 0.5 ? ACCENT : "none"} stroke={INK} strokeWidth={0.8} />
                 </g>
               ))}
               <Caption x={HUB.x} y={HUB.y + HUB.h / 2 + 26} color={INK}>one server</Caption>

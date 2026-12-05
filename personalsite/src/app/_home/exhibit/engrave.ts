@@ -7,6 +7,31 @@ export const PAPER = "#fdfcfa";
 export const GROUND = "#eeede8";
 export const FAINT = "rgba(23, 23, 21,0.28)";
 
+/** Each drawing's own colour, taken from the thing it shows where there is one
+ *  (Samsung's blue, Repple's purple, BuildPurdue's gold, the QKD laser's red). */
+export const HUES = {
+  tavi: "#2e8f62",
+  samsung: "#1f4fd1",
+  router: "#1f4fd1",
+  parm: "#11807f",
+  memories: "#d9711c",
+  repple: "#6d2fd6",
+  buildpurdue: "#c99400",
+  qkd: "#d8342a",
+  peraton: "#3d3fa3",
+  mcp: "#c2462b",
+} as const;
+/** The colours the moving parts are drawn in. A drawing picks from these so
+ *  the things that move, arrive or light up read apart from the ink. */
+export const PALETTE = ["#e4572e", "#e9a22b", "#2a9d6f", "#2f7fd6", "#7b4fd8", "#d6457f"] as const;
+export const [CORAL, AMBER, GREEN, BLUE, VIOLET, PINK] = PALETTE;
+
+/** `hue` mixed into the paper by `k` (0..1), for soft fills behind a coloured line. */
+export function tint(hue: string, k = 0.12): string {
+  const p = (c: string, i: number) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+  return "#" + [0, 1, 2].map((i) => Math.round(p(PAPER, i) + (p(hue, i) - p(PAPER, i)) * k).toString(16).padStart(2, "0")).join("");
+}
+
 export const VB_W = 960;
 export const VB_H = 540;
 

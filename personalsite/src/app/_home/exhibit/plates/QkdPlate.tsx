@@ -9,8 +9,15 @@
 // measured, and the kept bits start disagreeing: the errors give her away.
 import { useId, useMemo } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, hatch, lerp, r1, seg } from "../engrave";
+import { AMBER, BLUE, GREEN, HUES, INK, PINK, VIOLET, ease, hatch, lerp, r1, seg, tint } from "../engrave";
 import { Caption } from "../glyphs";
+
+const ACCENT = HUES.qkd;
+// Photons and basis marks are coloured by basis (+ blue, × violet); bits and
+// detector clicks by value (0 amber, 1 green); the eavesdropper is pink.
+const BAS = [BLUE, VIOLET];
+const BITC = [AMBER, GREEN];
+const EVE = PINK;
 
 const LOOP = 14;
 const N = 16;
@@ -93,7 +100,7 @@ function Basis({ x, y, b, color, opacity = 1 }: { x: number; y: number; b: numbe
   return <path d={d} stroke={color} strokeWidth={1.4} strokeLinecap="round" opacity={opacity} />;
 }
 
-function Wheel({ x, ang, hot }: { x: number; ang: number; hot: number }) {
+function Wheel({ x, ang, hot, col }: { x: number; ang: number; hot: number; col: string }) {
   const r = TX.r;
   return (
     <g>
@@ -109,21 +116,21 @@ function Wheel({ x, ang, hot }: { x: number; ang: number; hot: number }) {
       })}
       <circle cx={x} cy={Y} r={r} fill="#eeede7" stroke={INK} strokeWidth={0.8} />
       <path d={circleHatch(x, Y, r, 3.6, ang)} stroke={INK} strokeWidth={0.6} opacity={0.55} />
-      <path d={polBar(x, Y, ang, 2 * r + 4)} fill="none" stroke={hot > 0 ? ACCENT : INK} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={polBar(x, Y, ang, 2 * r + 4)} fill="none" stroke={hot > 0 ? col : INK} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
 }
 
-function Detector({ x, y, fire, label, vertical }: { x: number; y: number; fire: number; label: string; vertical?: boolean }) {
+function Detector({ x, y, fire, label, col, vertical }: { x: number; y: number; fire: number; label: string; col: string; vertical?: boolean }) {
   const w = vertical ? 34 : 30;
   const h = vertical ? 30 : 38;
   const bx = vertical ? x - w / 2 : x - 6;
   const by = vertical ? y - 6 : y - h / 2;
   return (
     <g>
-      {fire > 0 ? <circle cx={bx + w / 2} cy={by + h / 2} r={22 + (1 - fire) * 18} fill="none" stroke={ACCENT} strokeWidth={1.4} opacity={fire} /> : null}
+      {fire > 0 ? <circle cx={bx + w / 2} cy={by + h / 2} r={22 + (1 - fire) * 18} fill="none" stroke={col} strokeWidth={1.4} opacity={fire} /> : null}
       <rect x={bx + 4} y={by + 4} width={w} height={h} fill={INK} opacity={0.12} />
-      <rect x={bx} y={by} width={w} height={h} fill={fire > 0.3 ? ACCENT : "#f7f6f2"} stroke={INK} strokeWidth={1.3} />
+      <rect x={bx} y={by} width={w} height={h} fill={fire > 0.3 ? col : tint(col, 0.18)} stroke={fire > 0.3 ? col : INK} strokeWidth={1.3} />
       <path d={hatch(bx, by, bx + w, by + h, 4, 45)} stroke={INK} strokeWidth={0.4} opacity={0.35} />
       {vertical ? <path d={`M${x} ${by + h}V${by + h + 14}`} stroke={INK} strokeWidth={1.6} /> : <path d={`M${bx + w} ${y}H${bx + w + 14}`} stroke={INK} strokeWidth={1.6} />}
       <text x={vertical ? x + w / 2 + 10 : bx + w / 2} y={vertical ? by + h / 2 + 5 : by - 9} textAnchor={vertical ? "start" : "middle"} fill={INK} className="exCaption exCaptionLg exNum" opacity={0.8}>
@@ -163,29 +170,36 @@ export default function QkdPlate() {
         const rxAng = turn(B[(kr + N - 1) % N] * 45, B[kr] * 45, seg(t, emit(kr), emit(kr) + 0.32));
 
         // the photon in flight
-        let photon: { x: number; y: number; ang: number; small: boolean } | null = null;
+        let photon: { x: number; y: number; ang: number; small: boolean; col: string } | null = null;
         let tapHit = 0;
         let fire0 = 0;
         let fire1 = 0;
         let txHot = 0;
         let rxHot = 0;
+        let txCol = BAS[A[k]];
+        let rxCol = BAS[B[kr]];
         for (let i = 0; i < N; i++) {
           const u = t - emit(i);
-          if (u >= 0 && u < 0.18) txHot = 1;
+          if (u >= 0 && u < 0.18) {
+            txHot = 1;
+            txCol = BAS[A[i]];
+          }
           if (u >= 0 && u < FLY) {
             const x = lerp(TX.x, RX.x, u / FLY);
             const tapped = i >= EVE_FROM && x > TAP;
-            photon = { x, y: Y, ang: tapped ? EVE_POL[i - EVE_FROM] : pol(A[i], BIT[i]), small: false };
+            photon = { x, y: Y, ang: tapped ? EVE_POL[i - EVE_FROM] : pol(A[i], BIT[i]), small: false, col: tapped ? EVE : BAS[A[i]] };
             if (i >= EVE_FROM) {
               const tu = (x - TAP) / 70;
               if (tu > -0.2 && tu < 1) tapHit = 1 - Math.abs(tu - 0.3);
             }
           } else if (u >= FLY && u < FLY + HOP) {
             rxHot = 1;
+            rxCol = BAS[B[i]];
             const f = (u - FLY) / HOP;
             const ang = B[i] * 45 + (MEAS[i] ? 90 : 0);
-            if (MEAS[i] === 0) photon = { x: lerp(RX.x, D0.x - 6, f), y: Y, ang, small: true };
-            else photon = f < 0.45 ? { x: lerp(RX.x, PBS, f / 0.45), y: Y, ang, small: true } : { x: PBS, y: lerp(Y, D1.y - 6, (f - 0.45) / 0.55), ang, small: true };
+            const col = BITC[MEAS[i]];
+            if (MEAS[i] === 0) photon = { x: lerp(RX.x, D0.x - 6, f), y: Y, ang, small: true, col };
+            else photon = f < 0.45 ? { x: lerp(RX.x, PBS, f / 0.45), y: Y, ang, small: true, col } : { x: PBS, y: lerp(Y, D1.y - 6, (f - 0.45) / 0.55), ang, small: true, col };
           }
           const da = t - arrive(i);
           if (da >= 0 && da < 0.6) {
@@ -238,35 +252,35 @@ export default function QkdPlate() {
             {/* eavesdropper tap */}
             {eve > 0 ? (
               <g opacity={eve}>
-                <path d={`M${TAP - 20} ${Y + 4}Q${TAP} ${Y + 30} ${TAP} ${Y + 44}M${TAP + 20} ${Y + 4}Q${TAP} ${Y + 30} ${TAP} ${Y + 44}`} fill="none" stroke={tapHit > 0 ? ACCENT : INK} strokeWidth={1.2} />
-                <rect x={TAP - 26} y={Y + 44} width={52} height={32} fill="#f7f6f2" stroke={tapHit > 0 ? ACCENT : INK} strokeWidth={1.4} />
+                <path d={`M${TAP - 20} ${Y + 4}Q${TAP} ${Y + 30} ${TAP} ${Y + 44}M${TAP + 20} ${Y + 4}Q${TAP} ${Y + 30} ${TAP} ${Y + 44}`} fill="none" stroke={tapHit > 0 ? EVE : INK} strokeWidth={1.2} />
+                <rect x={TAP - 26} y={Y + 44} width={52} height={32} fill={tapHit > 0 ? tint(EVE, 0.22) : "#f7f6f2"} stroke={tapHit > 0 ? EVE : INK} strokeWidth={1.4} />
                 <path d={hatch(TAP - 26, Y + 44, TAP + 26, Y + 76, 4, -45)} stroke={INK} strokeWidth={0.4} opacity={0.4} />
                 <path d={`M${TAP - 13} ${Y + 60}Q${TAP} ${Y + 50} ${TAP + 13} ${Y + 60}Q${TAP} ${Y + 70} ${TAP - 13} ${Y + 60}Z`} fill="#f7f6f2" stroke={INK} strokeWidth={1.1} />
-                <circle cx={TAP} cy={Y + 60} r={3.4} fill={tapHit > 0 ? ACCENT : INK} />
-                <Caption x={TAP} y={Y + 96} color={ACCENT} opacity={0.95}>eavesdropper</Caption>
+                <circle cx={TAP} cy={Y + 60} r={3.4} fill={tapHit > 0 ? EVE : INK} />
+                <Caption x={TAP} y={Y + 96} color={EVE} opacity={0.95}>eavesdropper</Caption>
               </g>
             ) : null}
 
             {/* sender + receiver polarizers on motors */}
-            <Wheel x={TX.x} ang={txAng} hot={txHot} />
-            <Wheel x={RX.x} ang={rxAng} hot={rxHot} />
+            <Wheel x={TX.x} ang={txAng} hot={txHot} col={txCol} />
+            <Wheel x={RX.x} ang={rxAng} hot={rxHot} col={rxCol} />
 
             {/* splitter + detectors */}
             <path d={`M${RX.x + RX.r + 7} ${Y}H${D0.x - 6}M${PBS} ${Y}V${D1.y - 6}`} stroke={INK} strokeWidth={0.6} opacity={0.4} />
             <rect x={PBS - 13} y={Y - 13} width={26} height={26} fill="#f7f6f2" stroke={INK} strokeWidth={1.3} />
             <path d={`M${PBS - 13} ${Y - 13}L${PBS + 13} ${Y + 13}`} stroke={INK} strokeWidth={1} />
-            <Detector x={D0.x} y={D0.y} fire={fire0} label="0" />
-            <Detector x={D1.x} y={D1.y} fire={fire1} label="1" vertical />
+            <Detector x={D0.x} y={D0.y} fire={fire0} label="0" col={BITC[0]} />
+            <Detector x={D1.x} y={D1.y} fire={fire1} label="1" col={BITC[1]} vertical />
 
             {/* the photon */}
             {photon ? (
               photon.small ? (
-                <circle cx={r1(photon.x)} cy={r1(photon.y)} r={4} fill={ACCENT} />
+                <circle cx={r1(photon.x)} cy={r1(photon.y)} r={4} fill={photon.col} />
               ) : (
                 <g>
-                  <path d={`M${r1(Math.max(TX.x + TX.r, photon.x - 60))} ${Y}H${r1(photon.x - 11)}`} stroke={ACCENT} strokeWidth={1.4} strokeDasharray="2 3" opacity={0.8} />
-                  <circle cx={r1(photon.x)} cy={Y} r={11} fill="#fcfbf9" stroke={ACCENT} strokeWidth={1.4} />
-                  <path d={polBar(photon.x, Y, photon.ang, 18)} fill="none" stroke={ACCENT} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+                  <path d={`M${r1(Math.max(TX.x + TX.r, photon.x - 60))} ${Y}H${r1(photon.x - 11)}`} stroke={photon.col} strokeWidth={1.4} strokeDasharray="2 3" opacity={0.8} />
+                  <circle cx={r1(photon.x)} cy={Y} r={11} fill={tint(photon.col, 0.22)} stroke={photon.col} strokeWidth={1.4} />
+                  <path d={polBar(photon.x, Y, photon.ang, 18)} fill="none" stroke={photon.col} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
                 </g>
               )
             ) : null}
@@ -274,7 +288,7 @@ export default function QkdPlate() {
             {/* sifting: bases compared, matches kept */}
             <Caption x={40} y={ROW.sent + 4} color={INK} anchor="start">sent</Caption>
             <Caption x={40} y={ROW.meas + 4} color={INK} anchor="start">measured</Caption>
-            <Caption x={40} y={ROW.key + 4} color={ACCENT} anchor="start" opacity={0.95}>shared key</Caption>
+            <Caption x={40} y={ROW.key + 4} color={INK} anchor="start">shared key</Caption>
             {Array.from({ length: N }, (_, i) => {
               const cx = colX(i);
               const sIn = seg(t, emit(i), emit(i) + 0.2);
@@ -287,18 +301,18 @@ export default function QkdPlate() {
                 <g key={i}>
                   {sIn > 0 ? (
                     <g opacity={sIn * op}>
-                      <Basis x={cx - 7} y={ROW.sent} b={A[i]} color={INK} />
-                      <text x={cx + 7} y={ROW.sent + 5} textAnchor="middle" fill={INK} className="exCaption exCaptionLg exNum">{BIT[i]}</text>
+                      <Basis x={cx - 7} y={ROW.sent} b={A[i]} color={BAS[A[i]]} />
+                      <text x={cx + 7} y={ROW.sent + 5} textAnchor="middle" fill={BITC[BIT[i]]} className="exCaption exCaptionLg exNum">{BIT[i]}</text>
                     </g>
                   ) : null}
                   {mIn > 0 ? (
                     <g opacity={mIn * op}>
-                      <Basis x={cx - 7} y={ROW.meas} b={B[i]} color={INK} />
-                      <text x={cx + 7} y={ROW.meas + 5} textAnchor="middle" fill={bad ? ACCENT : INK} className="exCaption exCaptionLg exNum">{MEAS[i]}</text>
+                      <Basis x={cx - 7} y={ROW.meas} b={B[i]} color={BAS[B[i]]} />
+                      <text x={cx + 7} y={ROW.meas + 5} textAnchor="middle" fill={bad ? ACCENT : BITC[MEAS[i]]} className="exCaption exCaptionLg exNum">{MEAS[i]}</text>
                     </g>
                   ) : null}
                   {sf > 0 && !match ? <path d={`M${cx - 13} ${ROW.meas + 10}L${r1(cx - 13 + 26 * sf)} ${r1(ROW.meas + 10 - (ROW.meas - ROW.sent + 22) * sf)}`} stroke={INK} strokeWidth={1} opacity={0.6} /> : null}
-                  {sf > 0 && match ? <path d={`M${cx - 7} ${ROW.sent + 11}V${r1(lerp(ROW.sent + 11, ROW.meas - 11, sf))}`} stroke={ACCENT} strokeWidth={1.3} /> : null}
+                  {sf > 0 && match ? <path d={`M${cx - 7} ${ROW.sent + 11}V${r1(lerp(ROW.sent + 11, ROW.meas - 11, sf))}`} stroke={BAS[A[i]]} strokeWidth={1.4} /> : null}
                   {bad ? <circle cx={cx + 7} cy={ROW.meas - 1} r={8.5} fill="none" stroke={ACCENT} strokeWidth={1.2} opacity={sf} /> : null}
                 </g>
               );
@@ -311,12 +325,12 @@ export default function QkdPlate() {
               const done = d >= 1;
               return (
                 <g key={q.i}>
-                  {q.err && done ? <circle cx={slotX(q.slot)} cy={ROW.key} r={11.5} fill="none" stroke={ACCENT} strokeWidth={1.4} /> : null}
-                  <text x={r1(x)} y={r1(y)} textAnchor="middle" fill={q.err && done ? INK : ACCENT} className="exCaption exCaptionLg exNum">{MEAS[q.i]}</text>
+                  {done ? <rect x={slotX(q.slot) - 11} y={ROW.key - 12} width={22} height={24} rx={3} fill={q.err ? tint(ACCENT, 0.18) : tint(BITC[MEAS[q.i]], 0.22)} stroke={q.err ? ACCENT : BITC[MEAS[q.i]]} strokeWidth={1.3} /> : null}
+                  <text x={r1(x)} y={r1(y)} textAnchor="middle" fill={q.err && done ? ACCENT : BITC[MEAS[q.i]]} className="exCaption exCaptionLg exNum">{MEAS[q.i]}</text>
                 </g>
               );
             })}
-            <path d={`M${slotX(0) - 12} ${ROW.key + 14}H${r1(slotX(Math.max(0, kept - 1)) + 12)}`} stroke={ACCENT} strokeWidth={1.2} opacity={kept ? 0.9 : 0} />
+            <path d={`M${slotX(0) - 12} ${ROW.key + 17}H${r1(slotX(Math.max(0, kept - 1)) + 12)}`} stroke={INK} strokeWidth={1} opacity={kept ? 0.6 : 0} />
             {caught > 0 ? (
               <Caption x={920} y={ROW.key + 4} color={ACCENT} anchor="end" opacity={caught}>
                 eavesdropper detected

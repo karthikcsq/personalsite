@@ -6,13 +6,18 @@
 // run leaves every memory alone.
 import { useMemo, useState } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, hatch, lerp, roundRectPath, seg } from "../engrave";
+import { AMBER, BLUE, CORAL, GREEN, HUES, INK, PINK, VIOLET, ease, hatch, lerp, roundRectPath, seg, tint } from "../engrave";
 import { Caption, Glyph, type GlyphName } from "../glyphs";
 import styles from "../exhibit.module.css";
 
+const ACCENT = HUES.parm;
+
 const LOOP = 10.5;
 const MEM: GlyphName[] = ["heart", "calendar", "music", "chat", "pin", "step", "mail"];
+// Each memory has its own colour; the one recalled carries it down to the act.
+const MEM_COL = [PINK, BLUE, VIOLET, GREEN, CORAL, AMBER, BLUE];
 const TARGET = 4;
+const TCOL = MEM_COL[TARGET];
 const CARD = { y: 70, w: 92, h: 64, x0: 102, step: 112 };
 const TRACK_Y = 420;
 const STEPS = [120, 290, 450, 650, 830];
@@ -37,13 +42,13 @@ function agentX(t: number) {
   return x;
 }
 
-function MemoryCard({ x, y, glyph, lit, lift = 0 }: { x: number; y: number; glyph: GlyphName; lit: number; lift?: number }) {
-  const c = lit > 0.5 ? ACCENT : INK;
+function MemoryCard({ x, y, glyph, col, lit, lift = 0 }: { x: number; y: number; glyph: GlyphName; col: string; lit: number; lift?: number }) {
+  const on = lit > 0.5;
   return (
     <g transform={`translate(${x} ${y - lift})`}>
       <rect x={3} y={3 + lift * 0.4} width={CARD.w} height={CARD.h} fill={INK} opacity={0.08 + lift * 0.01} />
-      <rect width={CARD.w} height={CARD.h} fill="#f7f6f2" stroke={c} strokeWidth={1 + lit * 0.8} />
-      <Glyph name={glyph} x={22} y={CARD.h / 2} s={0.95} color={c} width={1.3} />
+      <rect width={CARD.w} height={CARD.h} fill={on ? tint(col, 0.22) : "#f7f6f2"} stroke={on ? col : INK} strokeWidth={1 + lit * 0.6} />
+      <Glyph name={glyph} x={22} y={CARD.h / 2} s={0.95} color={col} width={1.3} />
       <path d={`M42 ${CARD.h / 2 - 9}H78M42 ${CARD.h / 2}H72M42 ${CARD.h / 2 + 9}H62`} stroke={INK} strokeWidth={0.8} opacity={0.5} />
     </g>
   );
@@ -109,19 +114,20 @@ export default function ParmPlate() {
             <path d={`M70 ${CARD.y + CARD.h + 20}H890`} stroke={INK} strokeWidth={0.4} opacity={0.4} />
             <Caption x={70} y={CARD.y - 16} color={INK} anchor="start">memories</Caption>
             {MEM.map((g, i) => (
-              <MemoryCard key={i} x={cardX(i)} y={CARD.y} glyph={g} lit={i === TARGET ? (cue ? seg(t, 4.6, 4.9) : 0) : 0} lift={i === TARGET ? lift : 0} />
+              <MemoryCard key={i} x={cardX(i)} y={CARD.y} glyph={g} col={MEM_COL[i]} lit={i === TARGET ? (cue ? seg(t, 4.6, 4.9) : 0) : 0} lift={i === TARGET ? lift : 0} />
             ))}
 
             {/* track */}
             <path d={trackHatch} stroke={INK} strokeWidth={0.35} opacity={0.16} />
             <path d={`M${STEPS[0]} ${TRACK_Y}H${STEPS[4]}`} stroke={INK} strokeWidth={0.8} opacity={0.4} strokeDasharray="3 4" />
-            <path d={`M${STEPS[0]} ${TRACK_Y}H${ax.toFixed(1)}`} stroke={INK} strokeWidth={1.8} />
+            <path d={`M${STEPS[0]} ${TRACK_Y}H${Math.min(ax, STEPS[2]).toFixed(1)}`} stroke={INK} strokeWidth={1.8} />
+            {ax > STEPS[2] ? <path d={`M${STEPS[2]} ${TRACK_Y}H${ax.toFixed(1)}`} stroke={cue ? TCOL : INK} strokeWidth={1.8} /> : null}
             {STEPS.map((x, i) => {
               const done = ax >= x - 1;
               const isAct = i === 4;
               return (
                 <g key={i}>
-                  <circle cx={x} cy={TRACK_Y} r={isAct ? 17 : 9} fill="#f7f6f2" stroke={INK} strokeWidth={done ? 1.5 : 0.9} />
+                  <circle cx={x} cy={TRACK_Y} r={isAct ? 17 : 9} fill={cue && done && i > 2 ? tint(TCOL, 0.22) : "#f7f6f2"} stroke={cue && done && i > 2 ? TCOL : INK} strokeWidth={done ? 1.5 : 0.9} />
                   {i === 1 ? <path d={`M${x - 4} ${TRACK_Y}h8M${x + 1} ${TRACK_Y - 3}l3 3-3 3`} stroke={INK} strokeWidth={1} fill="none" /> : null}
                 </g>
               );
@@ -143,11 +149,11 @@ export default function ParmPlate() {
                   const isCue = li === 2 && cue;
                   return (
                     <g key={li} opacity={show}>
-                      <path d={`M${RESULT.x + 14} ${y}H${RESULT.x + (isCue ? 108 : li % 2 ? 128 : 150)}`} stroke={isCue && cueLit > 0.5 ? ACCENT : INK} strokeWidth={isCue && cueLit > 0.5 ? 1.6 : 0.9} opacity={isCue ? 1 : 0.55} />
+                      <path d={`M${RESULT.x + 14} ${y}H${RESULT.x + (isCue ? 108 : li % 2 ? 128 : 150)}`} stroke={isCue && cueLit > 0.5 ? TCOL : INK} strokeWidth={isCue && cueLit > 0.5 ? 1.6 : 0.9} opacity={isCue ? 1 : 0.55} />
                       {isCue ? (
                         <>
-                          <Glyph name={MEM[TARGET]} x={RESULT.x + RESULT.w - 26} y={y} s={0.62} color={cueLit > 0.5 ? ACCENT : INK} width={1.4} />
-                          {cueLit > 0 ? <circle cx={RESULT.x + RESULT.w - 26} cy={y} r={12 + (1 - cueLit) * 10} fill="none" stroke={ACCENT} strokeWidth={1} opacity={cueLit} /> : null}
+                          <Glyph name={MEM[TARGET]} x={RESULT.x + RESULT.w - 26} y={y} s={0.62} color={cueLit > 0.5 ? TCOL : INK} width={1.4} />
+                          {cueLit > 0 ? <circle cx={RESULT.x + RESULT.w - 26} cy={y} r={12 + (1 - cueLit) * 10} fill="none" stroke={TCOL} strokeWidth={1.2} opacity={cueLit} /> : null}
                         </>
                       ) : null}
                     </g>
@@ -157,14 +163,14 @@ export default function ParmPlate() {
             ) : null}
 
             {/* thread from the cue up to the one memory it makes relevant */}
-            {thread > 0 ? <path d={threadPts.join("")} fill="none" stroke={ACCENT} strokeWidth={1.2} strokeDasharray="3 3" /> : null}
+            {thread > 0 ? <path d={threadPts.join("")} fill="none" stroke={TCOL} strokeWidth={1.4} strokeDasharray="3 3" /> : null}
 
             {/* carried memory */}
             {carry > 0 ? (
               <g opacity={1 - seg(t, 9.0, 9.6)}>
                 <g transform={`translate(${(cx - 24).toFixed(1)} ${(cy - 16).toFixed(1)}) scale(0.52)`}>
-                  <rect width={CARD.w} height={CARD.h} fill="#f7f6f2" stroke={ACCENT} strokeWidth={2.6} />
-                  <Glyph name={MEM[TARGET]} x={22} y={CARD.h / 2} s={1} color={ACCENT} width={2.2} />
+                  <rect width={CARD.w} height={CARD.h} fill={tint(TCOL, 0.22)} stroke={TCOL} strokeWidth={2.6} />
+                  <Glyph name={MEM[TARGET]} x={22} y={CARD.h / 2} s={1} color={TCOL} width={2.2} />
                   <path d={`M42 ${CARD.h / 2 - 9}H78M42 ${CARD.h / 2}H72M42 ${CARD.h / 2 + 9}H62`} stroke={INK} strokeWidth={1.4} opacity={0.5} />
                 </g>
               </g>
@@ -179,8 +185,8 @@ export default function ParmPlate() {
             {/* act: stamped */}
             {acted > 0 ? (
               <g opacity={acted}>
-                <circle cx={STEPS[4]} cy={TRACK_Y} r={17 + (1 - acted) * 12} fill="none" stroke={cue ? ACCENT : INK} strokeWidth={2} />
-                <path d={`M${STEPS[4] - 7} ${TRACK_Y}l5 5 10-11`} fill="none" stroke={cue ? ACCENT : INK} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx={STEPS[4]} cy={TRACK_Y} r={17 + (1 - acted) * 12} fill="none" stroke={cue ? TCOL : INK} strokeWidth={2} />
+                <path d={`M${STEPS[4] - 7} ${TRACK_Y}l5 5 10-11`} fill="none" stroke={cue ? TCOL : INK} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
               </g>
             ) : null}
 

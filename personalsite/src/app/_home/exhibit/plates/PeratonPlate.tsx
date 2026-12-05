@@ -6,8 +6,12 @@
 // Same pace per step on both sides.
 import { useMemo } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, hatch, lerp, rng, seg } from "../engrave";
+import { AMBER, CORAL, HUES, INK, ease, hatch, lerp, rng, seg, tint } from "../engrave";
 import { Caption } from "../glyphs";
+
+const ACCENT = HUES.peraton;
+// The scan and the agent each mark what they visit in their own colour; malware lights coral.
+const MAL = CORAL;
 
 const LOOP = 13;
 const STEP = 0.3;
@@ -15,8 +19,8 @@ const START = 0.6;
 const GW = 360;
 const GH = 340;
 const PANELS = [
-  { ox: 70, oy: 120, label: "brute-force scan" },
-  { ox: 530, oy: 120, label: "rl agent" },
+  { ox: 70, oy: 120, label: "brute-force scan", col: AMBER },
+  { ox: 530, oy: 120, label: "rl agent", col: ACCENT },
 ];
 
 type Node = { x: number; y: number };
@@ -140,11 +144,12 @@ export default function PeratonPlate() {
                 trail = g.path.slice(0, i + 1).map((n, q) => `${q ? "L" : "M"}${X(n).toFixed(1)} ${Y(n).toFixed(1)}`).join("") + `L${ax.toFixed(1)} ${ay.toFixed(1)}`;
               }
               const done = found === g.malware.size;
+              const col = panel.col;
 
               return (
                 <g key={panel.label}>
                   <Caption x={panel.ox} y={86} color={INK} anchor="start" opacity={0.8}>{panel.label}</Caption>
-                  <text x={panel.ox + GW} y={86} textAnchor="end" fill={found ? ACCENT : INK} className="exCaption" opacity={found ? 1 : 0.6}>
+                  <text x={panel.ox + GW} y={86} textAnchor="end" fill={found ? MAL : INK} className="exCaption" opacity={found ? 1 : 0.6}>
                     found <tspan className="exNum">{found}</tspan>/{g.malware.size}
                   </text>
                   {g.edges.map(([a, b]) => (
@@ -152,39 +157,41 @@ export default function PeratonPlate() {
                   ))}
                   {pi === 0 && t > START ? (
                     <>
-                      <rect x={panel.ox - 10} y={panel.oy - 10} width={Math.max(0, sweepX - panel.ox + 10)} height={GH + 20} fill={INK} opacity={0.05} />
-                      <path d={`M${sweepX.toFixed(1)} ${panel.oy - 14}V${panel.oy + GH + 14}`} stroke={INK} strokeWidth={1.4} />
+                      <rect x={panel.ox - 10} y={panel.oy - 10} width={Math.max(0, sweepX - panel.ox + 10)} height={GH + 20} fill={col} opacity={0.06} />
+                      <path d={`M${sweepX.toFixed(1)} ${panel.oy - 14}V${panel.oy + GH + 14}`} stroke={col} strokeWidth={1.6} />
                     </>
                   ) : null}
-                  {pi === 1 && trail ? <path d={trail} fill="none" stroke={ACCENT} strokeWidth={1.8} strokeLinejoin="round" opacity={0.85} /> : null}
+                  {pi === 1 && trail ? <path d={trail} fill="none" stroke={col} strokeWidth={1.8} strokeLinejoin="round" opacity={0.85} /> : null}
                   {g.nodes.map((_, n) => {
                     const vt = times.get(n);
                     const visited = vt !== undefined && vt <= t;
                     const bad = g.malware.has(n);
                     const reveal = bad && visited ? seg(t, vt!, vt! + 0.3) : 0;
+                    const ping = visited && !bad ? 1 - seg(t, vt!, vt! + 0.5) : 0;
                     return (
                       <g key={n} transform={`translate(${X(n).toFixed(1)} ${Y(n).toFixed(1)})`}>
-                        <rect x={-6.5} y={-6.5} width={13} height={13} fill={visited ? "#e3e1da" : "#f7f6f2"} stroke={INK} strokeWidth={visited ? 1.2 : 0.9} />
+                        {ping > 0 ? <circle r={9 + (1 - ping) * 8} fill="none" stroke={col} strokeWidth={1.2} opacity={ping} /> : null}
+                        <rect x={-6.5} y={-6.5} width={13} height={13} fill={visited ? tint(col, 0.3) : "#f7f6f2"} stroke={visited ? col : INK} strokeWidth={visited ? 1.3 : 0.9} />
                         <path d="M-3 -6.5V-10M3 -6.5V-9" stroke={INK} strokeWidth={0.7} />
                         {reveal > 0 ? (
                           <>
-                            <circle r={11 + (1 - reveal) * 14} fill="none" stroke={ACCENT} strokeWidth={1.6} opacity={0.4 + reveal * 0.6} />
-                            <rect x={-6.5} y={-6.5} width={13} height={13} fill={ACCENT} />
-                            <path d="M-10 -3h3M-10 3h3M7 -3h3M7 3h3M-3 -10v3M3 -10v3" stroke={ACCENT} strokeWidth={1.2} />
+                            <circle r={11 + (1 - reveal) * 14} fill="none" stroke={MAL} strokeWidth={1.6} opacity={0.4 + reveal * 0.6} />
+                            <rect x={-6.5} y={-6.5} width={13} height={13} fill={MAL} />
+                            <path d="M-10 -3h3M-10 3h3M7 -3h3M7 3h3M-3 -10v3M3 -10v3" stroke={MAL} strokeWidth={1.2} />
                           </>
                         ) : (
-                          <circle r={1.6} fill={INK} opacity={0.7} />
+                          <circle r={1.6} fill={visited ? col : INK} opacity={0.7} />
                         )}
                       </g>
                     );
                   })}
                   {pi === 1 ? (
                     <g transform={`translate(${ax.toFixed(1)} ${ay.toFixed(1)})`}>
-                      <path d="M0 -13 L7 0 L0 11 L-7 0 Z" fill={INK} />
+                      <path d="M0 -13 L7 0 L0 11 L-7 0 Z" fill={col} stroke={INK} strokeWidth={0.8} />
                       <circle cy="-2.5" r="1.8" fill="#f7f6f2" />
                     </g>
                   ) : null}
-                  {done ? <path d={`M${panel.ox + GW - 74} 96 h${74}`} stroke={ACCENT} strokeWidth={1.4} /> : null}
+                  {done ? <path d={`M${panel.ox + GW - 74} 96 h${74}`} stroke={MAL} strokeWidth={1.4} /> : null}
                 </g>
               );
             })}

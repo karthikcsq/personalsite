@@ -7,8 +7,12 @@
 // task.
 import { useMemo } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, ease, hatch, lerp, rng, seg } from "../engrave";
+import { HUES, INK, PALETTE, ease, hatch, lerp, rng, seg, tint } from "../engrave";
 import { Caption } from "../glyphs";
+
+const ACCENT = HUES.tavi;
+// Each person at the table has their own colour; their follow-ups carry it to Tavi.
+const WHO = [PALETTE[0], PALETTE[3], PALETTE[1], PALETTE[4], PALETTE[5]];
 
 const LOOP = 14;
 const C = { x: 480, y: 282 };
@@ -25,20 +29,20 @@ function seat(i: number): P {
   return { x: C.x + Math.cos(a) * SEAT.rx, y: C.y + Math.sin(a) * SEAT.ry, a };
 }
 
-function Person({ p, talking, out }: { p: P; talking: number; out: number }) {
+function Person({ p, talking, out, col }: { p: P; talking: number; out: number; col: string }) {
   const deg = (Math.atan2(C.y - p.y, C.x - p.x) * 180) / Math.PI - 90;
   const ox = Math.cos(p.a) * out;
   const oy = Math.sin(p.a) * out;
   return (
     <g transform={`translate(${(p.x + ox).toFixed(1)} ${(p.y + oy).toFixed(1)}) rotate(${deg.toFixed(1)})`}>
-      <ellipse cx="0" cy="-4" rx="31" ry="14" fill="#f5f4ef" stroke={INK} strokeWidth={1.3} />
+      <ellipse cx="0" cy="-4" rx="31" ry="14" fill={tint(col, 0.35)} stroke={INK} strokeWidth={1.3} />
       <path d="M-24 -10 C-14 -16 14 -16 24 -10" fill="none" stroke={INK} strokeWidth={0.6} opacity={0.6} />
       <circle cx="0" cy="0" r="13" fill="#f5f4ef" stroke={INK} strokeWidth={1.3} />
       <path d="M-10 -5 C-6 -12 6 -12 10 -5" fill="none" stroke={INK} strokeWidth={0.8} opacity={0.65} transform="rotate(180)" />
       {talking > 0 ? (
         <>
-          <circle cx="0" cy="0" r={19 + talking * 6} fill="none" stroke={INK} strokeWidth={0.8} opacity={0.55 * talking} />
-          <circle cx="0" cy="0" r={27 + talking * 9} fill="none" stroke={INK} strokeWidth={0.5} opacity={0.35 * talking} />
+          <circle cx="0" cy="0" r={19 + talking * 6} fill="none" stroke={col} strokeWidth={1.4} opacity={0.8 * talking} />
+          <circle cx="0" cy="0" r={27 + talking * 9} fill="none" stroke={col} strokeWidth={0.9} opacity={0.5 * talking} />
         </>
       ) : null}
     </g>
@@ -97,6 +101,7 @@ export default function TaviPlate() {
         let open = 0;
         let cleared = 0;
         let puckHit = 0;
+        let puckCol: string = ACCENT;
         const talking = [0, 0, 0, 0, 0];
 
         const notes = items.map((it) => {
@@ -109,21 +114,24 @@ export default function TaviPlate() {
           const reach = seg(t, it.clear - 0.35, it.clear);
           const pull = ease(seg(t, it.clear, it.clear + 0.5));
           if (pull >= 1) {
-            puckHit = Math.max(puckHit, 1 - seg(t, it.clear + 0.5, it.clear + 1.1));
+            const hit = 1 - seg(t, it.clear + 0.5, it.clear + 1.1);
+            if (hit > puckHit) puckCol = WHO[it.sp];
+            puckHit = Math.max(puckHit, hit);
             return null;
           }
           const x = lerp(it.x, C.x, pull);
           const y = lerp(it.y, C.y, pull);
           const sc = pop * (1 - pull * 0.7);
+          const col = WHO[it.sp];
           return (
             <g key={it.i}>
               {reach > 0 ? (
-                <path d={`M${C.x} ${C.y}L${lerp(C.x, it.x, reach).toFixed(1)} ${lerp(C.y, it.y, reach).toFixed(1)}`} stroke={ACCENT} strokeWidth={1} strokeDasharray="2 3" opacity={1 - pull} />
+                <path d={`M${C.x} ${C.y}L${lerp(C.x, it.x, reach).toFixed(1)} ${lerp(C.y, it.y, reach).toFixed(1)}`} stroke={col} strokeWidth={1} strokeDasharray="2 3" opacity={1 - pull} />
               ) : null}
               <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${it.rot.toFixed(1)}) scale(${sc.toFixed(3)})`}>
-                <rect x={-16} y={-12} width={32} height={24} fill="#fcfbf9" stroke={ACCENT} strokeWidth={1.3} />
-                <path d="M-16 -12h7l-7 7z" fill={ACCENT} opacity={0.85} />
-                <path d="M-8 -2H10M-8 4H5" stroke={ACCENT} strokeWidth={1} opacity={0.75} />
+                <rect x={-16} y={-12} width={32} height={24} fill={tint(col, 0.22)} stroke={col} strokeWidth={1.3} />
+                <path d="M-16 -12h7l-7 7z" fill={col} />
+                <path d="M-8 -2H10M-8 4H5" stroke={col} strokeWidth={1} opacity={0.8} />
               </g>
             </g>
           );
@@ -150,7 +158,7 @@ export default function TaviPlate() {
                   <rect x={-31} y={-21} width={62} height={42} fill={INK} opacity={0.14} transform="translate(3 4)" />
                   <rect x={-31} y={-21} width={62} height={42} fill="#fcfbf9" stroke={INK} strokeWidth={1.8 + owned * 0.6} />
                   <path d={bigHatch} stroke={INK} strokeWidth={0.6} opacity={0.5} />
-                  <rect x={-31} y={-21} width={62} height={10} fill={INK} />
+                  <rect x={-31} y={-21} width={62} height={10} fill={WHO[b.i]} />
                 </g>
               );
             })}
@@ -163,11 +171,11 @@ export default function TaviPlate() {
               <circle cx={C.x} cy={C.y} r={23} fill="none" stroke={INK} strokeWidth={0.5} opacity={0.6} />
               {[-10, -5, 0, 5, 10].map((o, k) => {
                 const h = Math.round((4 + Math.abs(Math.sin(t * 5.3 + k * 1.3)) * (6 + (k % 2) * 4) * (1 - owned * 0.7)) * 10) / 10;
-                return <path key={o} d={`M${C.x + o} ${C.y - h}V${C.y + h}`} stroke={INK} strokeWidth={2} strokeLinecap="round" />;
+                return <path key={o} d={`M${C.x + o} ${C.y - h}V${C.y + h}`} stroke={puckHit > 0.05 ? puckCol : INK} strokeWidth={2} strokeLinecap="round" />;
               })}
               {puckHit > 0 ? (
                 <>
-                  <circle cx={C.x} cy={C.y} r={30 + (1 - puckHit) * 16} fill="none" stroke={ACCENT} strokeWidth={1.6} opacity={puckHit} />
+                  <circle cx={C.x} cy={C.y} r={30 + (1 - puckHit) * 16} fill="none" stroke={puckCol} strokeWidth={1.6} opacity={puckHit} />
                   <path d={`M${C.x + 18} ${C.y - 40}l5 5 10-11`} fill="none" stroke={ACCENT} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={puckHit} />
                 </>
               ) : null}
@@ -175,7 +183,7 @@ export default function TaviPlate() {
             </g>
 
             {[0, 1, 2, 3, 4].map((i) => (
-              <Person key={i} p={seat(i)} talking={talking[i]} out={leave * 1.6} />
+              <Person key={i} p={seat(i)} talking={talking[i]} out={leave * 1.6} col={WHO[i]} />
             ))}
 
             {/* tally */}

@@ -6,8 +6,10 @@
 // are routed up across the device/cloud line to the large model.
 import { useMemo } from "react";
 import Plate from "../Plate";
-import { ACCENT, INK, clamp, ease, hatch, quad, rng, roundRectPath, sphereLines } from "../engrave";
+import { AMBER, BLUE, CORAL, GREEN, HUES, INK, PINK, VIOLET, clamp, ease, hatch, quad, rng, roundRectPath, sphereLines, tint } from "../engrave";
 import { Caption, Glyph, type GlyphName } from "../glyphs";
+
+const ACCENT = HUES.router;
 
 const LOOP = 12;
 const N = 80;
@@ -15,6 +17,17 @@ const DT = LOOP / N;
 const ROUTED = new Set([9, 31, 50, 71]); // 4 of 80 → 95% stay on the phone
 const TRAVEL = 2.3;
 const GLYPHS: GlyphName[] = ["mail", "bell", "pin", "chat", "heart", "calendar", "music", "step"];
+// each kind of signal keeps its own colour, from the stream through to the model
+const KIND_COL: Record<string, string> = {
+  mail: BLUE,
+  bell: AMBER,
+  pin: GREEN,
+  chat: VIOLET,
+  heart: PINK,
+  calendar: CORAL,
+  music: VIOLET,
+  step: GREEN,
+};
 
 const PHONE = { x: 372, y: 150, w: 132, h: 270 };
 const CHIP = { x: 438, y: 300 };
@@ -23,13 +36,11 @@ const ORB = { x: 772, y: 236, r: 112 };
 export default function RouterPlate() {
   const signals = useMemo(() => {
     const rand = rng(21);
-    return Array.from({ length: N }, (_, i) => ({
-      i,
-      y0: 120 + rand() * 330,
-      glyph: GLYPHS[Math.floor(rand() * GLYPHS.length)],
-      routed: ROUTED.has(i),
-      spawn: i * DT,
-    }));
+    return Array.from({ length: N }, (_, i) => {
+      const y0 = 120 + rand() * 330;
+      const glyph = GLYPHS[Math.floor(rand() * GLYPHS.length)];
+      return { i, y0, glyph, col: KIND_COL[glyph], routed: ROUTED.has(i), spawn: i * DT };
+    });
   }, []);
   const orbLines = useMemo(() => sphereLines(ORB.x, ORB.y, ORB.r, 6.2), []);
   const screenHatch = useMemo(() => hatch(PHONE.x + 10, PHONE.y + 22, PHONE.x + PHONE.w - 10, PHONE.y + PHONE.h - 22, 7, 45), []);
@@ -41,38 +52,48 @@ export default function RouterPlate() {
         let seen = 0;
         let routed = 0;
         let orbHit = 0; // most recent arrival pulse 0..1
+        let orbCol: string = ACCENT;
         let chipPulse = 0;
+        let chipCol = INK;
+        const sent: string[] = [];
         const items = signals.map((s) => {
           const age = (((t - s.spawn) % LOOP) + LOOP) % LOOP;
           // counters restart each loop pass: count arrivals that happened earlier in this pass
           if ((s.spawn + TRAVEL) % LOOP <= t) seen++;
-          if (s.routed && (s.spawn + TRAVEL + 1.9) % LOOP <= t) routed++;
+          if (s.routed && (s.spawn + TRAVEL + 1.9) % LOOP <= t) {
+            routed++;
+            sent.push(s.col);
+          }
           if (age < TRAVEL) {
             const k = ease(age / TRAVEL);
             const [x, y] = quad([-30, s.y0], [250, s.y0], [CHIP.x, CHIP.y], k);
             const fadeIn = clamp(age / 0.4);
             const sc = 1.3 - k * 0.6;
-            return <Glyph key={s.i} name={s.glyph} x={x} y={y} s={sc} color={INK} width={1.3} opacity={fadeIn * (k > 0.86 ? 1 - (k - 0.86) / 0.14 : 1) * 0.86} />;
+            return <Glyph key={s.i} name={s.glyph} x={x} y={y} s={sc} color={s.col} width={1.3} opacity={fadeIn * (k > 0.86 ? 1 - (k - 0.86) / 0.14 : 1) * 0.86} />;
           }
           const after = age - TRAVEL;
           if (!s.routed) {
-            if (after < 0.45) chipPulse = Math.max(chipPulse, 1 - after / 0.45);
+            if (after < 0.45 && 1 - after / 0.45 > chipPulse) {
+              chipPulse = 1 - after / 0.45;
+              chipCol = s.col;
+            }
             if (after < 1.1) {
               // dropped on-device: it sinks to the bottom of the phone and fades out
               const k = after / 1.1;
               const y = CHIP.y + 30 + k * 76;
               const x = CHIP.x + ((s.i * 37) % 60) - 30;
-              return <circle key={s.i} cx={x} cy={y} r={2.4} fill={INK} opacity={0.5 * (1 - k)} />;
+              return <circle key={s.i} cx={x} cy={y} r={2.4} fill={s.col} opacity={0.7 * (1 - k)} />;
             }
             return null;
           }
-          // routed: accent, held for a beat, then carried up to the large model
+          // routed: held for a beat in its own colour, then carried up to the large model
           if (after < 0.5) {
             chipPulse = 1;
+            chipCol = s.col;
             return (
               <g key={s.i}>
-                <circle cx={CHIP.x} cy={CHIP.y} r={14 + after * 30} fill="none" stroke={ACCENT} strokeWidth={1.2} opacity={1 - after * 1.6} />
-                <Glyph name={s.glyph} x={CHIP.x} y={CHIP.y} s={0.6 + after * 0.8} color={ACCENT} width={1.6} />
+                <circle cx={CHIP.x} cy={CHIP.y} r={14 + after * 30} fill={tint(s.col, 0.22)} fillOpacity={0.6 * (1 - after * 2)} stroke={s.col} strokeWidth={1.4} opacity={1 - after * 1.6} />
+                <Glyph name={s.glyph} x={CHIP.x} y={CHIP.y} s={0.6 + after * 0.8} color={s.col} width={1.6} />
               </g>
             );
           }
@@ -86,12 +107,16 @@ export default function RouterPlate() {
             }
             return (
               <g key={s.i}>
-                <path d={trail.join("")} fill="none" stroke={ACCENT} strokeWidth={1.1} strokeDasharray="2 4" />
-                <Glyph name={s.glyph} x={x} y={y} s={1.05} color={ACCENT} width={1.7} />
+                <path d={trail.join("")} fill="none" stroke={s.col} strokeWidth={1.2} strokeDasharray="2 4" />
+                <circle cx={x} cy={y} r={15} fill={tint(s.col, 0.22)} stroke={s.col} strokeWidth={1} opacity={0.9} />
+                <Glyph name={s.glyph} x={x} y={y} s={1.05} color={s.col} width={1.7} />
               </g>
             );
           }
-          if (after < 3.4) orbHit = Math.max(orbHit, 1 - (after - 1.9) / 1.5);
+          if (after < 3.4 && 1 - (after - 1.9) / 1.5 > orbHit) {
+            orbHit = 1 - (after - 1.9) / 1.5;
+            orbCol = s.col;
+          }
           return null;
         });
 
@@ -112,6 +137,7 @@ export default function RouterPlate() {
 
             {/* large model: an engraved sphere with an orbit */}
             <g>
+              {orbHit > 0 ? <circle cx={ORB.x} cy={ORB.y} r={ORB.r} fill={tint(orbCol, 0.3)} opacity={orbHit} /> : null}
               {orbLines.map((l, i) => (
                 <path key={i} d={l.d} stroke={INK} strokeWidth={l.w} opacity={0.82} />
               ))}
@@ -119,8 +145,8 @@ export default function RouterPlate() {
               <ellipse cx={ORB.x} cy={ORB.y} rx={ORB.r * 1.38} ry={ORB.r * 0.3} fill="none" stroke={INK} strokeWidth={0.8} opacity={0.55} transform={`rotate(-14 ${ORB.x} ${ORB.y})`} />
               {orbHit > 0 ? (
                 <>
-                  <circle cx={ORB.x} cy={ORB.y} r={ORB.r + 6 + (1 - orbHit) * 40} fill="none" stroke={ACCENT} strokeWidth={1.6} opacity={orbHit} />
-                  <circle cx={ORB.x} cy={ORB.y} r={ORB.r + 2} fill="none" stroke={ACCENT} strokeWidth={2.4} opacity={orbHit} />
+                  <circle cx={ORB.x} cy={ORB.y} r={ORB.r + 6 + (1 - orbHit) * 40} fill="none" stroke={orbCol} strokeWidth={1.6} opacity={orbHit} />
+                  <circle cx={ORB.x} cy={ORB.y} r={ORB.r + 2} fill="none" stroke={orbCol} strokeWidth={1.8} opacity={orbHit} />
                 </>
               ) : null}
               <Caption x={ORB.x} y={ORB.y + ORB.r + 62} color={INK}>large model</Caption>
@@ -140,7 +166,7 @@ export default function RouterPlate() {
                 {[-14, -7, 0, 7, 14].map((o) => (
                   <path key={o} d={`M${CHIP.x + o} ${CHIP.y - 22}v-6M${CHIP.x + o} ${CHIP.y + 22}v6M${CHIP.x - 22} ${CHIP.y + o}h-6M${CHIP.x + 22} ${CHIP.y + o}h6`} stroke={INK} strokeWidth={1} />
                 ))}
-                <circle cx={CHIP.x} cy={CHIP.y} r={4 + chipPulse * 3} fill={INK} opacity={0.25 + chipPulse * 0.6} />
+                <circle cx={CHIP.x} cy={CHIP.y} r={4 + chipPulse * 3} fill={chipPulse > 0 ? chipCol : INK} opacity={0.25 + chipPulse * 0.6} />
               </g>
               <Caption x={PHONE.x + PHONE.w / 2} y={PHONE.y - 14} color={INK}>phone</Caption>
             </g>
@@ -155,6 +181,9 @@ export default function RouterPlate() {
               <text x={250} y={500} fill={ACCENT} className="exCaption">
                 sent to large model <tspan className="exNum">{routed}</tspan>
               </text>
+              {sent.map((c, j) => (
+                <circle key={j} cx={436 + j * 12} cy={496} r={3.2} fill={c} />
+              ))}
             </g>
           </>
         );
