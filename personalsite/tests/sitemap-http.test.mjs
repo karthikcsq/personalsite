@@ -24,6 +24,11 @@ test('sitemap lists only final, self-canonical HTML pages', { skip: !base }, asy
     assert.equal(response.status, 200, `${url} must not redirect`);
     assert.match(response.headers.get('content-type') ?? '', /^text\/html/, `${url} must be HTML`);
     const html = await response.text();
+    assert.doesNotMatch(response.headers.get('x-robots-tag') ?? '', /\b(?:noindex|none)\b/i, `${url} must be indexable`);
+    const robotsTags = (html.match(/<meta\b[^>]*>/gi) ?? [])
+      .filter((tag) => /\bname=["'](?:robots|googlebot)["']/i.test(tag))
+      .map((tag) => tag.match(/\bcontent=["']([^"']*)["']/i)?.[1] ?? '');
+    assert.ok(robotsTags.every((value) => !/\b(?:noindex|none)\b/i.test(value)), `${url} must not declare noindex`);
     const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1];
     assert.ok(canonical, `${url} must have a canonical`);
     assert.equal(new URL(canonical).href, url, `${url} must have its own canonical`);
@@ -36,16 +41,29 @@ test('sitemap lists only final, self-canonical HTML pages', { skip: !base }, asy
     const response = await fetch(base, { headers: { 'User-Agent': agent } });
     assert.match(response.headers.get('content-type') ?? '', /^text\/html/, `${agent} gets HTML at the canonical root`);
   }
-  for (const section of ['work', 'projects', 'involvement', 'writing']) {
-    const response = await fetch(`${base}/?section=${section}`, { redirect: 'manual' });
-    assert.equal(response.status, 308, `${section} query links redirect to clean section paths`);
-    assert.equal(response.headers.get('location'), `/${section}`);
-    assert.ok(urls.includes(`https://www.karthikthyagarajan.com/${section}`));
+  for (const [section, anchor] of Object.entries({ work: 'work', projects: 'work', involvement: 'work', writing: 'writing' })) {
+    const alias = await fetch(`${base}/${section}`, { redirect: 'manual' });
+    assert.equal(alias.status, 308, `${section} is now a homepage section`);
+    assert.equal(alias.headers.get('location'), `/#${anchor}`);
+    assert.ok(!urls.includes(`https://www.karthikthyagarajan.com/${section}`));
+
+    const queryUrl = await fetch(`${base}/?section=${section}`, { redirect: 'manual' });
+    assert.equal(queryUrl.status, 200, `${section} query variants serve the homepage`);
+    const html = await queryUrl.text();
+    const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1];
+    assert.equal(new URL(canonical).href, 'https://www.karthikthyagarajan.com/');
   }
   for (const sectionPath of ['/blog', '/notes']) {
     const response = await fetch(`${base}${sectionPath}`, { redirect: 'manual' });
     assert.equal(response.status, 308, `${sectionPath} is a redirect and must not be in the sitemap`);
     assert.ok(!urls.includes(`https://www.karthikthyagarajan.com${sectionPath}`));
+  }
+  assert.ok(urls.every((url) => !/^\/meet(?:\/|$)/.test(new URL(url).pathname)), 'booking URLs stay out of the sitemap');
+  for (const bookingPath of ['/meet', '/meet/admin']) {
+    const response = await fetch(`${base}${bookingPath}`, { redirect: 'manual' });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<meta\b[^>]*\bname="robots"[^>]*\bcontent="[^"]*\bnoindex\b/i, `${bookingPath} stays out of search`);
   }
   const raw = await fetch(`${base}/notes/project/caladrius/raw`);
   assert.match(raw.headers.get('x-robots-tag') ?? '', /noindex/);
