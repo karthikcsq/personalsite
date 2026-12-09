@@ -54,7 +54,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 - **Back links:**
   - `components/BackLink.tsx` returns the visitor to the home-page section they came from, read from sessionStorage `mo-back`.
   - The `mo-return` key scrolls back to the work item they left.
-- **Photos:** resized copies in `public/media/photos/`, listed in `monolith/photos.ts`. The opening's photographs are listed in `PHOTOS` in `monolith/Opening.tsx`; each visit shows the next one (localStorage `mo-photo`), at one height so verticals stand narrow. Other images are in `public/media/shared/`.
+- **Photos:** resized copies in `public/media/photos/`, listed in `monolith/photos.ts`. The opening's photographs are listed in `PHOTOS` in `monolith/Opening.tsx`; each visit shows one at random, never the last one again (localStorage `mo-photo`), at one height so verticals stand narrow. Other images are in `public/media/shared/`.
 
 ## Content and data
 

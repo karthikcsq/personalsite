@@ -1,8 +1,8 @@
 "use client";
 
 // The first screen: the tagline in ink with the player under it, then one of
-// Karthik's photographs set into the page beneath them, a different one on
-// each visit. The frame keeps one height, so a vertical photo stands narrow
+// Karthik's photographs set into the page beneath them, a different one, at
+// random, on each visit. The frame keeps one height, so a vertical photo stands narrow
 // and a horizontal one wide, and nothing below it moves.
 import { useEffect, useState } from "react";
 import Go from "./Go";
@@ -23,22 +23,26 @@ const PHOTOS = [
   { src: "/media/photos/p034.webp", w: 1050, h: 1400, alt: "A grey crowned crane and its chick on a muddy bank" },
 ];
 
-// Each visit shows the next photograph in the list. Chosen once per page load,
-// so coming back to the home page within a visit keeps the same one.
+// Each visit shows a photograph chosen at random, never the same one twice in a
+// row. Chosen once per page load, so coming back to the home page within a
+// visit keeps the same one.
 let chosen: number | null = null;
 function nextPhoto(): number {
-  if (chosen === null) chosen = advance();
+  if (chosen === null) chosen = pick();
   return chosen;
 }
-function advance(): number {
+function pick(): number {
+  let last = -1;
   try {
-    const seen = Number(localStorage.getItem("mo-photo"));
-    const i = localStorage.getItem("mo-photo") !== null && Number.isInteger(seen) && seen >= 0 ? (seen + 1) % PHOTOS.length : 0;
+    const raw = localStorage.getItem("mo-photo");
+    if (raw !== null && /^\d+$/.test(raw)) last = Number(raw);
+  } catch {}
+  let i = Math.floor(Math.random() * PHOTOS.length);
+  if (PHOTOS.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (PHOTOS.length - 1))) % PHOTOS.length;
+  try {
     localStorage.setItem("mo-photo", String(i));
-    return i;
-  } catch {
-    return Math.floor(Math.random() * PHOTOS.length);
-  }
+  } catch {}
+  return i;
 }
 
 export default function Opening({ tagline }: { tagline: { text: string; source: string; href: string } }) {
