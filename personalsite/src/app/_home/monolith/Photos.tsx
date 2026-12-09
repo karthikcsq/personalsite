@@ -5,7 +5,7 @@
 // arrows); the page itself always scrolls normally. Click a print to see it
 // large and step through that trip.
 import { useEffect, useRef, useState } from "react";
-import { TRIPS, type Trip } from "./trips";
+import { TRIPS, srcSet, type Trip } from "./trips";
 import s from "./photos.module.css";
 
 function Row({ trip, index, onOpen }: { trip: Trip; index: number; onOpen: (i: number) => void }) {
@@ -87,7 +87,7 @@ function Row({ trip, index, onOpen }: { trip: Trip; index: number; onOpen: (i: n
         {trip.photos.map((ph, i) => (
           <button key={ph.src} type="button" className={s.print} onClick={() => onOpen(i)} aria-label={`Open ${trip.trip} photograph ${i + 1}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ph.src} alt={`${trip.trip}, photograph ${i + 1}`} width={ph.w} height={ph.h} loading="lazy" draggable={false} />
+            <img src={ph.src} srcSet={srcSet(ph)} sizes={`${Math.ceil((320 * ph.w) / ph.h)}px`} alt={`${trip.trip}, photograph ${i + 1}`} width={ph.w} height={ph.h} loading="lazy" decoding="async" draggable={false} />
           </button>
         ))}
       </div>

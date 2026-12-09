@@ -7,6 +7,7 @@ import { PLAN } from "@/app/_home/oneLiners";
 import { display, mono } from "@/app/_home/fonts";
 import Monolith from "@/app/_home/monolith/Monolith";
 import ms from "@/app/_home/monolith/monolith.module.css";
+import { photoScript } from "@/app/_home/monolith/openingPhotos";
 import PageTransition from "@/app/_home/PageTransition";
 import { founderBrief } from "@/lib/living-corpus/founderBrief";
 import { buildLlmsIndex } from "@/utils/llmsIndex";
@@ -81,6 +82,8 @@ export default async function Page() {
 
   return (
     <>
+      {/* Chooses the opening photograph and starts it downloading while the HTML is still arriving. */}
+      <script dangerouslySetInnerHTML={{ __html: photoScript() }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(identityJsonLd) }} />
       {/* The full site index, inline, for agents that read the HTML at /. Also at /llms.txt. */}
       <script type="text/markdown" id="site-index" data-canonical="/llms.txt" dangerouslySetInnerHTML={{ __html: escapeForScript(buildLlmsIndex()) }} />
