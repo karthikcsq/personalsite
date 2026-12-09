@@ -8,6 +8,11 @@
     "tools": "Voice AI, sandboxed coding agents, synthetic meeting evaluations",
     "links": [
       {
+        "label": "usetavi.dev",
+        "url": "https://usetavi.dev",
+        "type": "website"
+      },
+      {
         "label": "Video",
         "url": "https://youtu.be/V724rfJXvSU",
         "type": "youtube"

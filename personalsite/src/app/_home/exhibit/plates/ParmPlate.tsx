@@ -6,11 +6,10 @@
 // run leaves every memory alone.
 import { useMemo, useState } from "react";
 import Plate from "../Plate";
-import { AMBER, BLUE, CORAL, GREEN, HUES, INK, PINK, VIOLET, ease, hatch, lerp, roundRectPath, seg, tint } from "../engrave";
+import { AMBER, BLUE, CORAL, GREEN, INK, PINK, VIOLET, ease, hatch, lerp, seg, tint } from "../engrave";
 import { Caption, Glyph, type GlyphName } from "../glyphs";
 import styles from "../exhibit.module.css";
 
-const ACCENT = HUES.parm;
 
 const LOOP = 10.5;
 const MEM: GlyphName[] = ["heart", "calendar", "music", "chat", "pin", "step", "mail"];
@@ -88,7 +87,6 @@ export default function ParmPlate() {
         const lift = cue ? ease(seg(t, 4.6, 5.0)) * 10 : 0;
         const carry = cue ? ease(seg(t, 5.2, 6.3)) : 0;
         const acted = seg(t, 7.3, 7.7);
-        const readout = seg(t, 7.6, 8.0);
 
         // thread endpoints
         const cueY = RESULT.y + 30 + 2 * 20;
@@ -189,14 +187,6 @@ export default function ParmPlate() {
                 <path d={`M${STEPS[4] - 7} ${TRACK_Y}l5 5 10-11`} fill="none" stroke={cue ? TCOL : INK} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
               </g>
             ) : null}
-
-            {/* readout */}
-            <g opacity={readout}>
-              <path d={roundRectPath(650, 236, 260, 46, 2)} fill="none" stroke={cue ? ACCENT : INK} strokeWidth={0.9} />
-              <text x={780} y={265} textAnchor="middle" fill={cue ? ACCENT : INK} className="exCaption exCaptionLg">
-                {cue ? "recalled before acting" : "no cue · stayed silent"}
-              </text>
-            </g>
           </g>
         );
       }}

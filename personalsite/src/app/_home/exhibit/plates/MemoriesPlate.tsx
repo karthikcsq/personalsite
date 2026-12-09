@@ -112,8 +112,6 @@ export default function MemoriesPlate() {
     >
       {(t) => {
         const fade = 1 - seg(t, 11.4, 12);
-        const sampled = Math.floor(Math.min(t, FREEZE) * 61);
-        const kept = KEYS.filter((k) => t > k.t + 0.7).length;
         const q = seg(t, 7.2, 7.6);
         // query path progress across its four hops
         const hop = (i: number) => ease(seg(t, 7.6 + i * 0.42, 7.6 + (i + 1) * 0.42));
@@ -141,15 +139,6 @@ export default function MemoriesPlate() {
               );
             })}
             {/* what would fit in a model's context: a sliver */}
-            <g opacity={1 - seg(t, 1.2, 1.8)}>
-              <path d={`M46 ${STRIP_Y - 24}V${STRIP_Y - 30}H${46 + PITCH * 2 - 6}V${STRIP_Y - 24}`} fill="none" stroke={ACCENT} strokeWidth={1.3} />
-              <Caption x={46} y={STRIP_Y - 38} color={ACCENT} anchor="start" opacity={0.9}>
-                fits in context
-              </Caption>
-            </g>
-            <Caption x={930} y={STRIP_Y - 24} color={INK} anchor="end">
-              hours of video →
-            </Caption>
 
             {/* ── keyframes leave the strip ──────────────── */}
             {KEYS.map((key, i) => {
@@ -272,19 +261,8 @@ export default function MemoriesPlate() {
             {found > 0 ? (
               <g opacity={found}>
                 <rect x={r1(answerCellX - 5)} y={STRIP_Y - 5} width={CELL_W + 10} height={CELL_H + 10} fill="none" stroke={ACCENT} strokeWidth={2} />
-                <text x={r1(answerCellX + CELL_W / 2)} y={STRIP_Y + CELL_H + 34} textAnchor="middle" fill={ACCENT} className="exCaption">
-                  <tspan className="exNum">3:42:10</tspan>
-                </text>
               </g>
             ) : null}
-
-            {/* counters */}
-            <text x={40} y={500} fill={INK} className="exCaption" opacity={0.75}>
-              frames sampled <tspan className="exNum">{String(sampled).padStart(3, "0")}</tspan>
-            </text>
-            <text x={250} y={500} fill={ACCENT} className="exCaption">
-              kept <tspan className="exNum">{kept}</tspan>
-            </text>
           </g>
         );
       }}

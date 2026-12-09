@@ -7,7 +7,6 @@
 import { useId, useMemo } from "react";
 import Plate from "../Plate";
 import { HUES, INK, PALETTE, ease, hatch, lerp, r1, rng, seg, tint } from "../engrave";
-import { Caption } from "../glyphs";
 
 const ACCENT = HUES.buildpurdue;
 
@@ -97,7 +96,6 @@ export default function BuildPurduePlate({ photos }: { photos: { src: string; al
             return { a: c.a, b: c.b, o: appear * Math.max(0, 1 - d / (TALK * 1.6)) };
           })
           .filter((e) => e.o > 0.02);
-        const said = talks.filter((c) => t >= c.start).length;
         return (
           <>
             {/* photos, mounted */}
@@ -151,10 +149,6 @@ export default function BuildPurduePlate({ photos }: { photos: { src: string; al
               );
             })}
 
-            <text x={FIELD.x0} y={512} fill={INK} className="exCaption" opacity={0.75}>
-              conversations <tspan className="exNum">{String(said).padStart(2, "0")}</tspan>
-            </text>
-            <Caption x={FIELD.x1} y={512} color={INK} anchor="end" opacity={0.75}>◉ further along</Caption>
           </>
         );
       }}

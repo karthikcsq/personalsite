@@ -105,7 +105,6 @@ export default function RepplePlate({ screens }: { screens: { src: string; alt: 
                 <path d="M-11 -10 C-20 -10 -19 2 -9 3 M11 -10 C20 -10 19 2 9 3" />
                 <path d="M0 10 V16 M-7 19 H7" />
               </g>
-              <Caption x={BOARD.x + 34} y={109} color={INK} anchor="start">this week</Caption>
               {ROWS.map((r, i) => {
                 const y = BOARD.y + rank[i] * BOARD.rowH;
                 const w = (pts[i] / max) * BOARD.barMax;

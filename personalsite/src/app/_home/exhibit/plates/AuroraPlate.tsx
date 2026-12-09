@@ -246,9 +246,6 @@ export default function AuroraPlate() {
           });
         }
 
-        let catalog = 0;
-        let inContext = 0;
-        const ctxCols: string[] = [];
         let lastIn = -1;
         let coreCol: string = ACCENT; // the core's orbiting mark takes the colour of the card it last took in
         const shelfCards: ReactNode[] = [];
@@ -259,7 +256,6 @@ export default function AuroraPlate() {
           arr.forEach((a, idx) => {
             if (t < a) return;
             const p = shelfPos(row, idx, t);
-            if (p.on >= 1) catalog++;
             const key = `${row}:${idx}`;
             const pk = picked.get(key);
             const kind = row as Kind;
@@ -302,10 +298,6 @@ export default function AuroraPlate() {
                 const k2 = out ? pk.fly : 1 - pk.back;
                 const [x, y] = quad([p.x, p.y], [lerp(p.x, tray.x, 0.5), Math.min(p.y, tray.y) - 60], [tray.x, tray.y], k2);
                 const sc = lerp(1, TRAY.s, k2);
-                if (k2 >= 0.98) {
-                  inContext++;
-                  ctxCols.push(col);
-                }
                 if (pk.fly >= 0.98 && pk.back <= 0 && pk.i >= lastIn) {
                   lastIn = pk.i;
                   coreCol = col;
@@ -320,10 +312,6 @@ export default function AuroraPlate() {
           });
         });
 
-        const modeK = live && ep.mode ? (() => {
-          const r0 = s + 0.62;
-          return seg(t, r0 + 0.5, r0 + 0.75) * (1 - seg(t, s + 2.3, s + 2.6));
-        })() : 0;
         const orbitRot = -14 + busy * Math.sin((t - s) * 2.2) * 10;
         const orbitA = (t - s) * 3.4;
         const ox = Math.cos(orbitA) * C.r * 1.45;
@@ -391,25 +379,8 @@ export default function AuroraPlate() {
             {reaches}
             {flying}
 
-            {/* device + mode */}
-            <Caption x={C.x} y={466} color={INK} opacity={0.62 * devOp}>aurora · {ep.name}</Caption>
-            {ep.mode ? (
-              <text x={C.x} y={488} textAnchor="middle" fill={KIND_COL[2]} className="exCaption" opacity={modeK}>
-                mode · {ep.mode}
-              </text>
-            ) : null}
             <Caption x={C.x} y={C.y - C.r - 32} color={INK} opacity={0.62 * (1 - devOp)}>aurora</Caption>
 
-            {/* tally: counts of the drawing itself */}
-            <text x={40} y={60} fill={INK} className="exCaption" opacity={0.75}>
-              in catalog <tspan className="exNum">{String(catalog).padStart(2, "0")}</tspan>
-            </text>
-            <text x={40} y={86} fill={ACCENT} className="exCaption">
-              in context <tspan className="exNum">{inContext}</tspan>
-            </text>
-            {ctxCols.map((c, j) => (
-              <rect key={j} x={160 + j * 11} y={77} width={7} height={10} fill={c} />
-            ))}
           </g>
         );
       }}

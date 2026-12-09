@@ -209,7 +209,6 @@ export default function QkdPlate() {
         }
 
         const kept = KEPT.filter((q) => sift(q.i) + 0.35 <= t).length;
-        const errors = KEPT.filter((q) => q.err && sift(q.i) + 0.35 <= t).length;
         const caught = seg(t, sift(N - 1) + 0.5, sift(N - 1) + 0.9);
 
         return (
@@ -337,14 +336,6 @@ export default function QkdPlate() {
               </Caption>
             ) : null}
 
-            <text x={40} y={60} fill={INK} className="exCaption" opacity={0.75}>
-              key bits <tspan className="exNum">{String(kept).padStart(2, "0")}</tspan>
-            </text>
-            {eve > 0 ? (
-              <text x={40} y={80} fill={errors ? ACCENT : INK} className="exCaption" opacity={(errors ? 1 : 0.6) * eve}>
-                errors <tspan className="exNum">{errors}</tspan>
-              </text>
-            ) : null}
           </g>
         );
       }}

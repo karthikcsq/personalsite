@@ -49,21 +49,12 @@ export default function RouterPlate() {
   return (
     <Plate loop={LOOP} still={8.25} label="A stream of device signals enters a phone; nearly all are filtered on the phone and only a few are routed to a large model.">
       {(t) => {
-        let seen = 0;
-        let routed = 0;
         let orbHit = 0; // most recent arrival pulse 0..1
         let orbCol: string = ACCENT;
         let chipPulse = 0;
         let chipCol = INK;
-        const sent: string[] = [];
         const items = signals.map((s) => {
           const age = (((t - s.spawn) % LOOP) + LOOP) % LOOP;
-          // counters restart each loop pass: count arrivals that happened earlier in this pass
-          if ((s.spawn + TRAVEL) % LOOP <= t) seen++;
-          if (s.routed && (s.spawn + TRAVEL + 1.9) % LOOP <= t) {
-            routed++;
-            sent.push(s.col);
-          }
           if (age < TRAVEL) {
             const k = ease(age / TRAVEL);
             const [x, y] = quad([-30, s.y0], [250, s.y0], [CHIP.x, CHIP.y], k);
@@ -173,18 +164,6 @@ export default function RouterPlate() {
 
             {items}
 
-            {/* tally: derived from the animation itself (2 of 40) */}
-            <g className="exTally">
-              <text x={40} y={500} fill={INK} className="exCaption" opacity={0.75}>
-                signals seen <tspan className="exNum">{String(seen).padStart(2, "0")}</tspan>
-              </text>
-              <text x={250} y={500} fill={ACCENT} className="exCaption">
-                sent to large model <tspan className="exNum">{routed}</tspan>
-              </text>
-              {sent.map((c, j) => (
-                <circle key={j} cx={436 + j * 12} cy={496} r={3.2} fill={c} />
-              ))}
-            </g>
           </>
         );
       }}

@@ -10,7 +10,7 @@ const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 // The stage order: most important first. Every line is verbatim from his descriptions.
 export const PLAN: { id: string; plate: PlateKey; also?: { label: string; href: string }; line: (i: SpikeItem) => string }[] = [
   // His line (Nov 2026).
-  { id: "project:tavi", plate: "tavi", line: () => "Tavi joins engineering standups as a voice teammate and clears small items before the meeting ends." },
+  { id: "project:tavi", plate: "tavi", also: { label: "usetavi.dev", href: "https://usetavi.dev" }, line: () => "Tavi joins engineering standups as a voice teammate and clears small items before the meeting ends." },
   // Verbatim from his résumé bullet (src/utils/karthik_thyagarajan_truth.yaml).
   { id: "work:samsung-research-america", plate: "samsung", line: () => "Co-architected Samsung's always-on AI agent orchestrator from scratch in Kotlin." },
   { id: "project:parm", plate: "parm", line: (i) => i.lede },
