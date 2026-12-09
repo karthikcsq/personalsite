@@ -1,6 +1,7 @@
 .rail {
   /* its own copy of the site tokens: the rail lives outside every page */
   --paper: #fdfcfa; --ink: #171715; --muted: #888883; --faint: #c2c0b8; --rule: rgba(23, 23, 21, 0.14); --accent: #c2462b;
+  font-family: var(--st-display), Georgia, serif;
   position: fixed;
   z-index: 20;
   left: clamp(10px, 1.4vw, 22px);

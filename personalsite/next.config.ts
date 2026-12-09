@@ -48,6 +48,11 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
+  // Photos never change under the same name (a new or edited photo gets a new
+  // file name), so browsers may keep them for a year without asking again.
+  async headers() {
+    return [{ source: "/media/photos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   // The old section pages now live as sections of the home page.
   async redirects() {
     // Old item links (e.g. /projects?item=project:tavi) go to that item's note page.

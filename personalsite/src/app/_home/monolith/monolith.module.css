@@ -54,6 +54,7 @@
 .opening { display: grid; justify-items: center; text-align: center; padding: clamp(72px, 13vh, 150px) 0 0; margin-bottom: clamp(120px, 20vh, 220px); }
 /* A photograph under the tagline, a different one each visit. One height for all, so verticals stand narrow and horizontals wide. */
 .openPhoto { --h: min(560px, 52vw); margin: clamp(56px, 10vh, 112px) 0 0; height: var(--h); width: min(calc(var(--h) * var(--r)), 100%); border-radius: 4px; overflow: hidden; background: var(--edge, #eeede8); }
+.openPhoto picture { display: contents; }
 .openPhoto img { display: block; width: 100%; height: 100%; object-fit: cover; animation: photoIn 700ms ease both; }
 @keyframes photoIn { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 640px) {

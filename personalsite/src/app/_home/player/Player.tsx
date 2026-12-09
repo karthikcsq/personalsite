@@ -58,6 +58,13 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
     [duration],
   );
 
+  // The audio isn't fetched until it's wanted (preload="none"). When a new
+  // piece is chosen to play, start loading it so loadedmetadata fires and
+  // playback begins.
+  useEffect(() => {
+    if (pending.current !== false) el.current?.load();
+  }, [rec.id]);
+
   const select = useCallback(
     (i: number, startAt?: number) => {
       const n = (i + RECORDINGS.length) % RECORDINGS.length;
@@ -103,7 +110,7 @@ export default function PlayerProvider({ children }: { children: ReactNode }) {
         key={rec.id}
         ref={el}
         src={rec.src}
-        preload="metadata"
+        preload="none"
         crossOrigin="anonymous"
         onLoadedMetadata={() => {
           if (pending.current !== false) {

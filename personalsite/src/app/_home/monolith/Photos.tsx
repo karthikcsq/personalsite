@@ -86,8 +86,10 @@ function Row({ trip, index, onOpen }: { trip: Trip; index: number; onOpen: (i: n
       <div ref={row} className={s.row} data-start={edge.start} data-end={edge.end}>
         {trip.photos.map((ph, i) => (
           <button key={ph.src} type="button" className={s.print} onClick={() => onOpen(i)} aria-label={`Open ${trip.trip} photograph ${i + 1}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ph.src} srcSet={srcSet(ph)} sizes={`${Math.ceil((320 * ph.w) / ph.h)}px`} alt={`${trip.trip}, photograph ${i + 1}`} width={ph.w} height={ph.h} loading="lazy" decoding="async" draggable={false} />
+            <picture>
+              <source type="image/avif" srcSet={srcSet(ph, "avif")} sizes={`${Math.ceil((320 * ph.w) / ph.h)}px`} />
+              <img src={ph.src} srcSet={srcSet(ph)} sizes={`${Math.ceil((320 * ph.w) / ph.h)}px`} alt={`${trip.trip}, photograph ${i + 1}`} width={ph.w} height={ph.h} loading="lazy" decoding="async" draggable={false} />
+            </picture>
           </button>
         ))}
       </div>

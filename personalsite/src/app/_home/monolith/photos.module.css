@@ -27,6 +27,7 @@
 .row:active { cursor: grabbing; }
 
 .print { all: unset; flex: none; cursor: zoom-in; transition: transform 500ms cubic-bezier(.2,.8,.2,1), box-shadow 500ms ease; }
+.print picture { display: contents; }
 .print img { display: block; height: clamp(220px, 30vh, 320px); width: auto; user-select: none; filter: saturate(0.92); transition: filter 500ms ease; }
 .print:hover { transform: translateY(-4px); }
 .print:hover img { filter: none; }

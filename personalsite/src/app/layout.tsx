@@ -10,6 +10,9 @@ const karla = Karla({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-karla",
   display: "swap",
+  // Older faces: the reading pages and the home page set their own, so these
+  // load only where something still uses them instead of on every page.
+  preload: false,
 });
 
 const sourceSerif = Source_Serif_4({
@@ -18,6 +21,7 @@ const sourceSerif = Source_Serif_4({
   style: ["normal", "italic"],
   variable: "--font-source-serif",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
