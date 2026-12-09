@@ -17,10 +17,10 @@ export const PLAN: { id: string; plate: PlateKey; also?: { label: string; href: 
   // Workshopped with him (Nov 2026).
   { id: "work:memories-ai", plate: "memories", line: () => "Built a pipeline that indexes hours of video so vision language models can search it." },
   { id: "project:repple", plate: "repple", line: (i) => i.lede },
+  { id: "work:peraton-labs", plate: "peraton", line: (i) => capitalize(verbatim(i.description, "a first-of-its-kind reinforcement learning agent for IoT malware detection", i.lede)) + "." },
   { id: "involvement:buildpurdue", plate: "buildpurdue", line: (i) => i.lede },
   // His line (Nov 2026).
   { id: "project:qkd", plate: "qkd", also: { label: "Paper", href: "https://aip.brightspotcdn.com/2d/d1/92e8ebfd41debaa238ed0e28a30e/8-riso-online.pdf" }, line: () => "We showed that a real, working quantum key distribution setup could be built using photonics for under $2,000." },
-  { id: "work:peraton-labs", plate: "peraton", line: (i) => capitalize(verbatim(i.description, "a first-of-its-kind reinforcement learning agent for IoT malware detection", i.lede)) + "." },
 ];
 
 /**
