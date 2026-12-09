@@ -16,6 +16,9 @@
 .essays { list-style: none; margin: 0; padding: 0; }
 .essays li { opacity: 0; transform: translateY(18px); transition: opacity 900ms cubic-bezier(.2,.8,.2,1), transform 1100ms cubic-bezier(.2,.8,.2,1); }
 .essays li[data-shown="true"] { opacity: 1; transform: none; }
+/* Back on the home page: no reveal, no fade-in. */
+.instant [data-reveal], .instant .quietLabel { opacity: 1; transform: none; transition: none; }
+.instant .openPhoto img { animation: none; }
 .essay { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: baseline; padding: 22px 0; }
 .essayNo { font-family: var(--st-mono), monospace; font-size: 11px; color: var(--faint); }
 .essayTitle { font-size: clamp(26px, 2.6vw, 40px); line-height: 1.05; letter-spacing: -0.022em; font-weight: 400; transition: color 200ms, transform 500ms cubic-bezier(.2,.8,.2,1); }

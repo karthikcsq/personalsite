@@ -68,6 +68,11 @@ function LivePlate({ entry }: { entry: ExhibitEntry }) {
   );
 }
 
+// Set once the home page has been shown in this tab. Coming back to it (from an
+// essay or a note) then shows everything at once instead of revealing it again,
+// so the title travelling home lands on a row that is already there.
+let shownBefore = false;
+
 const rowId = (id: string) => `work-${id.replace(/[^a-z0-9]+/gi, "-")}`;
 
 export default function Monolith({
@@ -97,9 +102,14 @@ export default function Monolith({
   }, []);
   const [encore, setEncore] = useState(false);
   const player = usePlayer();
+  const [again] = useState(() => shownBefore);
+  useEffect(() => {
+    shownBefore = true;
+  }, []);
 
   // Reveal-on-arrival for the calmer sections.
   useEffect(() => {
+    if (again) return;
     const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && (e.target as HTMLElement).setAttribute("data-shown", "true")),
@@ -107,10 +117,10 @@ export default function Monolith({
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [again]);
 
   return (
-    <main data-home className={`${st.root} ${encore ? snd.encore : ""}`}>
+    <main data-home className={`${st.root} ${encore ? snd.encore : ""} ${again ? s.instant : ""}`}>
       <header className={s.bar}>
         <h1 className={s.barName}>{name}</h1>
         <nav className={s.barLinks} aria-label="Elsewhere">
@@ -131,7 +141,7 @@ export default function Monolith({
           {essays.map((e, i) => {
             const [title] = split(e.title);
             return (
-              <li key={e.slug} data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
+              <li key={e.slug} data-reveal data-shown={again ? "true" : undefined} style={again ? undefined : { transitionDelay: `${i * 90}ms` }}>
                 <Go href={e.href} from="#writing" className={s.essay}>
                   <span>
                     <SharedTitle name={titleName(`essay:${e.slug}`)}><span className={s.essayTitle}>{title}</span></SharedTitle>
