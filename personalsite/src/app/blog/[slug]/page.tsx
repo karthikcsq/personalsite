@@ -58,30 +58,20 @@ const EMAIL = "karthik6002@gmail.com";
 
 function PostFooter({ post, newer, older }: { post: PostMeta; newer?: PostMeta; older?: PostMeta }) {
   const subject = encodeURIComponent(`Re: ${post.title}`);
+  const next = older ?? newer;
   return (
     <footer className={styles.postFooter}>
       <p className={styles.reply}>
         Thoughts, disagreements, or something I got wrong?{" "}
         <a href={`mailto:${EMAIL}?subject=${subject}`}>Email me</a>.
       </p>
-      {newer || older ? (
-        <nav className={styles.adjacent} aria-label="More writing">
-          {older ? (
-            <Link href={`/blog/${older.slug}`} className={styles.adjacentLink}>
-              <span className={styles.adjacentLabel}>← Older</span>
-              <span className={styles.adjacentTitle}>{older.title}</span>
-            </Link>
-          ) : <span />}
-          {newer ? (
-            <Link href={`/blog/${newer.slug}`} className={styles.adjacentLink} data-align="end">
-              <span className={styles.adjacentLabel}>Newer →</span>
-              <span className={styles.adjacentTitle}>{newer.title}</span>
-            </Link>
-          ) : null}
-        </nav>
-      ) : null}
-      <div className={styles.footerLinks}>
-        <Link href="/#writing">All writing</Link>
+      <div className={styles.next}>
+        {next ? (
+          <Link href={`/blog/${next.slug}`} className={styles.nextLink}>
+            <span className={styles.nextLabel}>Next</span>
+            {next.title} →
+          </Link>
+        ) : <span />}
         <RssLink />
       </div>
     </footer>
@@ -112,12 +102,11 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <CorpusArticle
-      showRss
+      plain
       back="/#writing"
       title={post.title}
       titleId={`essay:${post.slug}`}
-      meta={<><time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readingMinutes} min read</>}
-      summary={post.summary}
+      meta={<time dateTime={post.date}>{formatPostDate(post.date)}</time>}
       headings={post.headings}
       footer={<PostFooter post={post} newer={newer} older={older} />}
     >

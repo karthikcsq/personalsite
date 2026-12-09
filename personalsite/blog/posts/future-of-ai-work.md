@@ -1,7 +1,6 @@
 ---
 title: "On the Future of Work with AI"
 date: "2025-09-16"
-summary: "How AI will shape the future of work, and how humanity will actually achieve bigger and better."
 ---
 
 ## Why Write This?

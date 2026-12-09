@@ -16,7 +16,7 @@ export function PaperPage({ children }: { children: ReactNode }) {
 }
 
 export default function CorpusArticle({
-  back, title, titleId, meta, summary, media, children, showRss = false, headings = [], minTocHeadings = MIN_TOC_HEADINGS, footer,
+  back, title, titleId, meta, summary, media, children, showRss = false, headings = [], minTocHeadings = MIN_TOC_HEADINGS, footer, plain = false,
 }: {
   /** Where "← Karthik Thyagarajan" returns to on the home page. */
   back: string;
@@ -33,12 +33,14 @@ export default function CorpusArticle({
   headings?: TocHeading[];
   minTocHeadings?: number;
   footer?: ReactNode;
+  /** No rule between the heading and the text. */
+  plain?: boolean;
 }) {
   const showToc = headings.length >= minTocHeadings;
   return (
     <PageTransition>
     <PaperPage>
-      <main className={styles.article}>
+      <main className={`${styles.article} ${plain ? styles.plain : ""}`}>
         <div className={styles.actions}>
           <BackLink className={styles.back} href={back} />
           {showRss ? <span className={styles.rss}><RssLink /></span> : null}

@@ -1,7 +1,6 @@
 ---
 title: "My Trip to Silicon Valley: Insights and Innovations"
 date: "2025-03-25"
-summary: "A week in Silicon Valley opened my eyes to the future of technology, from AI and robotics to the culture of collaboration that drives innovation."
 ---
 
 This week in Silicon Valley, I had the chance to see some of the most influential companies up close and get a real sense of how technology is evolving. The trip gave me a clearer picture of where a number of industries are heading, from breakthroughs in AI and robotics to conversations with people working on these advancements. Let's break it down.

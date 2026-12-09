@@ -1,7 +1,6 @@
 ---
 title: "The AI Company I'd Love to Create"
 date: "2025-10-08"
-summary: "The AI company that I think may have either huge potential or will instantly flop. Either way, here's some non-wrapper wishful thinking for how I want to use the technology."
 ---
 
 ## Back to AI Work

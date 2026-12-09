@@ -187,15 +187,6 @@
 .reply { margin: 0; font-size: 18px; line-height: 1.6; color: var(--muted); }
 .reply a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 4px; }
 .reply a:hover { color: var(--accent); text-decoration-color: var(--accent); }
-.adjacent { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
-.adjacentLink { display: flex; flex-direction: column; gap: 8px; color: var(--ink); text-decoration: none; }
-.adjacentLink[data-align="end"] { text-align: right; }
-.adjacentLabel { font-family: var(--st-mono), monospace; font-size: 11px; letter-spacing: 0.02em; color: var(--muted); }
-.adjacentTitle { font-size: 21px; font-weight: 400; line-height: 1.2; letter-spacing: -0.015em; transition: color 200ms; }
-.adjacentLink:hover .adjacentTitle { color: var(--accent); }
-.footerLinks { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 28px; margin-top: 56px; font-size: 15px; }
-.footerLinks > a:first-child { color: var(--muted); text-decoration: none; transition: color 200ms; }
-.footerLinks > a:first-child:hover { color: var(--accent); }
 
 @media (max-width: 760px) {
   /* the achievements mark sits top right; the footer carries RSS here */
@@ -203,8 +194,7 @@
   .article { font-size: 19px; padding-bottom: 88px; }
   .heading { margin-top: 64px; }
   .content h2 { margin-top: 52px; }
-  .adjacent { grid-template-columns: 1fr; gap: 28px; }
-  .adjacentLink[data-align="end"] { text-align: left; }
+  .next { flex-direction: column; gap: 28px; }
 }
 
 /* While the music rail is showing (it's fixed at the left edge), keep the
@@ -213,3 +203,10 @@
 @media (max-width: 760px) {
   :global(html[data-rail]) .paper { padding-left: 48px; }
 }
+
+/* Essays: no rule over the text. */
+.plain .content { padding-top: 0; border-top: 0; }
+.next { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-top: 40px; }
+.nextLink { color: var(--ink); text-decoration: none; font-size: 21px; font-weight: 400; line-height: 1.25; letter-spacing: -0.015em; transition: color 200ms; }
+.nextLink:hover { color: var(--accent); }
+.nextLabel { margin-right: 14px; font-family: var(--st-mono), monospace; font-size: 11px; letter-spacing: 0.02em; color: var(--muted); }

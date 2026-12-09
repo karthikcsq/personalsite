@@ -1,7 +1,6 @@
 ---
 title: "Stability in the Age of AI"
 date: "2026-05-09"
-summary: "Why societal stability rests on stable income, and what could replace it in an age of AI."
 ---
 ## AI is coming to fruition: Why is it frightening?
 

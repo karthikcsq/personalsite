@@ -1,7 +1,6 @@
 ---
 title: "The Owl and the Sparrows: Intelligence, Control, and the Future of Human Purpose"
 date: "2026-11-03"
-summary: "Reflections on Nick Bostrom's Superintelligence: the control problem, moral responsibility, and human purpose."
 ---
 
 ## Personal Introduction & Statement of Purpose
