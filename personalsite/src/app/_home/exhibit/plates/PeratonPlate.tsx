@@ -118,6 +118,7 @@ export default function PeratonPlate() {
             <path d="M480 60V500" stroke={INK} strokeWidth={0.7} opacity={0.45} />
             {PANELS.map((panel, pi) => {
               const times = pi === 0 ? scanTime : agentTime;
+              const found = [...g.malware].filter((m) => (times.get(m) ?? Infinity) <= t).length;
               const X = (n: number) => panel.ox + g.nodes[n].x;
               const Y = (n: number) => panel.oy + g.nodes[n].y;
 
@@ -142,11 +143,15 @@ export default function PeratonPlate() {
                 ay = lerp(Y(g.path[i]), Y(g.path[j]), f);
                 trail = g.path.slice(0, i + 1).map((n, q) => `${q ? "L" : "M"}${X(n).toFixed(1)} ${Y(n).toFixed(1)}`).join("") + `L${ax.toFixed(1)} ${ay.toFixed(1)}`;
               }
+              const done = found === g.malware.size;
               const col = panel.col;
 
               return (
                 <g key={panel.label}>
                   <Caption x={panel.ox} y={86} color={INK} anchor="start" opacity={0.8}>{panel.label}</Caption>
+                  <text x={panel.ox + GW} y={86} textAnchor="end" fill={found ? MAL : INK} className="exCaption" opacity={found ? 1 : 0.6}>
+                    found <tspan className="exNum">{found}</tspan>/{g.malware.size}
+                  </text>
                   {g.edges.map(([a, b]) => (
                     <path key={`${a}-${b}`} d={`M${X(a).toFixed(1)} ${Y(a).toFixed(1)}L${X(b).toFixed(1)} ${Y(b).toFixed(1)}`} stroke={INK} strokeWidth={0.7} opacity={0.32} />
                   ))}
@@ -186,6 +191,7 @@ export default function PeratonPlate() {
                       <circle cy="-2.5" r="1.8" fill="#f7f6f2" />
                     </g>
                   ) : null}
+                  {done ? <path d={`M${panel.ox + GW - 74} 96 h${74}`} stroke={MAL} strokeWidth={1.4} /> : null}
                 </g>
               );
             })}
