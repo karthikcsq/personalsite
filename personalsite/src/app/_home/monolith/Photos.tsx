@@ -5,7 +5,7 @@
 // arrows); the page itself always scrolls normally. Click a print to see it
 // large and step through that trip.
 import { useEffect, useRef, useState } from "react";
-import { TRIPS, type Trip } from "./photos";
+import { TRIPS, type Trip } from "./trips";
 import s from "./photos.module.css";
 
 function Row({ trip, index, onOpen }: { trip: Trip; index: number; onOpen: (i: number) => void }) {
