@@ -197,7 +197,7 @@ export default function Monolith({
           })}
         </ol>
         {essays.length > WRITING_SHOWN && (
-          <button type="button" className={`${st.mono} ${s.writingToggle}`} aria-expanded={allWriting} onClick={toggleWriting}>
+          <button type="button" className={s.writingToggle} aria-expanded={allWriting} onClick={toggleWriting}>
             {allWriting ? "Less" : "More"}
           </button>
         )}
