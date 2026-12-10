@@ -58,7 +58,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 
 ## Content and data
 
-- **Essays:** `personalsite/blog/posts/*.md`. Frontmatter is `title` and `date`. Essay pages show only the date (no reading time or summary); the contents list appears when an essay has four or more headings. Raw HTML is allowed.
+- **Essays:** `personalsite/blog/posts/*.md`. Frontmatter is `title` and `date`, plus an optional `kind` shown as a subtitle under the title (e.g. "A short story"). Essay pages show only that and the date (no reading time or summary); the contents list appears when an essay has four or more headings. Raw HTML is allowed.
 - **Corpus notes:** `python-rag/rag-docs/corpus/<kind>_<slug>.md`. `src/utils/notesUtils.ts` is the registry.
   - Kinds: project, work, involvement, topic.
   - `public: false` hides a note from the site.
