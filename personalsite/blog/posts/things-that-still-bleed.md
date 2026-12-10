@@ -153,7 +153,7 @@ The live municipal camera feed for MacMillan Pier was dead, just a black box rea
 
 Rey stared at the screen, his brain working overtime to figure out the blast radius. Anyone driving out in the last two hours would have been caught. Provincetown was a small town, with no bunkers or hardened shelters, much less an advanced early-warning system.
 
-<i>“Maybe he was on the ferry.”</i> Rey thought, his head pounding with his heartbeat. He pulled up the Bay State fast-ferry schedule. The ferry to Boston wasn’t scheduled to leave until four o’clock. It was barely 2 PM.
+<i>Maybe he was on the ferry,</i> Rey thought, his head pounding with his heartbeat. He pulled up the Bay State fast-ferry schedule. The ferry to Boston wasn’t scheduled to leave until four o’clock. It was barely 2 PM.
 
 Around him, the shelter went quiet as phones began chiming with news notifications. Sharp gasps sprang up amongst the crowd. Someone started sobbing. Rey didn’t look up from his laptop. A news stream had begun playing as a popup in the corner of his screen, an anchor speaking over crisp drone footage of a cloud of black smoke rising into the clear Sunday sky.
 
