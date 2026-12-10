@@ -71,7 +71,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 ## Writing and design rules (from Karthik)
 
 - Prose visitors read must be Karthik's own words, verbatim. Don't write taglines, bios or summaries for him. New copy only with his approval, or when he asks you to draft options.
-- Upright type by default. Italics only where Karthik asks for them in a post, marked with `<i>` (as in "Things That Still Bleed"); Markdown emphasis stays upright. Fonts: Newsreader (display) and IBM Plex Mono, from `_home/fonts.ts`.
+- Upright type by default. Italics only where Karthik asks for them in a post, marked with `<i>` (as in "Things That Still Bleed"); Markdown emphasis stays upright. Fonts: Literata (display) and IBM Plex Mono, from `_home/fonts.ts`.
 - Minimal and premium, showing rather than telling.
 - Section headings use the large, light "chapter" style. No small numbered labels such as "01".
 - No scroll-jacking, pinned banners, snap scrolling, or fades over photo rows.
