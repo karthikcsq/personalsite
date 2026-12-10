@@ -5,7 +5,7 @@
   --muted: #6d665a;
   --rule: rgba(23, 23, 21, 0.16);
   --accent: #c2462b;
-  --f-display: var(--ex-display), "Fraunces", Georgia, serif;
+  --f-display: var(--ex-display), Georgia, serif;
   --f-mono: var(--ex-mono), "IBM Plex Mono", ui-monospace, monospace;
   --f-cover: var(--ex-cover), "Cormorant Garamond", Georgia, serif;
   --gutter: clamp(16px, 4vw, 56px);
