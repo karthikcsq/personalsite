@@ -106,7 +106,7 @@ export default async function BlogPostPage({ params }: Props) {
       back="/#writing"
       title={post.title}
       titleId={`essay:${post.slug}`}
-      meta={<time dateTime={post.date}>{formatPostDate(post.date)}</time>}
+      meta={<>{post.kind ? <span className={styles.dek}>{post.kind}</span> : null}<time dateTime={post.date}>{formatPostDate(post.date)}</time></>}
       headings={post.headings}
       footer={<PostFooter post={post} newer={newer} older={older} />}
     >

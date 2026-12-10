@@ -15,6 +15,8 @@ export interface PostMeta {
   title: string;
   date: string;
   summary?: string;
+  /** Optional label shown beside the title, e.g. "A short story". */
+  kind?: string;
   readingMinutes: number;
 }
 
@@ -112,6 +114,7 @@ export function getSortedPosts(): PostMeta[] {
       title: data.title,
       date: data.date,
       summary: data.summary ?? '',
+      kind: data.kind || undefined,
       readingMinutes: readingMinutes(content),
     };
   });
@@ -134,6 +137,7 @@ export async function getPostBySlug(slug: string): Promise<Post> {
     title: data.title,
     date: data.date,
     summary: data.summary ?? '',
+    kind: data.kind || undefined,
     readingMinutes: readingMinutes(content),
     contentHtml,
     headings,

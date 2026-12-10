@@ -1,6 +1,7 @@
 ---
 title: "Things That Still Bleed"
 date: "2026-12-10"
+kind: "A short story"
 ---
 
 Rey liked to gamble.
