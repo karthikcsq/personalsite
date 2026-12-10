@@ -114,7 +114,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
     - `MEET_FROM_EMAIL` sets the sender. With Gmail it must be the account itself or a verified "Send mail as" alias.
   - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`: bot check on the booking form.
   - `MEET_BASE_URL`: the origin used in email links. Defaults to the request's.
-- `python-rag/create-pinecone.py` still uses `PINECONE_API_KEY`, `PINECONE_INDEX_NAME` and `OPENAI_API_KEY` (`uv sync`, then `uv run python create-pinecone.py`; `--reset` wipes the index after a confirmation prompt). The site no longer queries Pinecone.
+- `python-rag/create-pinecone.py` is run by hand only (no CI). It uses `PINECONE_API_KEY`, `PINECONE_INDEX_NAME` and `OPENAI_API_KEY` (`uv sync`, then `uv run python create-pinecone.py`; `--reset` wipes the index after a confirmation prompt). The site no longer queries Pinecone.
 
 ## SEO
 

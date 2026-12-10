@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     // Static assets are served separately; no server code reads these files.
     // Keep them in public/ and in Git — only remove them from function traces.
-    '/*': ['./design/**/*', './public/**/*', './src/data/bm25-model.json'],
+    '/*': ['./design/**/*', './public/**/*'],
   },
   images: {
     remotePatterns: [

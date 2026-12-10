@@ -24,7 +24,6 @@ test('built content functions retain corpus without unrelated static assets', {
       assert.ok(fs.existsSync(file), `missing traced file ${file}`);
       assert.ok(!file.startsWith(path.join(root, 'design') + path.sep));
       assert.ok(!file.startsWith(path.join(root, 'public') + path.sep));
-      assert.notEqual(file, path.join(root, 'src/data/bm25-model.json'));
     }
   }
 });

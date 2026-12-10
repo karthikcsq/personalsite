@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const NON_SITE_FILES = new Set(["README.md", "personalsite/src/data/bm25-model.json"]);
+const NON_SITE_FILES = new Set(["README.md"]);
 
 // Vercel: 0 skips the build; 1 builds. Unknown history must always build.
 // Compare with the last successful deployment, not HEAD^: a push may contain
@@ -34,6 +34,6 @@ export function shouldSkipBuild({ cwd = process.cwd(), previousSha } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const skip = shouldSkipBuild({ previousSha: process.env.VERCEL_GIT_PREVIOUS_SHA });
-  console.log(skip ? "Skipping README/BM25-only changes." : "Building: site changes or unverified history.");
+  console.log(skip ? "Skipping README-only changes." : "Building: site changes or unverified history.");
   process.exitCode = skip ? 0 : 1;
 }
