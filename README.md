@@ -1,64 +1,39 @@
 # PersonalSite
 
-> My personal website and supporting scripts for docs & Pinecone integration.
+Karthik Thyagarajan's personal site: [www.karthikthyagarajan.com](https://www.karthikthyagarajan.com), hosted on Vercel.
 
-## 🚀 Live Demo
+## Layout
 
-[www.karthikthyagarajan.com](https://www.karthikthyagarajan.com)
+- `personalsite/`: the website. Next.js 16 (App Router), React 19, TypeScript and CSS modules.
+- `python-rag/rag-docs/`: the notes and data the site reads (work history, projects, involvement, topics).
+- `python-rag/create-pinecone.py`: older Pinecone tooling, run by hand only. The site no longer uses it.
 
-## 🧩 Technologies
+## What's on the site
 
-- **Frontend**: Next.js • React • TypeScript • Tailwind CSS  
-- **Docs**: Markdown under `rag-docs/`  
-- **Scripts**: Python 3.8+ (`create-pinecone.py`, `testing.py`)  
-- **Hosting**: Vercel (for the site), Pinecone (vector index)
+- `/`: one long home page with a recording to play, Writing, Work, interests and photographs.
+- `/blog/[slug]`: essays and stories, from `personalsite/blog/posts/*.md`.
+- `/notes/[kind]/[slug]`: a page for each project, role, involvement and topic, from `python-rag/rag-docs/corpus/`.
+- `/brief`: the founder brief.
+- `/meet`: booking, backed by Google Calendar.
+- `/feed.xml`, `/sitemap.xml`, `/llms.txt`.
 
-> A concise feature overview of each page and shared components in this Next.js project.
+Older pages (`/about`, `/work`, `/projects`, `/gallery`, `/blog`) redirect into sections of the home page.
 
-## 🚀 Pages & Features
+## Development
 
-### Home (`/`)
-- **Chat interface** powered by OpenAI & Pinecone RAG  
-  - Client-side form to submit questions  
-  - `POST /api/chat` embeds your query, retrieves top-K contexts, and returns the LLM’s answer  
-  - Messages rendered with ReactMarkdown  
-- First-time “menu guide” tooltip (persisted in `localStorage`)  
-- Auto-scroll to bottom on new messages  
+From `personalsite/`:
 
-### About (`/about`)
-- Responsive split layout:  
-  - **Desktop**: fixed left panel with your name; scrollable bio/quote/contact on the right  
-  - **Mobile**: single-column stacked view  
-- “Scroll to quote” arrow using `scrollToCenter`  
-- Highlights roles, interests, and an email call-to-action  
+```bash
+npm install
+npm run dev     # dev server
+npm test        # Node tests
+npm run lint
+npm run build
+```
 
-### Blog Index (`/blog`)
-- **Static build** via `getSortedPosts()` in `blogUtils.ts`  
-- Lists posts with: title (links to `/blog/[slug]`), date, and two-line summary  
+The site needs no secrets to run locally. `/meet` reads optional environment variables for Google Calendar, Postgres and email; see `AGENTS.md`.
 
-### Blog Post (`/blog/[slug]`)
-- Dynamic route rendering Markdown content (e.g. from `rag-docs/`)  
-- SEO metadata via `generateMetadata()`  
-- Displays title, date, and full post content  
-
-### Gallery (`/gallery`)
-- Client component fetches album→images JSON from `/api/gallery`  
-- Detects mobile vs. desktop for responsive layout  
-- Uses **Embla** + `next/image` for each folder’s carousel  
-- “Scroll to images” arrow via `scrollToCenter`  
-
-### Projects (`/projects`)
-- Animated **Framer Motion** cards for each project:  
-  - **Verbatim**, **FORMulator**, **QKD**, **K-means SOM**, **Quantum Racer**  
-  - Embeds (YouTube, PDFs), GitHub links, and custom styling per card  
-- “Scroll down” arrow at top  
-
-### Work (`/work`)
-- Timeline of roles defined in a `jobs` array  
-- Cards include title, company, dates, bullet-point achievements, icons, and color themes  
-- Fade-in animations on scroll (Framer Motion)  
-- Animated radial-gradient background & vertical timeline line 
-
+`AGENTS.md` has the full guide to routes, content, design rules and configuration.
 
 <!-- Daily inconsequential PersonalSite README note 2026-10-20 #1: This comment intentionally adds no product information. -->
 
