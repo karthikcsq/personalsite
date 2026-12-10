@@ -1,0 +1,182 @@
+---
+title: "Things That Still Bleed"
+date: "2026-12-10"
+---
+
+Rey liked to gamble.
+
+Not at a casino. No, Rey gambled for a living.
+
+Many didn’t work these days. Yet at the ripe age of 35, Rey was toiling away in his head. He hadn’t been in the office in about a week now. It was small, usually empty, only fitting about 15 people or so. Odd for a company valued at $4 trillion, but the world had changed, after all. Instead, Rey spent most of his time at a small café three blocks from his apartment, mostly because Jason refused to let him rot in his studio. Today, he sat, waiting for an iced chai; the sugary slop was the only vaguely cultural tie he had back to his Indian heritage from 3 generations before. Jason sat across from him at a small wooden table for two. They used to work together, but Jason had quit to spend his time learning Mandarin and playing the cello. Presently, he was drilling tones on a language app he made for himself some months prior after Rey convinced him to quit Adem, a luxury made possible since AI and advanced robotics had replaced most traditional jobs. After years of panic, the government had eventually stepped in with various iterations on Universal Basic Income. Now, 20 years later, they were on the sixth iteration.
+
+“I think,” Rey said, musingly, “I have a new prospect.” Prospects, they were called. At their core, they were just new ideas that could be tested. He looked across to Jason, who stayed glued to his phone.
+
+“Nice dude,” he responded, “Run a few hill climbs, see what you end up with.”
+
+Rey didn’t take his flippancy personally. They both knew that new prospects had slim chances of being meaningful. He pulled out his laptop, black, with silver lettering on the back: Adem. Dictating his idea to an AI, he set it running, letting it test his vague abstraction in simulations, iterating while it tried to find a significant result. Things were so easy now, especially since Adem had given him access to significantly more compute when they liquidated the server farms in Venezuela a year ago. He walked over to pick up the chai he had ordered earlier.
+
+Sipping, he thought about the newest prospect. Adem Industries had given him an opportunity: they would give you access to simulation and verification-laden AI environments, which you could use to turn domain-specific abstract thought into potential solutions or improvements. On the small scale, these were miniscule upgrades to existing tech. Rarely, though, you could touch upon new products that Adem would take in. They would handle contracts, distribution, and production, and in return, you could get payouts proportional to the revenue they made. Rey himself had landed a few windfalls over the years. When he was young, he spent every day, all day, working to get a few successful prospects. That drive fizzled as he realized that they were one in a thousand.
+
+So, gambling.
+
+Still though, he enjoyed the work, and ended up putting in a new prospect every week or so. Today, it was about micro-lattices for heat dissipation in servers. He had touched upon a new design, and hopefully his latest AI hillclimb could result in a significant improvement. He gave it about a week before they got back to him with a rejection though. No matter; after all, he had just cleared two of those from his inbox.
+
+“I’m probably gonna ferry over to Provincetown for Memorial Day,” Jason said.
+
+Rey laughed. “Look at you, taking a long weekend off from doing nothing.”
+
+“Shut up. My mom’s been guilt-tripping me for a few months now. Plus, I need to grab my old cello books. They’re probably rotting away in some bookshelf.”
+
+“Why are you not just pirating the damn things? Thought you would be on this by now.”
+
+“Paper turns better, stupid. Plus I have a bunch of old annotations and stuff in there I want to look at. Anyway, I gotta get going dude. See ya.”
+
+Rey watched as Jason slung his bag over his shoulder, ringing the chime as the door opened on his way out. Just him and his simulations now. At this point, he wouldn’t really need to monitor it; the AI would know when a significant enough result was found to send to Adem. Rey packed his bag and let the chime ring once more.
+
+***
+
+At home, Rey video called his mom. They called every week, and it felt good to see her face. He walked around his apartment as they chatted. It was small, but government housing had become significantly more comfortable over the years, and was much cheaper than paying for a private developer.
+
+They spent the first twenty minutes chit-chatting about the usual: his aunt’s knee surgery, his sister’s shedding dog, why he needed to stop drinking so much chai. Like always, his mom waited until the end of the conversation to talk about anything important.
+
+“Did your stipend clear yet?” his mom asked.
+
+“Hi Mom,” Rey sighed, “Yes, it cleared yesterday.” He placed the phone on a little stand while he began washing his dishes from the day before.
+
+“You know, they removed another 1% for the defense replenishment funding.”
+
+“Yeah Mom, I noticed. It’s like 120 bucks. Don’t worry too much about it.”
+
+“All the electronics prices are through the roof. Your uncle tried to get some wiring done for some new lights in his house, and all the contractors told him they had months of backorders on alloys for the naval swarms. It’s all just going up in smoke, too.”
+
+“Better robots than people, though, right?”
+
+“Yeah… still, when I was young the wars used to end. Now it’s just there all the time.” She paused, shaking her head. “At least you’re cooking though.”
+
+“Yep! I just started trying out some new recipes. Came out kinda terrible though because I forgot to buy all the spices that made it good, apparently.”
+
+His mom groaned, pinching the bridge of her nose. “You’re such a lazy idiot. The store is literally down the street from you. Get up and get something for once in your life please. Otherwise you’re going to make your food taste like crap again and then complain to me that cooking is too hard.”
+
+Rey chuckled and rolled his eyes. “Yes yes, don’t worry. I’ll go tonight. Love you. Bye.” He tapped the screen to end the call.
+
+***
+
+Over the next six weeks, the Boston drizzle slowly turned into clear mornings, and jackets turned to short sleeves. Rey burned through eight more dead prospects while two more UBI checks cleared, each a bit less than the one before. Jason became confident enough to speak to a sweet old cafe regular in broken Mandarin, and by the time the late May sun lit clear skies, Rey’s micro-lattice design finally cleared Adem’s verification queue.
+
+His phone chimed once on the table. An email.
+
+> **From:** noreply@adem.ai<br>
+> **Subject:** Prospect #819-ML — Verification Complete / License Executed
+>
+> Submission ID: 819-ML (Thermal Micro-Lattice Geometry)<br>
+> Status: Verified & Acquired<br>
+> Licensee Class: Tier-1 Sovereign & Perimeter Infrastructure (Code: AEGIS-7)<br>
+> Initial Advance: $420,000.00 (USD-E)<br>
+> Projected Quarterly Yield: Variable, Pending Fabrication Volume<br>
+> *Funds will clear to your linked treasury account within 24 hours. Per Section 4 of your contributor agreement, downstream deployment specifications remain proprietary to the licensee.*
+
+Rey stared at his phone screen, his thumb hovering over the trash icon out of sheer habit. His eyes locked on the fourth line in shock, not blinking, as if the decimal point would move if he did. Four hundred and twenty thousand dollars. Just about three years of UBI stipends. The familiar dull contentment in his chest was replaced by a sharp, buzzing adrenaline. He barely registered the licensee: Sovereign & Perimeter Infrastructure could mean anything from power grids to naval drone swarms, and honestly, he didn’t care. Server farms ran hot; defense arrays ran hot. Good engineering didn’t pick sides.
+
+Across the table, Jason was gesturing with a pastry, mid-sentence as he chatted away. Rey couldn’t suppress the grin that quickly spread across his face.
+
+“Dude. Jason.” Rey half-whispered across the table. “Dude!”
+
+“Hm..? What?”
+
+“How much does a good cello bow cost?” he asked, breaking into a laugh.
+
+“What? Why?” Jason replied, puzzled, the grin infecting him.
+
+“Just thinking about some early birthday presents, is all.” Rey slowly slid his phone across the table until it bumped Jason’s elbow.
+
+Jason raised a fist to cover his mouth. “Holy shit,” he whispered, his voice turning to a breathless laugh. “Which one?”
+
+“The micro-lattice from March.”
+
+“No way. Holy shit I’m so happy for you. Do you know who bought it?”
+
+“No clue, some infra people. I could not care less right now. Drinks on me the moment you’re back from P-Town. We can cook something fun.”
+
+They both sat back in their chairs in jubilant silence. Rey pumped his arms in the air and let out a quiet cheer.
+
+“Unbelievable,” Jason said, “That’s just incredible.”
+
+***
+
+The next day, Rey stood in Jason’s doorway as he zipped up his duffel bag to head out of his apartment.
+
+“So, make sure you bring back something interesting,” Rey said, “Other than your moldy sheet music. Probably has termites or something by now.”
+
+Jason hoisted his bag onto his shoulder and patted his pocket to check for his wallet. “My mom’s making lemon squares, so you can snack on those when I get back, fatass. You’d better have something interesting for me too since you’re rolling in cash.”
+
+“Yeah, yeah.” Rey walked Jason down to the curb where a sleek, driverless sedan waited for him. The sun was warm on the sidewalk, the street quiet. Jason tossed his duffel into the backseat, then rested one hand on the doorframe, pausing.
+
+“Seriously, man,” Jason said, a warm smile glowing on his face, “Congrats again. No one deserves a break more than you do.”
+
+Rey felt a sudden tightness in his throat, caught off guard by the sudden sincerity. He swallowed it down. “Yeah, well, this is a win for both of us. You deserve it for keeping me sane all these years. I’ll see you on Tuesday.” He stepped forward and dapped his friend up, patting him on the back.
+
+Through the tinted window, Rey caught a glimpse of Jason chatting away to his mom on the phone as the sedan smoothly merged into automated traffic, disappearing down the street.
+
+***
+
+Rey spent the rest of the day wandering, letting his newfound wealth sink in. He stopped by the grocery store to pick up the spices, as well as two thick ribeyes. Real beef, not the synthetic mixes that made up the UBI stores. He sat on his couch, cracked open a cold seltzer, and indulged himself in an online shopping spree. A new quarterzip, a new pair of cargo jeans, and a pair of over-ear headphones he had wanted since winter landed in his cart.
+
+He only remembered the bow when he passed by an old string shop near Back Bay, stepping inside to the smell of pine resin and varnish. He knew nothing about instruments, so he marched up to the counter and told the luthier he wanted the best bow he had. The man laid one out on a rich velvety pad.
+
+“Pernambuco,” the luthier mused. “With an ebony frog inlaid with mother-of-pearl. Mongolian horsehair. I’ll be sad to let this one go.”
+
+It was silver mounted, with a deep reddish grain. A piece of craftsmanship built for a master. Jason was amazing; there was no question about it, with recitals and weddings booked out for a year. Rey wanted his best friend to have something worthy of his passion. He paid without looking at the receipt, tucked the narrow velvet-lined box under his arm, and headed home. That night, he cooked one of the steaks, with flavor this time. Then, Rey collapsed on the couch and scrolled the night away.
+
+***
+
+By Sunday afternoon, all was quiet. From his apartment window, Rey watched the harbor glint in the sun, the white wakes of wind-washed boats dotting the bay. He had spent the morning in his new noise-canceling headphones, cleaning his tiny kitchen while hip hop blasted away at a volume too high to be safe.
+
+He felt the table rattle. Weird. He glanced over to see his phone vibrating hard, facedown. Rey reached a hand up to slide his headphones off, expecting a call — and froze as a shrill, flat tone cut through the air.
+
+His stomach dropped before he even touched the screen. He knew that sound. Rey fumbled at the phone and flipped it over, a red alert filling the screen.
+
+> **CRITICAL ALERT: MARITIME / AERIAL PERIMETER BREACH. SECTOR 4 (OUTER CAPE / PROVINCETOWN). SEEK SHELTER IMMEDIATELY.**
+
+Rey stared at the words, his brain refusing to parse them. Sector 4 was his sector. He glanced out the window as he thumbed the silence button. A sailboat tacked lazily across the harbor under a clear blue sky. Nothing. Regardless, he was worried. He headed out of his door, only to be caught in a throng of confused apartment residents shuffling down the stairs to the shelter. Alarms blared loudly as babies cried, and people shouted over each other to understand what was happening. Rey glanced at the alert again. Everything seemed fine…
+
+*Shit,* he thought, *Jason. Jason is in Provincetown.*
+
+In a hurry, he clicked on Jason’s contact and called him. Voicemail. Immediately. Whatever happened probably knocked out the satellite relay over there. He needed to figure out what happened. He sat down in the shelter and pulled out his laptop. The internet still worked here. Rey balanced the black Adem laptop on his knees, wedged between a woman clutching a carrier with a yowling cat and a teenager frantically swiping down on his phone to refresh his screen. His fingers trembled as he navigated to a public maritime telemetry aggregator, one of many open source feeds he scraped for data.
+
+*Looks like they finally got to us,* he told himself, *Probably sent a small drone to strike the satellite relay. Took down our comms.*
+
+The telemetry map loaded, and his breath caught in his throat. East of Cape Cod, the automated defense grid was a wall of solid crimson, with hundreds of friendly interceptor tracks swarming erratically, hundreds of them marked as destroyed.
+
+Rey zoomed in on the tip of the Cape.
+
+The live municipal camera feed for MacMillan Pier was dead, just a black box reading *NO SIGNAL*. He switched to an atmospheric weather satellite overlay, toggling to infrared. At the very end of the narrow strip of land, where Provincetown sat nestled in the bay, a massive, white heat signature engulfed the peninsula.
+
+Rey stared at the screen, his brain working overtime to figure out the blast radius. Anyone driving out in the last two hours would have been caught. Provincetown was a small town, with no bunkers or hardened shelters, much less an advanced early-warning system.
+
+*“Maybe he was on the ferry.”* Rey thought, his head pounding with his heartbeat. He pulled up the Bay State fast-ferry schedule. The ferry to Boston wasn’t scheduled to leave until four o’clock. It was barely 2 PM.
+
+Around him, the shelter went quiet as phones began chiming with news notifications. Sharp gasps sprang up amongst the crowd. Someone started sobbing. Rey didn’t look up from his laptop. A news stream had begun playing as a popup in the corner of his screen, an anchor speaking over crisp drone footage of a cloud of black smoke rising into the clear Sunday sky.
+
+“Analysts are calling this an unprecedented shift in asymmetric warfare,” the anchor said, his voice tight. “With their autonomous naval capacity largely depleted after the loss of their South American server infrastructure, the coalition appears to have abandoned military targets entirely and struck a civilian holiday destination.”
+
+The words hung in the air.
+
+*Abandoned military targets entirely.*
+
+Rey closed his eyes. You couldn’t hurt an automated shipyard. You couldn’t make people feel the destruction of a drone factory. If you blew up a robotic assembly line, another would spin up in a week after billing the treasury. Naval swarms didn’t get demoralized. Voters would never demand a ceasefire when nobody’s sons and daughters came home in a flag-draped box.
+
+If you were losing a war against machines, there was only one thing left that could still bleed.
+
+Rey slowly closed his laptop.
+
+***
+
+Hours later, when the all-clear alarm finally rang, the basement emptied in heavy silence. People filed back into their apartments, slowly, orderly. Rey walked into his studio and locked the door. The once warm sunlight seemed harsh, mocking, even. How could it remain so steady, so unchanged, when everything else had been turned upside down?
+
+His eyes caught the narrow velvet-lined box resting at the edge of the kitchen table. For a long moment, Rey stood in the middle of the room. The air felt heavy, and every inhale compounded the crushing weight that was filling his chest. Slowly, he walked over to set his laptop down, then unlatched the small brass clasp holding the box closed. Inside, the wood gleamed deep red against the dark velvet. He reached out and ran a finger along the length of the bow, expecting it to feel warm somehow.
+
+Trembling, he pulled out his phone. His eyes blurred with tears as he looked at Jason’s last texts: pictures with his family, baking lemon squares. *These are so good,* he had texted, *I’m not gonna be saving any of these.* They looked cozy. Warm. Happy. Rey pressed his back into the wall and let out a shaking, ragged breath. His throat burned. He slid down until he was sitting on the cold, linoleum floor, knees pulled to his chest, tears streaming down his face.
+
+A notification lit up his screen. A crisp, automated alert from Adem Industries confirming that fabrication volume on Prospect #819-ML had just been escalated to maximum capacity.
+
+Rey didn’t tap it. He turned off his phone, buried his head in his hands, and wept.
