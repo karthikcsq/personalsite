@@ -180,9 +180,6 @@ export default function Monolith({
                 <span>
                   <SharedTitle name={titleName(`essay:${e.slug}`)}><span className={s.essayTitle}>{title}</span></SharedTitle>
                 </span>
-                <span className={`${st.mono} ${s.essayMeta}`}>
-                  {e.dateLabel} · {e.readingMinutes} min
-                </span>
               </Go>
             );
             return i < WRITING_SHOWN ? (

@@ -19,12 +19,10 @@
 /* Back on the home page: no reveal, no fade-in. */
 .instant [data-reveal], .instant .quietLabel { opacity: 1; transform: none; transition: none; }
 .instant .openPhoto img { animation: none; }
-.essay { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: baseline; padding: 22px 0; }
+.essay { display: block; padding: 22px 0; }
 .essayNo { font-family: var(--st-mono), monospace; font-size: 11px; color: var(--faint); }
 .essayTitle { font-size: clamp(26px, 2.6vw, 40px); line-height: 1.05; letter-spacing: -0.022em; font-weight: 400; transition: color 200ms, transform 500ms cubic-bezier(.2,.8,.2,1); }
 .essay:hover .essayTitle { color: var(--accent); transform: translateX(6px); }
-.essayMeta { text-align: right; white-space: nowrap; opacity: 0; transition: opacity 400ms ease; }
-.essay:hover .essayMeta, .essay:focus-visible .essayMeta { opacity: 1; }
 /* The older essays, opened in place. */
 .essays li.essayMore { opacity: 1; transform: none; animation: essay-in 700ms cubic-bezier(.2,.8,.2,1) both; }
 @keyframes essay-in { from { opacity: 0; transform: translateY(12px); } }
@@ -50,8 +48,6 @@
 @media (max-width: 900px) {
   .workRow, .workRow[data-side="right"] { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .workRow[data-side="right"] .workText { order: 0; }
-  .essay { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .essayMeta { display: none; }
 }
 
 
