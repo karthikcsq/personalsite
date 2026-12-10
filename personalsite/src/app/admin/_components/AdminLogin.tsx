@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import styles from "../meet.module.css";
+import styles from "@/app/meet/meet.module.css";
 
 export default function AdminLogin({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function AdminLogin({ configured }: { configured: boolean }) {
   return (
     <div className={styles.narrow}>
       <header className={styles.heading}>
-        <h1>Bookings</h1>
+        <h1>Admin</h1>
       </header>
       {configured ? (
         <form className={styles.form} onSubmit={submit}>

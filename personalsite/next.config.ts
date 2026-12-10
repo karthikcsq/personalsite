@@ -72,6 +72,9 @@ const nextConfig: NextConfig = {
       { source: "/writing", destination: "/#writing", permanent: true },
       { source: "/gallery", destination: "/#photographs", permanent: true },
       { source: "/about", destination: "/", permanent: true },
+      // The booking dashboard moved under the general admin page.
+      { source: "/meet/admin", destination: "/admin/meet", permanent: true },
+      { source: "/meet/admin/:path*", destination: "/admin/:path*", permanent: true },
       { source: "/living-corpus-draft", destination: "/", permanent: true },
       { source: "/a2ui-draft", destination: "/", permanent: true },
     ];

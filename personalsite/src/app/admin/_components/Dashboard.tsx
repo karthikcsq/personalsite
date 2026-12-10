@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Booking, EventType, OutOfOffice, Question, QuestionType, Schedule, Settings, TimeRange, Weekday } from "@/lib/booking/types";
-import { formatRange } from "./Booker";
-import { QuestionInput } from "./QuestionInput";
+import { formatRange } from "@/app/meet/_components/Booker";
+import { QuestionInput } from "@/app/meet/_components/QuestionInput";
 import styles from "../admin.module.css";
-import meet from "../meet.module.css";
+import meet from "@/app/meet/meet.module.css";
 
 type AdminState = {
   settings: Settings;
@@ -103,12 +103,17 @@ export default function Dashboard({ googleResult }: { googleResult?: string }) {
   return (
     <>
       <div className={styles.top}>
-        <Link className={meet.back} href="/meet">
-          ← Booking page
+        <Link className={meet.back} href="/admin">
+          ← Admin
         </Link>
-        <button type="button" className={styles.act} onClick={signOut}>
-          Sign out
-        </button>
+        <span className={styles.topLinks}>
+          <Link className={meet.back} href="/meet">
+            Booking page →
+          </Link>
+          <button type="button" className={styles.act} onClick={signOut}>
+            Sign out
+          </button>
+        </span>
       </div>
       <h1 className={styles.title}>Bookings</h1>
       <div className={styles.tabs} role="tablist">

@@ -263,7 +263,7 @@ function calendarInput(base: string, b: Booking, et: EventType, settings: Settin
     return {
       ...base_,
       summary: `Pending: ${b.title} with ${b.name}`,
-      description: [`${b.name} <${b.email}>`, ...answerLines(b, et), "", `Approve or decline: ${base}/meet/admin`].join("\n"),
+      description: [`${b.name} <${b.email}>`, ...answerLines(b, et), "", `Approve or decline: ${base}/admin/meet`].join("\n"),
       attendees: [],
       withMeet: false,
     };
@@ -449,7 +449,7 @@ async function notifyBooked(base: string, b: Booking, et: EventType, config: Con
       to: settings.hostEmail,
       replyTo: b.email,
       subject: `${pending ? "Needs approval" : "New booking"}: ${b.title} with ${b.name}`,
-      text: [`${b.name} <${b.email}>`, formatWhen(b, scheduleFor(config, et).timeZone), ...answerLines(b, et), "", `${base}/meet/admin`].join("\n"),
+      text: [`${b.name} <${b.email}>`, formatWhen(b, scheduleFor(config, et).timeZone), ...answerLines(b, et), "", `${base}/admin/meet`].join("\n"),
     });
   }
 }
@@ -485,7 +485,7 @@ export async function cancelByAttendee(token: string, reason: string, base: stri
       to: config.settings.hostEmail,
       replyTo: b.email,
       subject: `Cancelled: ${b.title} with ${b.name}`,
-      text: [`${b.name} cancelled.`, formatWhen(b, b.timeZone), b.cancelReason ? `Reason: ${b.cancelReason}` : "", "", `${base}/meet/admin`].join("\n"),
+      text: [`${b.name} cancelled.`, formatWhen(b, b.timeZone), b.cancelReason ? `Reason: ${b.cancelReason}` : "", "", `${base}/admin/meet`].join("\n"),
     });
   }
   return b;

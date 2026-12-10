@@ -27,9 +27,10 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 - `/blog/[slug]`: essays from `personalsite/blog/posts/`.
 - `/notes/[kind]/[slug]`: one page per corpus file, plus `/raw` for the Markdown. Project notes show the project's video at the top and its links (from `projects.json` / `involvement.yaml`).
 - `/brief`: the founder brief.
-- `/meet`: booking (Karthik's own scheduling, in place of Cal.com). `/meet/<slug>` books a link, `/meet/manage/<token>` lets the attendee reschedule or cancel, `/meet/admin` is the dashboard. These pages are `noindex` and deliberately left out of the sitemap and `llms.txt`.
+- `/meet`: booking (Karthik's own scheduling, in place of Cal.com). `/meet/<slug>` books a link, `/meet/manage/<token>` lets the attendee reschedule or cancel. These pages are `noindex` and deliberately left out of the sitemap and `llms.txt`.
+- `/admin`: Karthik's private hub, behind `MEET_ADMIN_PASSWORD`. `/admin/views` is the page-view stats (see "Views" below), `/admin/meet` the booking dashboard. Code in `src/app/admin/`; `noindex`, not in the sitemap. The admin API stays under `/api/meet/admin/` so the Google redirect URI doesn't change.
 - `/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`.
-- Redirects: `/work`, `/projects` and `/involvement` go to `/#work`; `/writing` and `/blog` to `/#writing`; `/notes` to `/#work`; `/gallery` to `/#photographs`; `/about` to `/`. Old `?item=kind:slug` links go to that item's note page. When you remove a route, add a redirect for it.
+- Redirects: `/work`, `/projects` and `/involvement` go to `/#work`; `/writing` and `/blog` to `/#writing`; `/notes` to `/#work`; `/gallery` to `/#photographs`; `/about` to `/`; `/meet/admin` to `/admin/meet` and `/meet/admin/*` to `/admin/*`. Old `?item=kind:slug` links go to that item's note page. When you remove a route, add a redirect for it.
 - `src/proxy.ts` serves the brief as Markdown to requests that explicitly prefer `text/markdown`.
 
 ## How the home page works
@@ -78,6 +79,14 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 - Recordings show only the composer and the piece.
 - When offering design options, show at most three and recommend one.
 
+## Views
+
+- First-party view counter for every page, alongside Vercel Web Analytics (`<Analytics />` in the root layout).
+- `components/ViewTracker.tsx` (mounted in `ConditionalChrome`) posts to `/api/views` on each page, including client-side navigations, and again when the visitor leaves with active time and scroll depth. No cookies or browser storage.
+- `src/lib/views/`: `clean.ts` holds the pure rules (skipped paths, sources, bots, what counts as a read, the summary; tested in `tests/views.test.mjs`); `store.ts` writes the `page_views` table in the booking Postgres (memory without `DATABASE_URL`).
+- Visitors are a daily-salted hash of IP and browser; IPs are never stored. `/api`, `/admin` and `/meet/manage` are never counted, nor are visits while signed in to `/admin`.
+- Stats: `/admin/views`. Days are counted in `VIEWS_TZ` (default `America/New_York`).
+
 ## Booking (`/meet`)
 
 - **Code:** `src/lib/booking/`.
@@ -87,8 +96,8 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
   - `google.ts`: Karthik's Google Calendar (busy times, events with Meet links).
   - `cache.ts`: busy-time cache and rate limits (Upstash when configured, else memory).
   - `mail.ts`: Gmail SMTP (or any SMTP), else Resend.
-- **UI:** `src/app/meet/`; API under `src/app/api/meet/`.
-- **Configuration lives in the database, not the repo.** Links, working hours, time away and settings are edited in `/meet/admin`. The first run seeds one link (`/meet/30min`) and one schedule.
+- **UI:** `src/app/meet/` for visitors, `src/app/admin/meet/` and `src/app/admin/_components/Dashboard.tsx` for the dashboard; API under `src/app/api/meet/`.
+- **Configuration lives in the database, not the repo.** Links, working hours, time away and settings are edited in `/admin/meet`. The first run seeds one link (`/meet/30min`) and one schedule.
 - **Google Calendar is the source of busy time and sends the emails.** Changing a booking invalidates the busy cache.
   - A confirmed booking is a Google event with the attendee and guests invited; its description carries the reschedule/cancel link.
   - A pending booking is a hold on Karthik's calendar with no attendees. Approving it adds them, which sends the invite.
@@ -101,7 +110,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 - `next.config.ts` loads the repo-root `.env`. Variables set in Vercel take precedence. Never print or commit credentials.
 - The rest of the site needs no secrets. Its optional variables are `NEXT_PUBLIC_RECORDINGS_BASE` and `DEV_ALLOWED_ORIGINS`.
 - Booking (`/meet`) reads these. All are optional locally; set them in Vercel before using it in production.
-  - `MEET_ADMIN_PASSWORD`: unlocks `/meet/admin`. `MEET_SECRET` optionally signs sessions instead.
+  - `MEET_ADMIN_PASSWORD`: unlocks `/admin`. `MEET_SECRET` optionally signs sessions instead.
   - `DATABASE_URL` (or `POSTGRES_URL`): any Postgres. Tables are created on first use (`SCHEMA_SQL` in `store.ts`).
   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: an OAuth web client.
     - Redirect URI: `<site>/api/meet/admin/google/callback`. The site origin must be an authorised JavaScript origin, for the visitor overlay.
@@ -113,6 +122,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
     - `MEET_FROM_EMAIL` sets the sender. With Gmail it must be the account itself or a verified "Send mail as" alias.
   - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`: bot check on the booking form.
   - `MEET_BASE_URL`: the origin used in email links. Defaults to the request's.
+- Views use the same `DATABASE_URL`. Optional: `VIEWS_TZ` (days on the stats page) and `VIEWS_SALT` (visitor hashing; falls back to `MEET_SECRET` / `MEET_ADMIN_PASSWORD`).
 - `python-rag/create-pinecone.py` still uses `PINECONE_API_KEY`, `PINECONE_INDEX_NAME` and `OPENAI_API_KEY` (`uv sync`, then `uv run python create-pinecone.py`; `--reset` wipes the index after a confirmation prompt). The site no longer queries Pinecone.
 
 ## SEO

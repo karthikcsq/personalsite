@@ -8,12 +8,12 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
   if (!(await isAdmin()) || !validOAuthState(q.get("state"))) return new Response("Unauthorized", { status: 401 });
   const code = q.get("code");
-  if (!code) return Response.redirect(`${base}/meet/admin?google=denied`, 302);
+  if (!code) return Response.redirect(`${base}/admin/meet?google=denied`, 302);
   try {
     await exchangeCode(code, `${base}/api/meet/admin/google/callback`);
-    return Response.redirect(`${base}/meet/admin?google=connected`, 302);
+    return Response.redirect(`${base}/admin/meet?google=connected`, 302);
   } catch (e) {
     console.error("[meet]", e);
-    return Response.redirect(`${base}/meet/admin?google=failed`, 302);
+    return Response.redirect(`${base}/admin/meet?google=failed`, 302);
   }
 }

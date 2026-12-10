@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { adminConfigured, isAdmin } from "@/lib/booking/auth";
 import AdminLogin from "../_components/AdminLogin";
 import Dashboard from "../_components/Dashboard";
-import styles from "../meet.module.css";
+import styles from "@/app/meet/meet.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Bookings" };
