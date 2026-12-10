@@ -25,6 +25,11 @@
 .essay:hover .essayTitle { color: var(--accent); transform: translateX(6px); }
 .essayMeta { text-align: right; white-space: nowrap; opacity: 0; transition: opacity 400ms ease; }
 .essay:hover .essayMeta, .essay:focus-visible .essayMeta { opacity: 1; }
+/* The older essays, opened in place. */
+.essays li.essayMore { opacity: 1; transform: none; animation: essay-in 700ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes essay-in { from { opacity: 0; transform: translateY(12px); } }
+.writing .writingToggle { margin-top: 18px; padding: 6px 0; font-family: var(--st-mono), monospace; font-size: 11px; letter-spacing: 0.04em; color: var(--muted); cursor: pointer; transition: color 160ms ease; }
+.writing .writingToggle:hover, .writing .writingToggle:focus-visible { color: var(--accent); }
 
 /* Work: the plates, wide. */
 .work { padding: 0 0 clamp(120px, 20vh, 220px); }
@@ -73,6 +78,7 @@
 .platePlaceholder { aspect-ratio: 16 / 9; border: 1px solid var(--rule); }
 @media (prefers-reduced-motion: reduce) {
   .essays li, .quietLabel { opacity: 1; transform: none; transition: none; }
+  .essays li.essayMore { animation: none; }
 }
 
 .afterRail { padding-left: max(0px, calc(var(--rail-gutter) - max(var(--pad), calc((100vw - 1176px) / 2)))); }

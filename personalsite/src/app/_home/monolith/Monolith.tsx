@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { ExhibitEntry, ExhibitEssay, ExhibitRest } from "../exhibit/types";
 import BuildPurduePlate from "../exhibit/plates/BuildPurduePlate";
 import McpPlate from "../exhibit/plates/McpPlate";
@@ -18,6 +18,37 @@ import Photos from "./Photos";
 import Opening from "./Opening";
 import Go from "./Go";
 import { SharedTitle, titleName } from "../PageTransition";
+
+// How many essays the Writing section shows before "All".
+const WRITING_SHOWN = 5;
+
+// Whether the older essays are open, kept in sessionStorage for the visit.
+const writingOpen = (() => {
+  const key = "mo-writing-all";
+  const subs = new Set<() => void>();
+  let open = false; // used when storage is blocked
+  return {
+    subscribe(fn: () => void) {
+      subs.add(fn);
+      return () => subs.delete(fn);
+    },
+    get() {
+      try {
+        return sessionStorage.getItem(key) === "1";
+      } catch {
+        return open;
+      }
+    },
+    set(next: boolean) {
+      open = next;
+      try {
+        if (next) sessionStorage.setItem(key, "1");
+        else sessionStorage.removeItem(key);
+      } catch {}
+      subs.forEach((fn) => fn());
+    },
+  };
+})();
 import Interests from "./Interests";
 import st from "../studio/studio.module.css";
 import snd from "../sound/sound.module.css";
@@ -100,6 +131,10 @@ export default function Monolith({
       if (id) document.getElementById(rowId(id))?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
     } catch {}
   }, []);
+  // Writing shows the newest few; the rest open in place. Remembered for the
+  // visit, so coming back from an older essay finds the list still open.
+  const allWriting = useSyncExternalStore(writingOpen.subscribe, writingOpen.get, () => false);
+  const toggleWriting = () => writingOpen.set(!allWriting);
   const [encore, setEncore] = useState(false);
   const player = usePlayer();
   const [again] = useState(() => shownBefore);
@@ -140,20 +175,32 @@ export default function Monolith({
         <ol className={s.essays}>
           {essays.map((e, i) => {
             const [title] = split(e.title);
-            return (
+            const link = (
+              <Go href={e.href} from="#writing" className={s.essay}>
+                <span>
+                  <SharedTitle name={titleName(`essay:${e.slug}`)}><span className={s.essayTitle}>{title}</span></SharedTitle>
+                </span>
+                <span className={`${st.mono} ${s.essayMeta}`}>
+                  {e.dateLabel} · {e.readingMinutes} min
+                </span>
+              </Go>
+            );
+            return i < WRITING_SHOWN ? (
               <li key={e.slug} data-reveal data-shown={again ? "true" : undefined} style={again ? undefined : { transitionDelay: `${i * 90}ms` }}>
-                <Go href={e.href} from="#writing" className={s.essay}>
-                  <span>
-                    <SharedTitle name={titleName(`essay:${e.slug}`)}><span className={s.essayTitle}>{title}</span></SharedTitle>
-                  </span>
-                  <span className={`${st.mono} ${s.essayMeta}`}>
-                    {e.dateLabel} · {e.readingMinutes} min
-                  </span>
-                </Go>
+                {link}
+              </li>
+            ) : (
+              <li key={e.slug} className={s.essayMore} hidden={!allWriting}>
+                {link}
               </li>
             );
           })}
         </ol>
+        {essays.length > WRITING_SHOWN && (
+          <button type="button" className={`${st.mono} ${s.writingToggle}`} aria-expanded={allWriting} onClick={toggleWriting}>
+            {allWriting ? "Less" : "More"}
+          </button>
+        )}
       </section>
 
       <div className={s.afterRail}>
