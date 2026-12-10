@@ -72,6 +72,9 @@
 .content ol li::marker { font-family: var(--st-mono), monospace; font-size: 0.7em; color: var(--muted); }
 .content em, .content i { font-style: normal; font-weight: 520; }
 .content strong, .content b { font-weight: 620; }
+/* Explicit <i> and <b> in a post set true italic and bold (used only where the author asked for them). */
+.content i { font-style: italic; font-weight: inherit; }
+.content b { font-weight: 700; }
 .content a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 4px; overflow-wrap: anywhere; transition: color 200ms, text-decoration-color 200ms; }
 .content a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .content blockquote { margin: 1.6em 0; padding: 0 0 0 24px; border-left: 1px solid var(--ink); color: var(--muted); font-style: normal; }

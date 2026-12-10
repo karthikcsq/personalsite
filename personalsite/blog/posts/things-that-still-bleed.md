@@ -65,15 +65,15 @@ Over the next six weeks, the Boston drizzle slowly turned into clear mornings, a
 
 His phone chimed once on the table. An email.
 
-> **From:** noreply@adem.ai<br>
-> **Subject:** Prospect #819-ML — Verification Complete / License Executed
+> <b>From:</b> noreply@adem.ai<br>
+> <b>Subject:</b> Prospect #819-ML — Verification Complete / License Executed
 >
 > Submission ID: 819-ML (Thermal Micro-Lattice Geometry)<br>
 > Status: Verified & Acquired<br>
 > Licensee Class: Tier-1 Sovereign & Perimeter Infrastructure (Code: AEGIS-7)<br>
 > Initial Advance: $420,000.00 (USD-E)<br>
 > Projected Quarterly Yield: Variable, Pending Fabrication Volume<br>
-> *Funds will clear to your linked treasury account within 24 hours. Per Section 4 of your contributor agreement, downstream deployment specifications remain proprietary to the licensee.*
+> <i>Funds will clear to your linked treasury account within 24 hours. Per Section 4 of your contributor agreement, downstream deployment specifications remain proprietary to the licensee.</i>
 
 Rey stared at his phone screen, his thumb hovering over the trash icon out of sheer habit. His eyes locked on the fourth line in shock, not blinking, as if the decimal point would move if he did. Four hundred and twenty thousand dollars. Just about three years of UBI stipends. The familiar dull contentment in his chest was replaced by a sharp, buzzing adrenaline. He barely registered the licensee: Sovereign & Perimeter Infrastructure could mean anything from power grids to naval drone swarms, and honestly, he didn’t care. Server farms ran hot; defense arrays ran hot. Good engineering didn’t pick sides.
 
@@ -135,25 +135,25 @@ He felt the table rattle. Weird. He glanced over to see his phone vibrating hard
 
 His stomach dropped before he even touched the screen. He knew that sound. Rey fumbled at the phone and flipped it over, a red alert filling the screen.
 
-> **CRITICAL ALERT: MARITIME / AERIAL PERIMETER BREACH. SECTOR 4 (OUTER CAPE / PROVINCETOWN). SEEK SHELTER IMMEDIATELY.**
+> <b>CRITICAL ALERT: MARITIME / AERIAL PERIMETER BREACH. SECTOR 4 (OUTER CAPE / PROVINCETOWN). SEEK SHELTER IMMEDIATELY.</b>
 
 Rey stared at the words, his brain refusing to parse them. Sector 4 was his sector. He glanced out the window as he thumbed the silence button. A sailboat tacked lazily across the harbor under a clear blue sky. Nothing. Regardless, he was worried. He headed out of his door, only to be caught in a throng of confused apartment residents shuffling down the stairs to the shelter. Alarms blared loudly as babies cried, and people shouted over each other to understand what was happening. Rey glanced at the alert again. Everything seemed fine…
 
-*Shit,* he thought, *Jason. Jason is in Provincetown.*
+<i>Shit,</i> he thought, <i>Jason. Jason is in Provincetown.</i>
 
 In a hurry, he clicked on Jason’s contact and called him. Voicemail. Immediately. Whatever happened probably knocked out the satellite relay over there. He needed to figure out what happened. He sat down in the shelter and pulled out his laptop. The internet still worked here. Rey balanced the black Adem laptop on his knees, wedged between a woman clutching a carrier with a yowling cat and a teenager frantically swiping down on his phone to refresh his screen. His fingers trembled as he navigated to a public maritime telemetry aggregator, one of many open source feeds he scraped for data.
 
-*Looks like they finally got to us,* he told himself, *Probably sent a small drone to strike the satellite relay. Took down our comms.*
+<i>Looks like they finally got to us,</i> he told himself, <i>Probably sent a small drone to strike the satellite relay. Took down our comms.</i>
 
 The telemetry map loaded, and his breath caught in his throat. East of Cape Cod, the automated defense grid was a wall of solid crimson, with hundreds of friendly interceptor tracks swarming erratically, hundreds of them marked as destroyed.
 
 Rey zoomed in on the tip of the Cape.
 
-The live municipal camera feed for MacMillan Pier was dead, just a black box reading *NO SIGNAL*. He switched to an atmospheric weather satellite overlay, toggling to infrared. At the very end of the narrow strip of land, where Provincetown sat nestled in the bay, a massive, white heat signature engulfed the peninsula.
+The live municipal camera feed for MacMillan Pier was dead, just a black box reading <i>NO SIGNAL</i>. He switched to an atmospheric weather satellite overlay, toggling to infrared. At the very end of the narrow strip of land, where Provincetown sat nestled in the bay, a massive, white heat signature engulfed the peninsula.
 
 Rey stared at the screen, his brain working overtime to figure out the blast radius. Anyone driving out in the last two hours would have been caught. Provincetown was a small town, with no bunkers or hardened shelters, much less an advanced early-warning system.
 
-*“Maybe he was on the ferry.”* Rey thought, his head pounding with his heartbeat. He pulled up the Bay State fast-ferry schedule. The ferry to Boston wasn’t scheduled to leave until four o’clock. It was barely 2 PM.
+<i>“Maybe he was on the ferry.”</i> Rey thought, his head pounding with his heartbeat. He pulled up the Bay State fast-ferry schedule. The ferry to Boston wasn’t scheduled to leave until four o’clock. It was barely 2 PM.
 
 Around him, the shelter went quiet as phones began chiming with news notifications. Sharp gasps sprang up amongst the crowd. Someone started sobbing. Rey didn’t look up from his laptop. A news stream had begun playing as a popup in the corner of his screen, an anchor speaking over crisp drone footage of a cloud of black smoke rising into the clear Sunday sky.
 
@@ -161,7 +161,7 @@ Around him, the shelter went quiet as phones began chiming with news notificatio
 
 The words hung in the air.
 
-*Abandoned military targets entirely.*
+<i>Abandoned military targets entirely.</i>
 
 Rey closed his eyes. You couldn’t hurt an automated shipyard. You couldn’t make people feel the destruction of a drone factory. If you blew up a robotic assembly line, another would spin up in a week after billing the treasury. Naval swarms didn’t get demoralized. Voters would never demand a ceasefire when nobody’s sons and daughters came home in a flag-draped box.
 
@@ -175,7 +175,7 @@ Hours later, when the all-clear alarm finally rang, the basement emptied in heav
 
 His eyes caught the narrow velvet-lined box resting at the edge of the kitchen table. For a long moment, Rey stood in the middle of the room. The air felt heavy, and every inhale compounded the crushing weight that was filling his chest. Slowly, he walked over to set his laptop down, then unlatched the small brass clasp holding the box closed. Inside, the wood gleamed deep red against the dark velvet. He reached out and ran a finger along the length of the bow, expecting it to feel warm somehow.
 
-Trembling, he pulled out his phone. His eyes blurred with tears as he looked at Jason’s last texts: pictures with his family, baking lemon squares. *These are so good,* he had texted, *I’m not gonna be saving any of these.* They looked cozy. Warm. Happy. Rey pressed his back into the wall and let out a shaking, ragged breath. His throat burned. He slid down until he was sitting on the cold, linoleum floor, knees pulled to his chest, tears streaming down his face.
+Trembling, he pulled out his phone. His eyes blurred with tears as he looked at Jason’s last texts: pictures with his family, baking lemon squares. <i>These are so good,</i> he had texted, <i>I’m not gonna be saving any of these.</i> They looked cozy. Warm. Happy. Rey pressed his back into the wall and let out a shaking, ragged breath. His throat burned. He slid down until he was sitting on the cold, linoleum floor, knees pulled to his chest, tears streaming down his face.
 
 A notification lit up his screen. A crisp, automated alert from Adem Industries confirming that fabrication volume on Prospect #819-ML had just been escalated to maximum capacity.
 
