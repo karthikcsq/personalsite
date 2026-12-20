@@ -2,5 +2,6 @@
 .brief h3 { margin: 48px 0 10px; font-size: 25px; font-weight: 420; line-height: 1.2; letter-spacing: -0.02em; }
 .brief ul { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: -4px 0 8px; padding: 0; list-style: none; font-size: 16px; }
 .brief li { margin: 0; padding: 0; }
+.brief > section > div > p:nth-last-child(-n+2) { text-indent: 0; }
 .brief > section > div > p:last-child { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 16px; color: var(--muted); }
 .brief > section > div > p:nth-last-child(2) { margin-top: 40px; }

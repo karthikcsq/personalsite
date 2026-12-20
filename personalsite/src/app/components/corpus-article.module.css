@@ -29,7 +29,8 @@
 /* One reading column, always centred. A contents list, when there is one,
    sits in the empty margin to its left and never moves the text. */
 .article {
-  width: min(100%, 680px);
+  --reading-width: 780px;
+  width: min(100%, var(--reading-width));
   margin: 0 auto;
   padding: 28px 0 120px;
   font-size: 20px;
@@ -65,7 +66,8 @@
 .content h3 { margin: 44px 0 12px; font-size: 23px; font-weight: 450; line-height: 1.25; letter-spacing: -0.015em; }
 .content h4 { margin: 36px 0 10px; font-size: 20px; font-weight: 550; line-height: 1.35; }
 .content > div > :first-child, .content > :first-child { margin-top: 0; }
-.content p { margin: 0 0 1.05em; }
+.content p { margin: 0 0 1.05em; text-indent: 2em; }
+.content :is(blockquote, li, td, th, figcaption) p { text-indent: 0; }
 .content ul, .content ol { margin: 0 0 1.05em; padding-left: 1.3em; }
 .content ul { list-style: disc; }
 .content ol { list-style: decimal; }
@@ -160,7 +162,7 @@
 .tocInline li[data-level="3"] a { color: var(--muted); }
 .tocInline + .content { margin-top: 0; }
 
-@media (min-width: 1200px) {
+@media (min-width: 1320px) {
   .tocRail {
     display: block;
     position: absolute;
@@ -168,7 +170,7 @@
     bottom: 0;
     right: calc(100% + 56px);
     /* the margin's width, less the gap and the page gutter, at most 220px */
-    width: min(220px, calc((100vw - 680px) / 2 - 56px - var(--pad)));
+    width: min(220px, calc((100vw - var(--reading-width)) / 2 - 56px - var(--pad)));
   }
   .tocInline { display: none; }
   .tocInline + .content { margin-top: clamp(48px, 8vh, 80px); }
