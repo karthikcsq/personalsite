@@ -192,15 +192,20 @@ Still, there were enough tribulations that he couldn't just get away with nappin
 
 And the grid dropped every afternoon now.
 
-Staring out the dusty window, Simón watched the brownout roll through the beachfront town. Billboards flickered on and off, fluorescent store lights dimmed to a faint glow, and red indicator lights flicked on as elevators stalled. Months ago, the frequent losses of power caused uproar amongst residents. There even used to be alarms. He remembered when the grocery stores around him all unexpectedly lost weeks of stock overnight — the food prices still had not come down since. Today, Simón just grumbled in frustration and hoped that all the systems stayed intact.<br>
+Staring out the dusty window, Simón watched the brownout roll through the beachfront town. Billboards flickered on and off, fluorescent store lights dimmed to a faint glow, and red indicator lights flicked on as elevators stalled. Months ago, the frequent losses of power caused uproar amongst residents. There even used to be alarms. He remembered when the grocery stores around him all unexpectedly lost weeks of stock overnight — the food prices still had not come down since. Today, Simón just grumbled in frustration and hoped that all the systems stayed intact.
+
 Down by the port, the massive container cranes stayed stationary against the sky, their steel booms locked in place. He hadn't seen a ship in weeks. Resources were going to more important endeavors. Out past the sandbars, where the automated defenses sat half submerged, floating on the waves, a dull gray plume of exhaust slowly rose into the air as an interceptor launched over the horizon. Simón's ears echoed with a flat thud rolling across the water. Nobody on the train even looked up from their phones.
 
 Prioritization.
 
-Beside Simón, a young lady scrolled through her feed for the day. At low volume, he could just make out the faint sounds against the hum of the train.<br>
-<i>“The Northern Bloc has just rejected the fourth ceasefire proposal, as subsea strikes contin—”</i><br>
-She scrolled.<br>
-Simón exhaled through his nose and looked back out over the water. The lifeless, imposing desalination plant’s twin stacks stood cold against the sky. He didn't see steam anymore. He knew the math. Everyone in Fortaleza did. You didn't need to conquer a country anymore when you could just destroy their machines. For three years, the northern swarms had been methodically chewing through the coalition’s power plants, alloy foundries, and server hubs, knocking them offline one by one until there would be nothing left to bargain with.<br>
+Beside Simón, a young lady scrolled through her feed for the day. At low volume, he could just make out the faint sounds against the hum of the train.
+
+<i>“The Northern Bloc has just rejected the fourth ceasefire proposal, as subsea strikes <span style="white-space: nowrap">contin—”</span></i>
+
+She scrolled.
+
+Simón exhaled through his nose and looked back out over the water. The lifeless, imposing desalination plant’s twin stacks stood cold against the sky. He didn't see steam anymore. He knew the math. Everyone in Fortaleza did. You didn't need to conquer a country anymore when you could just destroy their machines. For three years, the northern swarms had been methodically chewing through the coalition’s power plants, alloy foundries, and server hubs, knocking them offline one by one until there would be nothing left to bargain with.
+
 Already, his monthly stipend from the government didn't cut it. Even stacked on top of his transit pay, it barely bought what a single deposit had two years ago; back home, his wife had already started turning the water heater off between mornings and rationing the AC to a single bedroom. Soon enough, Washington would slide a lopsided resource and compute treaty across the table, and Brazil would sign it just to turn the lights back on.
 
 Attrition.
@@ -209,12 +214,13 @@ When the news of Provincetown had broken a week ago, Simón had barely been dist
 
 Desperation.
 
-His tablet chimed in his lap. <i>Probably a routine diagnostic ping from central dispatch,</i> Simón thought, tapping the screen, expecting to see another warning ping about a voltage drop. Instead, a high-priority administrative override flashed across the display in flat, bureaucratic text:<br>
+His tablet chimed in his lap. <i>Probably a routine diagnostic ping from central dispatch,</i> Simón thought, tapping the screen, expecting to see another warning ping about a voltage drop. Instead, a high-priority administrative override flashed across the display in flat, bureaucratic text:
+
 <b>ALL COASTAL CORRIDOR EXPRESS SCHEDULES SUSPENDED EFFECTIVE IMMEDIATELY. MAINTAIN LOCAL STATION DWELL TIMES.</b>
 
 Simón frowned, his thumb hovering over the glass. Protocol usually dictated the opposite whenever long-range radar picked up enemy activity over the Atlantic; dump the local stops, run the trains express inland toward concrete tunnels under the central ridge, and clear out the shoreline before the coastal guns even made an appearance. He had had to direct people to get through two such operations in the past, and they always went smoothly. They were all precautionary, of course; usually the interceptors dealt with any potential attacks far out enough that the Fortaleza residents barely noticed.
 
-<i>It must be something else, then.</i> Simón confirmed, leaning back in his seat. Maybe they were finally taking down the express lines to save power for emergencies. It was bound to happen eventually, but still, it raised questions about—
+<i>It must be something else, then.</i> Simón confirmed, leaning back in his seat. Maybe they were finally taking down the express lines to save power for emergencies. It was bound to happen eventually, but still, it raised questions <span style="white-space: nowrap">about—</span>
 
 A loud crack shattered the air outside the window. Out past the breakwater, all four coastal defense batteries suddenly erupted at once, stitching thick white trails of smoke into the clear afternoon sky. They weren't firing in measured bursts, but in a frantic, overlapping roar that rattled the glass in its frame. Simón gripped the steel handrail beside the train door, waiting for the city's evacuation siren to rip through the air.
 
