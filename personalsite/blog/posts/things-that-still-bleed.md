@@ -181,3 +181,59 @@ Trembling, he pulled out his phone. His eyes blurred with tears as he looked at 
 A notification lit up his screen. A crisp, automated alert from Adem Industries confirming that fabrication volume on Prospect #819-ML had just been escalated to maximum capacity.
 
 Rey didn’t tap it. He turned off his phone, buried his head in his hands, and wept.
+
+## <b>Part 2</b>
+
+&emsp;&emsp;Simón kept a rag in his back pocket, even though the trains didn't need much wiping down these days.
+
+&emsp;&emsp;The Fortaleza coastal line ran itself for the most part. The elevated rail line traced a wide arc on powerful steel beams driven deep into the Atlantic coast. It rode smoothly on magnetic bearings, carrying two hundred commuters with no driver. In theory, Simón’s title was Corridor Operations Technician, one of the few humans the municipal transit authority still kept on payroll in case a salt-corroded sensor threw a fault, or a passenger dropped something onto the third rail. In practice, Simón mostly rode the rail back and forth, sitting in the front of the car while monitoring a diagnostic tablet in his lap, listening to the inverters humming as he gazed out over the blue ocean. He had the habit of constantly humming a tune, one that, even in the age of noise canceling headphones, had continued earning him annoyed glances and sighs. The train provided a beautifully harmonious B-flat tone that he hummed alongside, a bass to support his frivolous noises.
+
+Still, there were enough tribulations that he couldn't just get away with napping all day. Lately, he had been fighting to keep the air conditioning units running every time the city grid dipped.
+
+And the grid dropped every afternoon now.
+
+Staring out the dusty window, Simón watched the brownout roll through the beachfront town. Billboards flickered on and off, fluorescent store lights dimmed to a faint glow, and red indicator lights flicked on as elevators stalled. Months ago, the frequent losses of power caused uproar amongst residents. There even used to be alarms. He remembered when the grocery stores around him all unexpectedly lost weeks of stock overnight — the food prices still had not come down since. Today, Simón just grumbled in frustration and hoped that all the systems stayed intact.<br>
+Down by the port, the massive container cranes stayed stationary against the sky, their steel booms locked in place. He hadn't seen a ship in weeks. Resources were going to more important endeavors. Out past the sandbars, where the automated defenses sat half submerged, floating on the waves, a dull gray plume of exhaust slowly rose into the air as an interceptor launched over the horizon. Simón's ears echoed with a flat thud rolling across the water. Nobody on the train even looked up from their phones.
+
+Prioritization.
+
+Beside Simón, a young lady scrolled through her feed for the day. At low volume, he could just make out the faint sounds against the hum of the train.<br>
+<i>“The Northern Bloc has just rejected the fourth ceasefire proposal, as subsea strikes contin—”</i><br>
+She scrolled.<br>
+Simón exhaled through his nose and looked back out over the water. The lifeless, imposing desalination plant’s twin stacks stood cold against the sky. He didn't see steam anymore. He knew the math. Everyone in Fortaleza did. You didn't need to conquer a country anymore when you could just destroy their machines. For three years, the northern swarms had been methodically chewing through the coalition’s power plants, alloy foundries, and server hubs, knocking them offline one by one until there would be nothing left to bargain with.<br>
+Already, his monthly stipend from the government didn't cut it. Even stacked on top of his transit pay, it barely bought what a single deposit had two years ago; back home, his wife had already started turning the water heater off between mornings and rationing the AC to a single bedroom. Soon enough, Washington would slide a lopsided resource and compute treaty across the table, and Brazil would sign it just to turn the lights back on.
+
+Attrition.
+
+When the news of Provincetown had broken a week ago, Simón had barely been disturbed. He had been sitting at his kitchen table during a scheduled blackout, his wife and two kids lazing on the couch behind him as they awaited the TV turning back on. He had stared at his phone as it played crisp drone footage from an international feed. A port town he never knew sat engulfed in flame and smoke. What were they to do instead? They had offered concessions, surrendered disputed maritime zones, tried to sign preliminary treaties. None of it mattered when the North’s voters never missed a meal, never lost power, never buried their families. Life here was becoming scarce. Soon, Brazil would be gutted. Someone had to remind Washington that real people still suffered in war.
+
+Desperation.
+
+His tablet chimed in his lap. <i>Probably a routine diagnostic ping from central dispatch,</i> Simón thought, tapping the screen, expecting to see another warning ping about a voltage drop. Instead, a high-priority administrative override flashed across the display in flat, bureaucratic text:<br>
+<b>ALL COASTAL CORRIDOR EXPRESS SCHEDULES SUSPENDED EFFECTIVE IMMEDIATELY. MAINTAIN LOCAL STATION DWELL TIMES.</b>
+
+Simón frowned, his thumb hovering over the glass. Protocol usually dictated the opposite whenever long-range radar picked up enemy activity over the Atlantic; dump the local stops, run the trains express inland toward concrete tunnels under the central ridge, and clear out the shoreline before the coastal guns even made an appearance. He had had to direct people to get through two such operations in the past, and they always went smoothly. They were all precautionary, of course; usually the interceptors dealt with any potential attacks far out enough that the Fortaleza residents barely noticed.
+
+<i>It must be something else, then.</i> Simón confirmed, leaning back in his seat. Maybe they were finally taking down the express lines to save power for emergencies. It was bound to happen eventually, but still, it raised questions about—
+
+A loud crack shattered the air outside the window. Out past the breakwater, all four coastal defense batteries suddenly erupted at once, stitching thick white trails of smoke into the clear afternoon sky. They weren't firing in measured bursts, but in a frantic, overlapping roar that rattled the glass in its frame. Simón gripped the steel handrail beside the train door, waiting for the city's evacuation siren to rip through the air.
+
+He waited.
+
+It never went off.
+
+The guns stopped as abruptly as they started, not tapering off, but dying mid-barrage, leaving a faint haze against the sky. Beneath Simón's boots, the B-flat hum of the inverters pitched down and went silent. The train glided to a smooth halt directly alongside the coastal platform. Around him, the quiet finally broke. Commuters stood up, craning their necks towards the window, voices rising in confusion. The woman beside him shoved her phone into her pocket and repeatedly started jamming her thumb into the door's manual release. Nothing. They were shut in.
+
+Simón looked down at the diagnostic tablet in his lap. Before he could tap the emergency override, the maintenance screen wiped clean. A single line of flat, automated text replaced it:
+
+<b>TRANSIT CORRIDOR LOCKED. OVERRIDE: MINISTRY OF DEFENSE.</b>
+
+The carriage went dead silent. Simón raised his eyes outside the window, where dozens of small camera drones dotted the air. His heartbeat replaced the sound of people whispering in hushed tones, booming in his ears as he numbly swiped onto news networks. The feed flickered, buffered once, and snapped live. He was looking at Fortaleza. He saw their train, parked right in front of a subsea relay bunker. In the bottom corner, a neat ticker scrolled across the screen, showing the exact civilian count in the town. A timestamp ticked upward in bright white digits. He remembered.
+
+<i>Someone had to remind the North that real people still suffered in war.</i>
+
+Now, staring up at the hovering camera drones with their faint green lights blinking against the blue sky, Simón stopped waiting for the sirens. The factories were empty; the batteries were dry. They had parked the train beside the relay bunker on purpose, trading two hundred trapped commuters for a live broadcast. Horrifyingly, Simón realized that they wanted the whole world to watch while their drone swarms followed through with the one atrocity they had thought the new robotic wars would eliminate.
+
+High above the horizon, beyond the cold twin stacks of the desalination plant, a low, metallic roar began to bleed through the glass. Dozens of dark specks dropped out of the clear afternoon sky, angling straight toward the relay bunker.
+
+Simón closed his eyes and began to hum softly. This time, there was no B-flat to support him.
