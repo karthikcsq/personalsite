@@ -194,7 +194,9 @@ Still, he couldn’t quite get away with napping all day. Lately, he’d been fi
 
 Staring out the dusty window, Simón watched the brownout roll through the beachfront town. Billboards flickered on and off, fluorescent store lights dimmed to a faint glow, and red indicator lights flicked on as elevators stalled. A few months ago, every time the power went out there’d be an uproar, and for a while they’d even had alarms. He remembered when the grocery stores around him had all lost weeks of stock overnight. Food prices still hadn’t come down, but these days Simón just grumbled and hoped that all the systems stayed intact.
 
-Down by the port, the massive container cranes stood still against the sky, their steel booms locked in place. He hadn’t seen a ship in weeks now that all the resources were going to more important endeavors. Prioritization, they called it. Out past the sandbars, where the automated defenses sat half submerged in the waves, an interceptor launched over the horizon, leaving a dull gray plume of exhaust in the air. Nobody on the train even looked up from their phones when the flat thud rolled across the water.
+Down by the port, the massive container cranes stood still against the sky, their steel booms locked in place. He hadn’t seen a ship in weeks now that all the resources were going to more important endeavors. Out past the sandbars, where the automated defenses sat half submerged in the waves, an interceptor launched over the horizon, leaving a dull gray plume of exhaust in the air. Nobody on the train even looked up from their phones when the flat thud rolled across the water.
+
+Prioritization.
 
 Beside Simón, a young lady was scrolling through her feed with the volume just loud enough for him to make out what was being said over the hum of the train.
 
@@ -202,13 +204,17 @@ Beside Simón, a young lady was scrolling through her feed with the volume just 
 
 She scrolled on, and Simón exhaled through his nose and looked back out over the water at the twin stacks of the desalination plant. He couldn’t remember the last time he’d seen steam coming out of either one.
 
-By now, Simón knew the math of attrition as well as anyone else in Fortaleza. You didn’t need to conquer a country anymore when you could just destroy its machines. For three years, the northern swarms had been methodically chewing through the coalition’s power plants, alloy foundries, and server hubs, knocking them offline one by one until there would be nothing left to bargain with.
+By now, Simón knew the math as well as anyone else in Fortaleza. You didn’t need to conquer a country anymore when you could just destroy its machines. For three years, the northern swarms had been methodically chewing through the coalition’s power plants, alloy foundries, and server hubs, knocking them offline one by one until there would be nothing left to bargain with.
 
 Even with his transit pay added in, his monthly stipend from the government barely bought what a single deposit had two years ago. Back home, his wife had started turning the water heater off between mornings and rationing the AC to a single bedroom. At this rate, Washington would soon slide a lopsided resource and compute treaty across the table, and Brazil would sign it just to turn the lights back on.
 
+Attrition.
+
 When the news of Provincetown broke a week ago, it had barely disturbed him. He’d been sitting at his kitchen table during a scheduled blackout, his wife and two kids lazing on the couch behind him waiting for the TV to come back on. On his phone, an international feed was playing crisp drone footage of a port town he’d never heard of, engulfed in flames and smoke.
 
-He knew it was an act of desperation, but what were they supposed to do instead? They’d offered concessions, surrendered disputed maritime zones and tried to sign preliminary treaties, but none of it mattered as long as the North’s voters never missed a meal, never lost power and never had to bury their families. By the time any of them noticed how little was left here, Brazil would be gutted. Someone had to remind Washington that real people still suffered in war.
+What were they to do instead? They’d offered concessions, surrendered disputed maritime zones and tried to sign preliminary treaties, but none of it mattered as long as the North’s voters never missed a meal, never lost power and never had to bury their families. By the time any of them noticed how little was left here, Brazil would be gutted. Someone had to remind Washington that real people still suffered in war.
+
+Desperation.
 
 <i>Probably a routine diagnostic ping from central dispatch,</i> Simón thought when the tablet chimed in his lap. He tapped the screen expecting another warning about a voltage drop, but a high-priority administrative override flashed across the display instead.
 
