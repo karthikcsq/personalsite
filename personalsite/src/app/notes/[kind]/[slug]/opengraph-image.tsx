@@ -15,6 +15,5 @@ export default async function NoteOpengraphImage({ params }: { params: Promise<{
   return renderArticleCard({
     kicker: note ? `${noteKindLabel(note.kind)} notes` : "Notes",
     title: note?.title ?? "Notes",
-    subtitle: note?.summary,
   });
 }

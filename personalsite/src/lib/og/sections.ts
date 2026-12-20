@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 
-// One place for each section's share copy. Both the page metadata and the
-// section's opengraph-image.tsx read from here, so the preview text and the
-// card always agree. `description` feeds search and link previews; `blurb` is
-// the shorter line on the card itself, which already shows the name.
+// Section titles and descriptions for page metadata and share cards.
 
 export const SITE_NAME = "Karthik Thyagarajan";
 
