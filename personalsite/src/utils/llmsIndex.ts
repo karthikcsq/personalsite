@@ -1,4 +1,5 @@
 import { collection } from "@/data/collection";
+import { GAME } from "@/data/game";
 import { founderBriefMarkdown } from "@/lib/living-corpus/founderBrief";
 import { corpusItemHref } from "@/lib/living-corpus/links";
 import { getJobsFromYaml } from "@/utils/jobUtils";
@@ -157,6 +158,7 @@ function render(): string {
   if (projects.length) {
     out.push("## Projects");
     out.push("");
+    out.push(line({ title: GAME.title, meta: GAME.meta, summary: "A short game by Karthik Thyagarajan.", url: `${SITE}${GAME.href}` }));
     for (const project of projects) {
       out.push(
         line({

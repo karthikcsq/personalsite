@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GAME } from "@/data/game";
 import { getSortedPosts } from "@/utils/blogUtils";
 import { getAllNotes, noteHref } from "@/utils/notesUtils";
 
@@ -14,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     [
       { url: `${SITE}/`, changeFrequency: "weekly", priority: 1 },
       { url: `${SITE}/brief`, changeFrequency: "monthly", priority: 0.8 },
+      { url: `${SITE}${GAME.href}`, changeFrequency: "monthly", priority: 0.7 },
       { url: `${SITE}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     ] satisfies MetadataRoute.Sitemap
   ).map((r) => ({ ...r, lastModified: now }));

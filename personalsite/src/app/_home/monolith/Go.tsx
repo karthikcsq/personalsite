@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import { GAME } from "@/data/game";
 
 // Links inside the site navigate in place (the music keeps playing);
 // everything else is an ordinary link.
 export default function Go({ href, from, onClick, ...rest }: ComponentProps<"a"> & { href: string; from?: string }) {
-  if (!href.startsWith("/")) return <a href={href} onClick={onClick} {...rest} />;
+  if (!href.startsWith("/") || href === GAME.href) return <a href={href} onClick={onClick} {...rest} />;
   return (
     <Link
       href={href}

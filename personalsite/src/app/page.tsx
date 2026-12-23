@@ -9,6 +9,7 @@ import Monolith from "@/app/_home/monolith/Monolith";
 import ms from "@/app/_home/monolith/monolith.module.css";
 import { photoScript } from "@/app/_home/monolith/openingPhotos";
 import PageTransition from "@/app/_home/PageTransition";
+import { GAME } from "@/data/game";
 import { founderBrief } from "@/lib/living-corpus/founderBrief";
 import { buildLlmsIndex } from "@/utils/llmsIndex";
 
@@ -89,7 +90,7 @@ export default async function Page() {
       <script type="text/markdown" id="site-index" data-canonical="/llms.txt" dangerouslySetInnerHTML={{ __html: escapeForScript(buildLlmsIndex()) }} />
       <PageTransition>
       <div className={`${display.variable} ${mono.variable} ${ms.labels}`}>
-        <Monolith interests={interestSections()} name={data.name} tagline={data.tagline} links={data.links} work={work} essays={essays} rest={rest} />
+        <Monolith interests={interestSections()} name={data.name} tagline={data.tagline} links={data.links} work={work} essays={essays} rest={[GAME, ...rest]} />
       </div>
       </PageTransition>
     </>

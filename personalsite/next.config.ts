@@ -53,6 +53,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/media/photos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
   },
+  // The game is a single static file.
+  async rewrites() {
+    return [{ source: "/outside-intended-scope", destination: "/outside-intended-scope/index.html" }];
+  },
   // The old section pages now live as sections of the home page.
   async redirects() {
     // Old item links (e.g. /projects?item=project:tavi) go to that item's note page.
