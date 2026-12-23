@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CorpusArticle from "@/app/components/CorpusArticle";
 
-const UPDATED = "November 30, 2026";
+const UPDATED = "December 22, 2026";
 const CONTACT = "karthik6002@gmail.com";
 
 export const metadata: Metadata = {
@@ -29,8 +29,8 @@ export default function PrivacyPage() {
       <h2>Browsing</h2>
       <p>
         The site uses Vercel Analytics to count page views. It doesn&rsquo;t set advertising cookies or track you
-        across other sites. Your IP address is used briefly to rate-limit the booking form, so it can&rsquo;t be
-        flooded.
+        across other sites. Your IP address is used briefly to rate-limit the booking form and the game&rsquo;s
+        notes, so they can&rsquo;t be flooded.
       </p>
 
       <h2>Booking a meeting</h2>
@@ -40,6 +40,13 @@ export default function PrivacyPage() {
         on Karthik&rsquo;s Google Calendar, which sends you the invitation, and to let you reschedule or cancel
         through your private link. Bookings are kept so Karthik can see his past meetings. Ask and he&rsquo;ll
         delete yours.
+      </p>
+
+      <h2>Playing Outside Intended Scope</h2>
+      <p>
+        Notes you write in the game are stored and may be shown to other players, without your name or anything
+        else about you. Your IP address is used briefly to limit how many can be sent. To have a note removed,
+        email the address below.
       </p>
 
       <h2>Google Calendar</h2>
@@ -66,7 +73,7 @@ export default function PrivacyPage() {
 
       <h2>Who else sees it</h2>
       <p>
-        The site runs on Vercel, and bookings are stored in a Neon Postgres database. Those services process data
+        The site runs on Vercel, and bookings and game notes are stored in a Neon Postgres database. Those services process data
         on the site&rsquo;s behalf. Nothing is sold or shared with anyone else.
       </p>
 

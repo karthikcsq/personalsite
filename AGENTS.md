@@ -28,7 +28,7 @@ Next.js 16 differs from what you may remember. Read the matching guide in `perso
 - `/notes/[kind]/[slug]`: one page per corpus file, plus `/raw` for the Markdown. Project notes show the project's video at the top and its links (from `projects.json` / `involvement.yaml`).
 - `/brief`: the founder brief.
 - `/meet`: booking (Karthik's own scheduling, in place of Cal.com). `/meet/<slug>` books a link, `/meet/manage/<token>` lets the attendee reschedule or cancel, `/meet/admin` is the dashboard. These pages are `noindex` and deliberately left out of the sitemap and `llms.txt`.
-- `/outside-intended-scope`: a game, one self-contained HTML file at `public/outside-intended-scope/index.html`. It is built in Karthik's workspace repository (`ideas/show-your-work`); replace the file, don't edit it. Its entry under Also is `src/data/game.ts`.
+- `/outside-intended-scope`: a game, one self-contained HTML file at `public/outside-intended-scope/index.html`. It is built in Karthik's workspace repository (`ideas/show-your-work`); replace the file, don't edit it. Its entry under Also is `src/data/game.ts`. Notes players write are kept in the `game_notes` table and shown to others: `src/lib/game/`, `src/app/api/game/notes/`. Hide one with `update game_notes set hidden = true where text = '...'`.
 - `/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`.
 - Redirects: `/work`, `/projects` and `/involvement` go to `/#work`; `/writing` and `/blog` to `/#writing`; `/notes` to `/#work`; `/gallery` to `/#photographs`; `/about` to `/`. Old `?item=kind:slug` links go to that item's note page. When you remove a route, add a redirect for it.
 - `src/proxy.ts` serves the brief as Markdown to requests that explicitly prefer `text/markdown`.
